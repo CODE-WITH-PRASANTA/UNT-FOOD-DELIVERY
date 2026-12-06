@@ -1,4 +1,11 @@
-import React, { useState, useEffect, useRef } from 'react'
+
+import React, { useState, useEffect, useRef } from "react";
+import {
+  NavLink,
+  Link,
+  useLocation,
+} from "react-router-dom";
+
 import {
   FiHome,
   FiUsers,
@@ -10,160 +17,264 @@ import {
   FiShoppingCart,
   FiMenu,
   FiX,
-} from 'react-icons/fi'
-import { FaRegHandshake } from 'react-icons/fa'
-import './Navbar.css'
-import navLogo from '../../assets/footer.png'
+} from "react-icons/fi";
+
+import { FaRegHandshake } from "react-icons/fa";
+
+import "./Navbar.css";
+import navLogo from "../../assets/footer.png";
 
 const NAV_LINKS = [
-  { id: 'home', label: 'Home', href: '/', icon: FiHome },
-  { id: 'about', label: 'About', href: '/about', icon: FiUsers },
-  { id: 'partner', label: 'Partner With Us', href: '/partner', icon: FaRegHandshake },
-  { id: 'blog', label: 'Blog', href: '/blog', icon: FiFileText },
-]
+  { id: "home", label: "Home", href: "/", icon: FiHome },
+  { id: "about", label: "About", href: "/about", icon: FiUsers },
+  {
+    id: "partner",
+    label: "Partner With Us",
+    href: "/partner",
+    icon: FaRegHandshake,
+  },
+  { id: "blog", label: "Blog", href: "/blog", icon: FiFileText },
+];
 
-const LOCATIONS = ['Bhubaneswar', 'Cuttack', 'Puri', 'Rourkela', 'Sambalpur']
+const LOCATIONS = [
+  "Bhubaneswar",
+  "Cuttack",
+  "Puri",
+  "Rourkela",
+  "Sambalpur",
+];
 
-const ACCOUNT_LINKS = [
-  { label: 'Login', href: '/login' },
-  { label: 'Sign Up', href: '/signup' },
-  { label: 'My Orders', href: '/orders' },
-  { label: 'Profile', href: '/profile' },
-]
+const Navbar = ({
+  wishlistCount = 0,
+  cartCount = 0,
+}) => {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [openLocation, setOpenLocation] = useState(false);
+  const [location, setLocation] = useState("Select Location");
+  const [scrolled, setScrolled] = useState(false);
 
-const getActiveLinkFromPath = () => {
-  if (typeof window === 'undefined') return 'home'
-  const path = window.location.pathname.toLowerCase()
-  if (path === '/' || path === '') return 'home'
-  const matched = NAV_LINKS.find(
-    (link) => link.href !== '/' && (path === link.href || path.startsWith(`${link.href}/`))
-  )
-  return matched ? matched.id : ''
-}
+  const navbarRef = useRef(null);
+  const locationRef = useRef(null);
 
-const Navbar = ({ wishlistCount = 0, cartCount = 0 }) => {
-  const [activeLink, setActiveLink] = useState(getActiveLinkFromPath)
-  const [menuOpen, setMenuOpen] = useState(false)
-  const [openDropdown, setOpenDropdown] = useState(null) // 'location' | 'account' | null
-  const [location, setLocation] = useState('Select Location')
-  const [scrolled, setScrolled] = useState(false)
-  const navbarRef = useRef(null)
+  const currentLocation = useLocation();
 
-  // Sync active state on browser back/forward navigation
+  // Close mobile menu after route changes
   useEffect(() => {
-    const syncActiveRoute = () => setActiveLink(getActiveLinkFromPath())
-    syncActiveRoute()
-    window.addEventListener('popstate', syncActiveRoute)
-    return () => window.removeEventListener('popstate', syncActiveRoute)
-  }, [])
+    setMenuOpen(false);
+    setOpenLocation(false);
+  }, [currentLocation.pathname]);
 
-  // Close dropdowns on outside click or Escape key
+  // Close menu on outside click
   useEffect(() => {
-    const handleOutside = (e) => {
-      if (navbarRef.current && !navbarRef.current.contains(e.target)) {
-        setOpenDropdown(null)
+    const handleOutsideClick = (event) => {
+      if (
+        navbarRef.current &&
+        !navbarRef.current.contains(event.target)
+      ) {
+        setMenuOpen(false);
+        setOpenLocation(false);
       }
-    }
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') {
-        setOpenDropdown(null)
-        setMenuOpen(false)
+    };
+
+    const handleEscape = (event) => {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        setOpenLocation(false);
       }
-    }
-    document.addEventListener('mousedown', handleOutside)
-    document.addEventListener('keydown', handleKeyDown)
+    };
+
+    document.addEventListener("mousedown", handleOutsideClick);
+    document.addEventListener("keydown", handleEscape);
+
     return () => {
-      document.removeEventListener('mousedown', handleOutside)
-      document.removeEventListener('keydown', handleKeyDown)
-    }
-  }, [])
+      document.removeEventListener("mousedown", handleOutsideClick);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, []);
 
-  // Elevate navbar on scroll
+  // Close location dropdown on outside click
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 8)
-    handleScroll()
-    window.addEventListener('scroll', handleScroll, { passive: true })
-    return () => window.removeEventListener('scroll', handleScroll)
-  }, [])
+    const handleLocationOutside = (event) => {
+      if (
+        locationRef.current &&
+        !locationRef.current.contains(event.target)
+      ) {
+        setOpenLocation(false);
+      }
+    };
 
-  // Lock body scroll when mobile menu is open
-  useEffect(() => {
-    document.body.style.overflow = menuOpen ? 'hidden' : ''
+    document.addEventListener("mousedown", handleLocationOutside);
+
     return () => {
-      document.body.style.overflow = ''
-    }
-  }, [menuOpen])
+      document.removeEventListener(
+        "mousedown",
+        handleLocationOutside
+      );
+    };
+  }, []);
 
-  const toggleDropdown = (name) =>
-    setOpenDropdown((current) => (current === name ? null : name))
+  // Navbar scroll effect
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 10);
+    };
 
-  const handleNavClick = (id) => {
-    setActiveLink(id)
-    setMenuOpen(false)
-    setOpenDropdown(null)
-  }
+    handleScroll();
 
-  const handleLocationSelect = (city) => {
-    setLocation(city)
-    setOpenDropdown(null)
-  }
+    window.addEventListener("scroll", handleScroll, {
+      passive: true,
+    });
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, []);
+
+  // Lock body scrolling when mobile drawer is open
+  useEffect(() => {
+    document.body.style.overflow = menuOpen ? "hidden" : "";
+
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [menuOpen]);
+
+  const toggleMenu = () => {
+    setMenuOpen((previous) => !previous);
+    setOpenLocation(false);
+  };
+
+  const selectLocation = (city) => {
+    setLocation(city);
+    setOpenLocation(false);
+  };
+
+  const closeMenu = () => {
+    setMenuOpen(false);
+    setOpenLocation(false);
+  };
 
   return (
     <>
-      <header className={`navbar ${scrolled ? 'navbar-scrolled' : ''}`} ref={navbarRef}>
+      <header
+        className={`navbar ${scrolled ? "navbar-scrolled" : ""}`}
+        ref={navbarRef}
+      >
         <div className="navbar-container">
-          {/* Logo */}
-          <a href="/" className="navbar-logo" onClick={() => handleNavClick('home')}>
-            <img src={navLogo} alt="UNT - Delivering Deliciousness" className="navbar-logo-img" />
-          </a>
+
+          {/* LOGO */}
+          <Link
+            to="/"
+            className="navbar-logo"
+            onClick={closeMenu}
+          >
+            <img
+              src={navLogo}
+              alt="UNT Delivering Deliciousness"
+              className="navbar-logo-img"
+            />
+          </Link>
 
           <span className="navbar-divider navbar-divider-main" />
 
-          {/* Desktop & Mobile Drawer Navigation */}
-          <nav className={`navbar-menu ${menuOpen ? 'navbar-menu-open' : ''}`} aria-label="Main navigation">
+          {/* NAVIGATION */}
+          <nav
+            className={`navbar-menu ${
+              menuOpen ? "navbar-menu-open" : ""
+            }`}
+            aria-label="Main Navigation"
+            id="main-navigation"
+          >
+            <div className="mobile-menu-heading">
+              <div className="mobile-menu-brand">
+                <img src={navLogo} alt="UNT Logo" />
+                <span>Delivering Deliciousness</span>
+              </div>
+
+              <button
+                type="button"
+                className="mobile-close-btn"
+                onClick={closeMenu}
+                aria-label="Close navigation menu"
+              >
+                <FiX />
+              </button>
+            </div>
+
+            {/* NAV LINKS */}
             <ul className="navbar-links">
-              {NAV_LINKS.map(({ id, label, href, icon: Icon }) => (
-                <li className="navbar-links-item" key={id}>
-                  <a
-                    href={href}
-                    className={`navbar-link ${activeLink === id ? 'navbar-link-active' : ''}`}
-                    aria-current={activeLink === id ? 'page' : undefined}
-                    onClick={() => handleNavClick(id)}
+              {NAV_LINKS.map(
+                ({ id, label, href, icon: Icon }) => (
+                  <li
+                    className="navbar-links-item"
+                    key={id}
                   >
-                    <Icon className="navbar-link-icon" />
-                    <span className="navbar-link-text">{label}</span>
-                  </a>
-                </li>
-              ))}
+                    <NavLink
+                      to={href}
+                      end={href === "/"}
+                      className={({ isActive }) =>
+                        `navbar-link ${
+                          isActive ? "navbar-link-active" : ""
+                        }`
+                      }
+                      onClick={closeMenu}
+                    >
+                      <Icon className="navbar-link-icon" />
+
+                      <span className="navbar-link-text">
+                        {label}
+                      </span>
+                    </NavLink>
+                  </li>
+                )
+              )}
             </ul>
 
+            {/* LOCATION AND ACCOUNT */}
             <div className="navbar-selectors">
-              {/* Location Selector */}
-              <div className="navbar-dropdown">
+
+              {/* LOCATION DROPDOWN */}
+              <div
+                className="navbar-dropdown"
+                ref={locationRef}
+              >
                 <button
                   type="button"
                   className={`navbar-dropdown-btn navbar-selector-pill ${
-                    location !== 'Select Location' ? 'navbar-selector-selected' : ''
+                    location !== "Select Location"
+                      ? "navbar-selector-selected"
+                      : ""
                   }`}
-                  onClick={() => toggleDropdown('location')}
-                  aria-expanded={openDropdown === 'location'}
+                  onClick={() =>
+                    setOpenLocation((previous) => !previous)
+                  }
+                  aria-expanded={openLocation}
                 >
                   <FiMapPin className="navbar-link-icon navbar-pin-icon" />
-                  <span className="navbar-link-text">{location}</span>
+
+                  <span className="navbar-link-text">
+                    {location}
+                  </span>
+
                   <FiChevronDown
-                    className={`navbar-chevron ${openDropdown === 'location' ? 'navbar-chevron-open' : ''}`}
+                    className={`navbar-chevron ${
+                      openLocation ? "navbar-chevron-open" : ""
+                    }`}
                   />
                 </button>
-                {openDropdown === 'location' && (
+
+                {openLocation && (
                   <ul className="navbar-dropdown-list">
                     {LOCATIONS.map((city) => (
                       <li key={city}>
                         <button
                           type="button"
                           className={`navbar-dropdown-option ${
-                            location === city ? 'navbar-dropdown-option-active' : ''
+                            location === city
+                              ? "navbar-dropdown-option-active"
+                              : ""
                           }`}
-                          onClick={() => handleLocationSelect(city)}
+                          onClick={() => selectLocation(city)}
                         >
                           {city}
                         </button>
@@ -175,86 +286,100 @@ const Navbar = ({ wishlistCount = 0, cartCount = 0 }) => {
 
               <span className="navbar-divider navbar-divider-small" />
 
-              {/* Account Dropdown */}
-              <div className="navbar-dropdown">
-                <button
-                  type="button"
-                  className="navbar-dropdown-btn navbar-selector-pill"
-                  onClick={() => toggleDropdown('account')}
-                  aria-expanded={openDropdown === 'account'}
-                >
-                  <FiUser className="navbar-link-icon" />
-                  <span className="navbar-link-text">My Account</span>
-                  <FiChevronDown
-                    className={`navbar-chevron ${openDropdown === 'account' ? 'navbar-chevron-open' : ''}`}
-                  />
-                </button>
-                {openDropdown === 'account' && (
-                  <ul className="navbar-dropdown-list navbar-dropdown-list-right">
-                    {ACCOUNT_LINKS.map(({ label, href }) => (
-                      <li key={label}>
-                        <a
-                          href={href}
-                          className="navbar-dropdown-option"
-                          onClick={() => {
-                            setOpenDropdown(null)
-                            setMenuOpen(false)
-                          }}
-                        >
-                          {label}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
+              {/* SINGLE MY ACCOUNT BUTTON */}
+              <Link
+                to="/account"
+                className={`navbar-account-link ${
+                  currentLocation.pathname === "/account"
+                    ? "navbar-account-active"
+                    : ""
+                }`}
+                onClick={closeMenu}
+              >
+                <FiUser className="navbar-link-icon" />
+
+                <span>My Account</span>
+              </Link>
+
             </div>
           </nav>
 
           <span className="navbar-divider navbar-divider-actions" />
 
-          {/* Wishlist & Cart */}
+          {/* WISHLIST AND CART */}
           <div className="navbar-actions">
-            <a href="/wishlist" className="navbar-action" aria-label={`Wishlist, ${wishlistCount} items`}>
+
+            <Link
+              to="/wishlist"
+              className="navbar-action"
+              aria-label={`Wishlist, ${wishlistCount} items`}
+              onClick={closeMenu}
+            >
               <span className="navbar-action-icon-wrap">
                 <FiHeart className="navbar-action-icon" />
-                <span className="navbar-badge">{wishlistCount}</span>
-              </span>
-              <span className="navbar-action-text">Wishlist</span>
-            </a>
 
-            <a href="/cart" className="navbar-action" aria-label={`Cart, ${cartCount} items`}>
+                <span className="navbar-badge">
+                  {wishlistCount}
+                </span>
+              </span>
+
+              <span className="navbar-action-text">
+                Wishlist
+              </span>
+            </Link>
+
+            <Link
+              to="/cart"
+              className="navbar-action"
+              aria-label={`Cart, ${cartCount} items`}
+              onClick={closeMenu}
+            >
               <span className="navbar-action-icon-wrap">
                 <FiShoppingCart className="navbar-action-icon" />
-                <span className="navbar-badge">{cartCount}</span>
-              </span>
-              <span className="navbar-action-text">Cart</span>
-            </a>
 
-            {/* Mobile Drawer Toggle */}
+                <span className="navbar-badge">
+                  {cartCount}
+                </span>
+              </span>
+
+              <span className="navbar-action-text">
+                Cart
+              </span>
+            </Link>
+
+            {/* MOBILE HAMBURGER */}
             <button
               type="button"
-              className="navbar-toggle"
-              onClick={() => setMenuOpen((open) => !open)}
-              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+              className={`navbar-toggle ${
+                menuOpen ? "navbar-toggle-active" : ""
+              }`}
+              onClick={toggleMenu}
+              aria-label={
+                menuOpen ? "Close menu" : "Open menu"
+              }
               aria-expanded={menuOpen}
+              aria-controls="main-navigation"
             >
               {menuOpen ? <FiX /> : <FiMenu />}
             </button>
+
           </div>
         </div>
 
-        {/* Mobile Backdrop Overlay */}
+        {/* MOBILE BACKDROP */}
         <div
-          className={`navbar-overlay ${menuOpen ? 'navbar-overlay-show' : ''}`}
-          onClick={() => setMenuOpen(false)}
+          className={`navbar-overlay ${
+            menuOpen ? "navbar-overlay-show" : ""
+          }`}
+          onClick={closeMenu}
+          aria-hidden="true"
         />
       </header>
 
-      {/* Spacer so content below doesn't hide under the fixed navbar */}
+      {/* NAVBAR SPACER */}
       <div className="navbar-spacer" />
     </>
-  )
-}
+  );
+};
 
-export default Navbar
+export default Navbar;

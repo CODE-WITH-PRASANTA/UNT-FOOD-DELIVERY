@@ -1,0 +1,918 @@
+.AddLocation {
+  width: 100%;
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+.AddLocation *,
+.AddLocation *::before,
+.AddLocation *::after {
+  box-sizing: border-box;
+}
+
+/* ---------- PAGE HEADER ---------- */
+.AddLocation__pageHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.AddLocation__pageLeft {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.AddLocation__pageIcon {
+  flex-shrink: 0;
+  width: 60px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  color: #ffffff;
+  background: linear-gradient(145deg, #ff9a3d, #f26a0c);
+  border-radius: 50%;
+  box-shadow: 0 0 0 8px rgba(255, 154, 61, 0.2), 0 12px 24px rgba(242, 106, 12, 0.3);
+}
+
+.AddLocation__pageTitle {
+  margin: 0;
+  font-size: clamp(22px, 2.4vw, 30px);
+  font-weight: 800;
+  color: #0c1a4d;
+  line-height: 1.2;
+}
+
+.AddLocation__pageSub {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: #5b6a95;
+}
+
+.AddLocation__breadcrumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  font-size: 13px;
+  color: #3d4c7a;
+  background: #ffffff;
+  border: 1px solid #e3e9f8;
+  border-radius: 999px;
+  box-shadow: 0 6px 16px rgba(15, 42, 107, 0.06);
+  white-space: nowrap;
+}
+
+.AddLocation__breadcrumb strong {
+  font-weight: 600;
+  color: #f26a0c;
+}
+
+.AddLocation__crumbHome {
+  font-size: 16px;
+  color: #0f2a6b;
+}
+
+.AddLocation__crumbArrow {
+  font-size: 14px;
+  color: #9aa6c9;
+}
+
+/* ---------- LAYOUT ---------- */
+.AddLocation__layout {
+  display: grid;
+  grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.AddLocation__right {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+/* ---------- CARD ---------- */
+.AddLocation__card {
+  min-width: 0;
+  padding: 22px 24px;
+  background: #ffffff;
+  border: 1px solid #e3e9f8;
+  border-radius: 24px;
+  box-shadow: 0 10px 30px rgba(15, 42, 107, 0.07);
+  animation: AddLocation-fadeUp 0.55s ease both;
+}
+
+.AddLocation__mapCard { animation-delay: 0.08s; }
+.AddLocation__manageCard { animation-delay: 0.16s; }
+
+.AddLocation__cardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.AddLocation__cardHead--wrap {
+  flex-wrap: wrap;
+}
+
+.AddLocation__cardTitle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 18px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #0c1a4d;
+}
+
+.AddLocation__cardHead .AddLocation__cardTitle {
+  margin: 0;
+}
+
+.AddLocation__cardIcon {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  border-radius: 10px;
+}
+
+.AddLocation__cardIcon--navy {
+  color: #0f2a6b;
+  background: #e8eeff;
+}
+
+.AddLocation__cardIcon--plain {
+  color: #0f2a6b;
+  background: transparent;
+  font-size: 20px;
+}
+
+.AddLocation__help {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  font-size: 18px;
+  color: #3d4c7a;
+  background: transparent;
+  border: 1.5px solid #c9d3ee;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.AddLocation__help:hover {
+  color: #f26a0c;
+  border-color: #f26a0c;
+}
+
+/* ---------- FORM ---------- */
+.AddLocation__form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.AddLocation__field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.AddLocation__label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #0c1a4d;
+}
+
+.AddLocation__star {
+  color: #ef476f;
+}
+
+.AddLocation__input {
+  width: 100%;
+  padding: 13px 16px;
+  font-family: inherit;
+  font-size: 14px;
+  color: #0c1a4d;
+  background: #f8faff;
+  border: 1.5px solid #dbe3f6;
+  border-radius: 14px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.AddLocation__input::placeholder {
+  color: #94a0c3;
+}
+
+.AddLocation__input:focus {
+  background: #ffffff;
+  border-color: #ff7a1a;
+  box-shadow: 0 0 0 4px rgba(255, 122, 26, 0.15);
+}
+
+.AddLocation__input--error {
+  border-color: #ef476f;
+  background: #fff7f9;
+}
+
+.AddLocation__input--error:focus {
+  border-color: #ef476f;
+  box-shadow: 0 0 0 4px rgba(239, 71, 111, 0.15);
+}
+
+.AddLocation__textarea {
+  resize: vertical;
+  min-height: 100px;
+  line-height: 1.5;
+}
+
+.AddLocation__error {
+  font-size: 12px;
+  font-weight: 500;
+  color: #ef476f;
+}
+
+/* select */
+.AddLocation__selectWrap {
+  position: relative;
+}
+
+.AddLocation__select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-left: 44px;
+  padding-right: 42px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.AddLocation__selectIcon {
+  position: absolute;
+  top: 50%;
+  left: 16px;
+  transform: translateY(-50%);
+  font-size: 17px;
+  color: #0f2a6b;
+  pointer-events: none;
+}
+
+.AddLocation__selectArrow {
+  position: absolute;
+  top: 50%;
+  right: 16px;
+  transform: translateY(-50%);
+  font-size: 17px;
+  color: #3d4c7a;
+  pointer-events: none;
+}
+
+/* checkbox */
+.AddLocation__check {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  font-size: 14px;
+  font-weight: 500;
+  color: #1c2a55;
+  cursor: pointer;
+  user-select: none;
+}
+
+.AddLocation__checkInput {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.AddLocation__checkBox {
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  color: transparent;
+  background: #ffffff;
+  border: 1.5px solid #c1cce9;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+
+.AddLocation__checkInput:checked + .AddLocation__checkBox {
+  color: #ffffff;
+  background: linear-gradient(145deg, #ff9a3d, #f26a0c);
+  border-color: #f26a0c;
+}
+
+.AddLocation__checkInput:focus-visible + .AddLocation__checkBox {
+  box-shadow: 0 0 0 4px rgba(255, 122, 26, 0.25);
+}
+
+/* buttons */
+.AddLocation__btnRow {
+  display: flex;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.AddLocation__submit {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 15px 20px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+  background: linear-gradient(90deg, #ff9a3d, #f26a0c);
+  border: 0;
+  border-radius: 16px;
+  cursor: pointer;
+  box-shadow: 0 12px 24px rgba(242, 106, 12, 0.35);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.AddLocation__submit svg {
+  font-size: 20px;
+}
+
+.AddLocation__submit:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 30px rgba(242, 106, 12, 0.45);
+}
+
+.AddLocation__submit:active {
+  transform: translateY(0);
+}
+
+.AddLocation__cancel {
+  padding: 15px 22px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: #0f2a6b;
+  background: #eef2ff;
+  border: 1px solid #d3dcf5;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.AddLocation__cancel:hover {
+  background: #dfe7ff;
+}
+
+/* ---------- MAP ---------- */
+.AddLocation__map {
+  position: relative;
+  width: 100%;
+  height: 240px;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid #dbe3f6;
+  background: #eaf0ff;
+}
+
+.AddLocation__mapFrame {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  animation: AddLocation-fadeIn 0.6s ease both;
+}
+
+.AddLocation__mapChip {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #0c1a4d;
+  background: #ffffff;
+  border-radius: 999px;
+  box-shadow: 0 8px 18px rgba(15, 42, 107, 0.2);
+  pointer-events: none;
+}
+
+.AddLocation__mapChip svg {
+  color: #f26a0c;
+  font-size: 16px;
+}
+
+/* ---------- SEARCH ---------- */
+.AddLocation__search {
+  position: relative;
+  width: 100%;
+  max-width: 280px;
+}
+
+.AddLocation__searchInput {
+  width: 100%;
+  padding: 11px 38px 11px 40px;
+  font-family: inherit;
+  font-size: 14px;
+  color: #0c1a4d;
+  background: #f8faff;
+  border: 1.5px solid #dbe3f6;
+  border-radius: 14px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.AddLocation__searchInput::placeholder {
+  color: #94a0c3;
+}
+
+.AddLocation__searchInput:focus {
+  border-color: #ff7a1a;
+  box-shadow: 0 0 0 4px rgba(255, 122, 26, 0.15);
+}
+
+.AddLocation__searchIcon {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  transform: translateY(-50%);
+  font-size: 17px;
+  color: #3d4c7a;
+  pointer-events: none;
+}
+
+.AddLocation__searchClear {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  font-size: 14px;
+  color: #5b6a95;
+  background: #e8eeff;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+/* ---------- TABLE ---------- */
+.AddLocation__tableWrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.AddLocation__table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 14px;
+  color: #1c2a55;
+}
+
+.AddLocation__table thead th {
+  padding: 13px 16px;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 700;
+  color: #0c1a4d;
+  background: #eef2fc;
+  white-space: nowrap;
+}
+
+.AddLocation__table thead th:first-child {
+  border-radius: 12px 0 0 12px;
+}
+
+.AddLocation__table thead th:last-child {
+  border-radius: 0 12px 12px 0;
+}
+
+.AddLocation__thAction {
+  text-align: center !important;
+}
+
+.AddLocation__table tbody td {
+  padding: 15px 16px;
+  border-bottom: 1px solid #edf1fb;
+  vertical-align: middle;
+}
+
+.AddLocation__table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.AddLocation__row {
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.AddLocation__row:hover {
+  background: #f6f8ff;
+}
+
+.AddLocation__row--editing {
+  background: #fff6ee;
+}
+
+.AddLocation__nameCell {
+  font-weight: 700;
+  color: #0c1a4d;
+}
+
+.AddLocation__popular {
+  display: inline-flex;
+  margin-left: 8px;
+  font-size: 14px;
+  color: #ff9a3d;
+  vertical-align: middle;
+}
+
+.AddLocation__popular svg {
+  fill: #ff9a3d;
+}
+
+/* status pill */
+.AddLocation__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.AddLocation__status:hover {
+  transform: scale(1.06);
+}
+
+.AddLocation__statusDot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.AddLocation__status--active {
+  color: #137a3c;
+  background: #dcf5e5;
+  border-color: #b7e8c8;
+}
+
+.AddLocation__status--active .AddLocation__statusDot {
+  background: #22c55e;
+}
+
+.AddLocation__status--inactive {
+  color: #6b7499;
+  background: #eceff8;
+  border-color: #d5dbee;
+}
+
+.AddLocation__status--inactive .AddLocation__statusDot {
+  background: #9aa6c9;
+}
+
+/* action buttons */
+.AddLocation__actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.AddLocation__iconBtn {
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.AddLocation__iconBtn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 16px rgba(15, 42, 107, 0.18);
+}
+
+.AddLocation__iconBtn--edit {
+  color: #1f4fd8;
+  background: #e3ebff;
+  border-color: #c4d3fb;
+}
+
+.AddLocation__iconBtn--delete {
+  color: #dc2f4f;
+  background: #ffe3e8;
+  border-color: #ffc4cf;
+}
+
+/* empty */
+.AddLocation__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 30px 10px;
+  color: #8693b8;
+}
+
+.AddLocation__empty svg {
+  font-size: 34px;
+}
+
+.AddLocation__empty p {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* ---------- MODAL ---------- */
+.AddLocation__overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(10, 20, 60, 0.55);
+  backdrop-filter: blur(4px);
+  animation: AddLocation-fadeIn 0.2s ease both;
+}
+
+.AddLocation__modal {
+  width: 100%;
+  max-width: 400px;
+  padding: 30px 26px 24px;
+  text-align: center;
+  background: #ffffff;
+  border-radius: 24px;
+  box-shadow: 0 24px 60px rgba(10, 20, 60, 0.35);
+  animation: AddLocation-pop 0.28s ease both;
+}
+
+.AddLocation__modalIcon {
+  width: 62px;
+  height: 62px;
+  margin: 0 auto 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  color: #dc2f4f;
+  background: #ffe3e8;
+  border-radius: 50%;
+}
+
+.AddLocation__modalTitle {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 800;
+  color: #0c1a4d;
+}
+
+.AddLocation__modalText {
+  margin: 0 0 22px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #5b6a95;
+}
+
+.AddLocation__modalText strong {
+  color: #0c1a4d;
+}
+
+.AddLocation__modalBtns {
+  display: flex;
+  gap: 12px;
+}
+
+.AddLocation__modalCancel,
+.AddLocation__modalDelete {
+  flex: 1;
+  padding: 13px 16px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  border: 0;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.AddLocation__modalCancel {
+  color: #0f2a6b;
+  background: #eef2ff;
+}
+
+.AddLocation__modalDelete {
+  color: #ffffff;
+  background: linear-gradient(90deg, #f0566f, #dc2f4f);
+  box-shadow: 0 10px 20px rgba(220, 47, 79, 0.35);
+}
+
+.AddLocation__modalCancel:hover,
+.AddLocation__modalDelete:hover {
+  transform: translateY(-2px);
+}
+
+/* ---------- TOAST ---------- */
+.AddLocation__toast {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 1100;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #ffffff;
+  border-radius: 14px;
+  box-shadow: 0 16px 32px rgba(10, 20, 60, 0.3);
+  animation: AddLocation-slideIn 0.35s ease both;
+}
+
+.AddLocation__toast--success {
+  background: linear-gradient(90deg, #0f2a6b, #1b3a8f);
+  border-left: 5px solid #ff7a1a;
+}
+
+.AddLocation__toast--danger {
+  background: linear-gradient(90deg, #dc2f4f, #f0566f);
+}
+
+/* ---------- ANIMATIONS ---------- */
+@keyframes AddLocation-fadeUp {
+  from { opacity: 0; transform: translateY(22px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes AddLocation-fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes AddLocation-pop {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes AddLocation-slideIn {
+  from { opacity: 0; transform: translateX(40px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width: 1100px) {
+  .AddLocation__layout {
+    grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
+    gap: 18px;
+  }
+}
+
+@media (max-width: 900px) {
+  .AddLocation__layout {
+    grid-template-columns: 1fr;
+  }
+
+  .AddLocation__map {
+    height: 260px;
+  }
+}
+
+@media (max-width: 640px) {
+  .AddLocation {
+    padding: 14px;
+  }
+
+  .AddLocation__pageIcon {
+    width: 50px;
+    height: 50px;
+    font-size: 24px;
+  }
+
+  .AddLocation__breadcrumb {
+    padding: 8px 14px;
+    font-size: 12px;
+    white-space: normal;
+  }
+
+  .AddLocation__card {
+    padding: 18px 16px;
+    border-radius: 20px;
+  }
+
+  .AddLocation__map {
+    height: 220px;
+  }
+
+  .AddLocation__search {
+    max-width: 100%;
+  }
+
+  .AddLocation__btnRow {
+    flex-direction: column;
+  }
+
+  /* table rows become stacked cards */
+  .AddLocation__table,
+  .AddLocation__table tbody,
+  .AddLocation__table tr,
+  .AddLocation__table td {
+    display: block;
+    width: 100%;
+  }
+
+  .AddLocation__table thead {
+    display: none;
+  }
+
+  .AddLocation__table tbody tr {
+    margin-bottom: 14px;
+    padding: 6px 14px;
+    background: #f8faff;
+    border: 1px solid #e3e9f8;
+    border-radius: 16px;
+  }
+
+  .AddLocation__table tbody td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    text-align: right;
+    border-bottom: 1px dashed #dde4f5;
+  }
+
+  .AddLocation__table tbody td:last-child {
+    border-bottom: 0;
+  }
+
+  .AddLocation__table tbody td::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    font-size: 12px;
+    font-weight: 700;
+    color: #5b6a95;
+    text-align: left;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .AddLocation__emptyRow td::before {
+    content: none;
+  }
+
+  .AddLocation__toast {
+    left: 14px;
+    right: 14px;
+    bottom: 14px;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .AddLocation__card,
+  .AddLocation__mapFrame,
+  .AddLocation__modal,
+  .AddLocation__toast,
+  .AddLocation__overlay {
+    animation: none;
+  }
+}

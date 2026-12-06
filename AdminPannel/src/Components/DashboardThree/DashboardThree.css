@@ -1,0 +1,478 @@
+.DashboardThree {
+  width: 100%;
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+.DashboardThree *,
+.DashboardThree *::before,
+.DashboardThree *::after {
+  box-sizing: border-box;
+}
+
+/* ---------- GRID ---------- */
+.DashboardThree__grid {
+  display: grid;
+  grid-template-columns: 1.8fr 1fr 1.2fr;
+  gap: 24px;
+  align-items: stretch;
+}
+
+/* ---------- CARD ---------- */
+.DashboardThree__card {
+  min-width: 0;
+  background: #ffffff;
+  border: 1px solid #e3e9f8;
+  border-radius: 26px;
+  padding: 22px 24px;
+  box-shadow: 0 10px 30px rgba(15, 42, 107, 0.07);
+  animation: DashboardThree-fadeUp 0.6s ease both;
+  transition: box-shadow 0.3s ease;
+}
+
+.DashboardThree__card:hover {
+  box-shadow: 0 16px 38px rgba(15, 42, 107, 0.13);
+}
+
+.DashboardThree__actions { animation-delay: 0.1s; }
+.DashboardThree__top { animation-delay: 0.2s; }
+
+/* ---------- HEADER ---------- */
+.DashboardThree__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.DashboardThree__title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  color: #0c1a4d;
+  white-space: nowrap;
+}
+
+.DashboardThree__titleIcon {
+  flex-shrink: 0;
+  font-size: 20px;
+  color: #ff7a1a;
+}
+
+.DashboardThree__viewAll {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: #0f2a6b;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.2s ease, gap 0.2s ease;
+}
+
+.DashboardThree__viewAll:hover {
+  color: #ff7a1a;
+  gap: 10px;
+}
+
+/* ---------- ORDERS TABLE ---------- */
+.DashboardThree__tableWrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.DashboardThree__table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 14px;
+  color: #1c2a55;
+}
+
+.DashboardThree__table thead th {
+  padding: 12px 14px;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 600;
+  color: #0f2a6b;
+  background: #fff1e4;
+  white-space: nowrap;
+}
+
+.DashboardThree__table thead th:first-child {
+  border-radius: 12px 0 0 12px;
+}
+
+.DashboardThree__table thead th:last-child {
+  border-radius: 0 12px 12px 0;
+}
+
+.DashboardThree__table tbody td {
+  padding: 16px 14px;
+  border-bottom: 1px solid #edf1fb;
+  white-space: nowrap;
+}
+
+.DashboardThree__table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.DashboardThree__table tbody tr {
+  transition: background 0.2s ease;
+}
+
+.DashboardThree__table tbody tr:hover {
+  background: #f6f8ff;
+}
+
+.DashboardThree__orderId {
+  font-weight: 700;
+  color: #0f2a6b;
+}
+
+.DashboardThree__amount {
+  font-weight: 700;
+  color: #0c1a4d;
+}
+
+/* ---------- STATUS BADGES ---------- */
+.DashboardThree__status {
+  display: inline-block;
+  padding: 5px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+
+.DashboardThree__status--delivered {
+  color: #137a3c;
+  background: #dcf5e5;
+  border-color: #b7e8c8;
+}
+
+.DashboardThree__status--processing {
+  color: #b85a00;
+  background: #ffedd6;
+  border-color: #ffd2a6;
+}
+
+.DashboardThree__status--shipped {
+  color: #1f5fe0;
+  background: #e0ecff;
+  border-color: #bccdf5;
+}
+
+.DashboardThree__status--cancelled {
+  color: #c4254b;
+  background: #ffe1e8;
+  border-color: #ffc2d0;
+}
+
+/* ---------- QUICK ACTIONS ---------- */
+.DashboardThree__actionGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.DashboardThree__action {
+  --DashboardThree-bg: #fff1e4;
+  --DashboardThree-border: #ffd2a6;
+  --DashboardThree-accent: #f26a0c;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 108px;
+  padding: 14px 10px;
+  font-family: inherit;
+  background: var(--DashboardThree-bg);
+  border: 1px solid var(--DashboardThree-border);
+  border-radius: 18px;
+  cursor: pointer;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.DashboardThree__action:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 14px 26px rgba(15, 42, 107, 0.14);
+}
+
+.DashboardThree__action--orange {
+  --DashboardThree-bg: linear-gradient(135deg, #fff4e8, #ffe6cc);
+  --DashboardThree-border: #ffd2a6;
+  --DashboardThree-accent: #f26a0c;
+}
+
+.DashboardThree__action--navy {
+  --DashboardThree-bg: linear-gradient(135deg, #eaf0ff, #d6e2ff);
+  --DashboardThree-border: #bccdf5;
+  --DashboardThree-accent: #0f2a6b;
+}
+
+.DashboardThree__action--sky {
+  --DashboardThree-bg: linear-gradient(135deg, #eef5ff, #dcebff);
+  --DashboardThree-border: #c4dbff;
+  --DashboardThree-accent: #1f5fe0;
+}
+
+.DashboardThree__action--indigo {
+  --DashboardThree-bg: linear-gradient(135deg, #f1efff, #e2defb);
+  --DashboardThree-border: #d3cdf5;
+  --DashboardThree-accent: #162c78;
+}
+
+.DashboardThree__actionIcon {
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: #ffffff;
+  background: var(--DashboardThree-accent);
+  border-radius: 50%;
+  box-shadow: 0 6px 14px rgba(15, 42, 107, 0.25);
+  transition: transform 0.3s ease;
+}
+
+.DashboardThree__action:hover .DashboardThree__actionIcon {
+  transform: scale(1.12) rotate(-6deg);
+}
+
+.DashboardThree__actionLabel {
+  font-size: 14px;
+  font-weight: 700;
+  color: #0c1a4d;
+  text-align: center;
+}
+
+/* ---------- TOP SELLING PRODUCTS ---------- */
+.DashboardThree__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.DashboardThree__product {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 6px;
+  border-radius: 16px;
+  transition: background 0.2s ease;
+}
+
+.DashboardThree__product:hover {
+  background: #f6f8ff;
+}
+
+.DashboardThree__productImg {
+  flex-shrink: 0;
+  width: 58px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  color: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 10px 20px rgba(15, 42, 107, 0.2);
+}
+
+.DashboardThree__productImg--orange {
+  background: linear-gradient(145deg, #ff9a3d, #f26a0c);
+}
+
+.DashboardThree__productImg--navy {
+  background: linear-gradient(145deg, #2f55c4, #0f2a6b);
+}
+
+.DashboardThree__productImg--sky {
+  background: linear-gradient(145deg, #4f8dff, #1f5fe0);
+}
+
+.DashboardThree__productInfo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.DashboardThree__productName {
+  font-size: 15px;
+  color: #0c1a4d;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.DashboardThree__productSold {
+  font-size: 13px;
+  color: #5b6a95;
+}
+
+.DashboardThree__productRight {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+}
+
+.DashboardThree__productAmount {
+  font-size: 15px;
+  color: #0c1a4d;
+  white-space: nowrap;
+}
+
+.DashboardThree__growth {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #137a3c;
+  background: rgba(34, 197, 94, 0.18);
+  border: 1px solid rgba(34, 197, 94, 0.32);
+  border-radius: 999px;
+}
+
+/* ---------- ANIMATION ---------- */
+@keyframes DashboardThree-fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width: 1280px) {
+  .DashboardThree__grid {
+    grid-template-columns: 1fr 1.2fr;
+  }
+
+  .DashboardThree__orders {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 900px) {
+  .DashboardThree__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Mobile: table rows become stacked cards */
+@media (max-width: 640px) {
+  .DashboardThree {
+    padding: 14px;
+  }
+
+  .DashboardThree__card {
+    padding: 18px 16px;
+    border-radius: 22px;
+  }
+
+  .DashboardThree__title {
+    font-size: 17px;
+  }
+
+  .DashboardThree__table,
+  .DashboardThree__table tbody,
+  .DashboardThree__table tr,
+  .DashboardThree__table td {
+    display: block;
+    width: 100%;
+  }
+
+  .DashboardThree__table thead {
+    display: none;
+  }
+
+  .DashboardThree__table tbody tr {
+    margin-bottom: 14px;
+    padding: 6px 14px;
+    background: #f8faff;
+    border: 1px solid #e3e9f8;
+    border-radius: 16px;
+  }
+
+  .DashboardThree__table tbody td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    text-align: right;
+    border-bottom: 1px dashed #dde4f5;
+    white-space: normal;
+  }
+
+  .DashboardThree__table tbody td:last-child {
+    border-bottom: 0;
+  }
+
+  .DashboardThree__table tbody td::before {
+    content: attr(data-label);
+    font-size: 12px;
+    font-weight: 700;
+    color: #5b6a95;
+    text-align: left;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .DashboardThree__actionGrid {
+    gap: 10px;
+  }
+
+  .DashboardThree__action {
+    min-height: 96px;
+  }
+
+  .DashboardThree__productImg {
+    width: 50px;
+    height: 50px;
+    font-size: 22px;
+  }
+}
+
+@media (max-width: 380px) {
+  .DashboardThree__product {
+    flex-wrap: wrap;
+  }
+
+  .DashboardThree__productRight {
+    width: 100%;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .DashboardThree__card {
+    animation: none;
+  }
+}

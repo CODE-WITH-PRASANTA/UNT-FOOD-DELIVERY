@@ -1,0 +1,341 @@
+.Loader {
+  --Loader-navy: #0d1a4f;
+  --Loader-night: #070d2c;
+  --Loader-orange: #ff6b1a;
+  --Loader-yellow: #ffc800;
+  --Loader-cream: #fdf0d5;
+  --Loader-green: #3a7d0a;
+  --Loader-size: min(76vw, 46vh, 360px);
+
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  box-sizing: border-box;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 85% 10%, rgba(255, 107, 26, 0.35), transparent 40%),
+    radial-gradient(circle at 10% 90%, rgba(255, 200, 0, 0.22), transparent 40%),
+    radial-gradient(circle at center, var(--Loader-navy), var(--Loader-night) 80%);
+  font-family: "Poppins", system-ui, sans-serif;
+  animation: Loader-exit var(--Loader-duration) ease forwards;
+}
+
+.Loader *,
+.Loader *::before,
+.Loader *::after {
+  box-sizing: border-box;
+}
+
+.Loader__content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(100%, 440px);
+}
+
+/* Logo circle and rings */
+.Loader__stage {
+  position: relative;
+  width: var(--Loader-size);
+  height: var(--Loader-size);
+  animation: Loader-pop 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.Loader__ring {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.Loader__ring--outer {
+  inset: 0;
+  background: conic-gradient(
+    transparent,
+    var(--Loader-yellow),
+    var(--Loader-orange),
+    transparent 55%,
+    var(--Loader-orange),
+    var(--Loader-yellow),
+    transparent
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px));
+  animation: Loader-spin 1.6s linear infinite;
+}
+
+.Loader__ring--inner {
+  inset: 4%;
+  border: 2px dashed rgba(253, 240, 213, 0.5);
+  animation: Loader-spin 6s linear infinite reverse;
+}
+
+.Loader__glow,
+.Loader__circle {
+  position: absolute;
+  inset: 9%;
+  border-radius: 50%;
+}
+
+/* Glow fades with opacity, which keeps it smooth */
+.Loader__glow {
+  box-shadow: 0 0 55px rgba(255, 107, 26, 0.8);
+  animation: Loader-glow 1.2s ease-in-out infinite alternate;
+}
+
+.Loader__circle {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #fff;
+}
+
+/* Light sweep across the circle */
+.Loader__shine {
+  position: absolute;
+  top: -20%;
+  left: 0;
+  width: 30%;
+  height: 140%;
+  background: linear-gradient(90deg, transparent, rgba(255, 200, 0, 0.3), transparent);
+  animation: Loader-shine 0.9s 0.25s ease-in-out both;
+}
+
+.Loader__logo {
+  display: block;
+  width: 98%;
+  height: auto;
+}
+
+.Loader__orbit {
+  position: absolute;
+  inset: 0;
+  animation: Loader-spin 1.8s linear infinite;
+}
+
+.Loader__spark {
+  position: absolute;
+  top: -5px;
+  left: calc(50% - 8px);
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--Loader-yellow);
+  box-shadow: 0 0 18px 6px rgba(255, 200, 0, 0.7);
+}
+
+/* Floating food icons */
+.Loader__foods {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.Loader__food {
+  position: absolute;
+  font-size: clamp(26px, 5vw, 56px);
+  filter: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.4));
+  animation:
+    Loader-pop 0.6s cubic-bezier(0.22, 1, 0.36, 1) both,
+    Loader-float 1.4s ease-in-out infinite alternate;
+}
+
+.Loader__food--1 { top: 12%; left: 12%; animation-delay: 0.05s, 0s; }
+.Loader__food--2 { top: 8%; right: 14%; animation-delay: 0.1s, 0.2s; }
+.Loader__food--3 { top: 46%; left: 6%; animation-delay: 0.15s, 0.4s; }
+.Loader__food--4 { top: 44%; right: 7%; animation-delay: 0.2s, 0.1s; }
+.Loader__food--5 { bottom: 9%; left: 17%; animation-delay: 0.25s, 0.3s; }
+.Loader__food--6 { bottom: 11%; right: 16%; animation-delay: 0.3s, 0.5s; }
+
+/* Progress road */
+.Loader__road {
+  position: relative;
+  width: 88%;
+  height: 56px;
+  margin-top: clamp(10px, 3vh, 26px);
+  animation: Loader-rise 0.6s 0.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.Loader__track {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.Loader__fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--Loader-green), var(--Loader-yellow), var(--Loader-orange));
+  transform-origin: left;
+  animation: Loader-fill calc(var(--Loader-duration) * 0.8) cubic-bezier(0.37, 0, 0.63, 1) both;
+}
+
+/* Full-width layer, so the scooter moves using transform */
+.Loader__mover {
+  position: absolute;
+  left: 0;
+  bottom: 7px;
+  width: 100%;
+  animation: Loader-ride calc(var(--Loader-duration) * 0.8) cubic-bezier(0.37, 0, 0.63, 1) both;
+}
+
+.Loader__rider {
+  width: clamp(54px, 15vw, 68px);
+  transform: translateX(-50%);
+}
+
+.Loader__scooter {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  animation: Loader-bounce 0.3s ease-in-out infinite alternate;
+}
+
+.Loader__box { fill: var(--Loader-yellow); }
+.Loader__body { fill: var(--Loader-orange); }
+.Loader__driver { fill: var(--Loader-cream); }
+.Loader__helmet { fill: var(--Loader-orange); }
+
+.Loader__wheel {
+  fill: var(--Loader-night);
+  stroke: #fff;
+  stroke-width: 2.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: Loader-spin 0.45s linear infinite;
+}
+
+.Loader__speed {
+  stroke: var(--Loader-yellow);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  animation: Loader-speed 0.4s ease-out infinite;
+}
+
+/* Text */
+.Loader__info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  width: 88%;
+  margin-top: 14px;
+  animation: Loader-rise 0.6s 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.Loader__text {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(13px, 3.8vw, 18px);
+  font-weight: 600;
+  font-style: italic;
+}
+
+.Loader__highlight {
+  color: var(--Loader-orange);
+}
+
+.Loader__percent {
+  min-width: 4ch;
+  color: var(--Loader-yellow);
+  font-size: clamp(16px, 4.5vw, 22px);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* Narrow phones: hide the two side icons so they don't overlap the logo */
+@media (max-width: 600px) and (orientation: portrait) {
+  .Loader__food--3,
+  .Loader__food--4 { display: none; }
+}
+
+/* Short screens, such as phones in landscape */
+@media (max-height: 500px) {
+  .Loader { --Loader-size: 42vh; }
+  .Loader__road { height: 46px; margin-top: 6px; }
+  .Loader__info { margin-top: 6px; }
+}
+
+/* Keyframes */
+@keyframes Loader-exit {
+  0%, 82% { opacity: 1; visibility: visible; transform: scale(1); }
+  100% { opacity: 0; visibility: hidden; transform: scale(1.04); }
+}
+
+@keyframes Loader-pop {
+  from { opacity: 0; scale: 0.8; }
+  to { opacity: 1; scale: 1; }
+}
+
+@keyframes Loader-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes Loader-glow {
+  from { opacity: 0.35; }
+  to { opacity: 1; }
+}
+
+@keyframes Loader-shine {
+  from { transform: translateX(-150%) rotate(20deg); }
+  to { transform: translateX(450%) rotate(20deg); }
+}
+
+@keyframes Loader-float {
+  from { transform: translateY(0) rotate(-5deg); }
+  to { transform: translateY(-14px) rotate(5deg); }
+}
+
+@keyframes Loader-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes Loader-ride {
+  from { transform: translateX(0); }
+  to { transform: translateX(100%); }
+}
+
+@keyframes Loader-bounce {
+  from { transform: translateY(0); }
+  to { transform: translateY(-2px); }
+}
+
+@keyframes Loader-speed {
+  from { opacity: 1; transform: translateX(4px); }
+  to { opacity: 0; transform: translateX(-8px); }
+}
+
+@keyframes Loader-rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .Loader__stage,
+  .Loader__ring,
+  .Loader__glow,
+  .Loader__orbit,
+  .Loader__food,
+  .Loader__road,
+  .Loader__info,
+  .Loader__scooter,
+  .Loader__wheel {
+    animation: none;
+  }
+
+  .Loader__shine,
+  .Loader__orbit,
+  .Loader__speed {
+    display: none;
+  }
+}

@@ -1,8 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import {
   FiTag,
-  FiHome,
-  FiChevronRight,
   FiPlus,
   FiGrid,
   FiList,
@@ -14,6 +12,8 @@ import {
   FiCheck,
   FiAlertTriangle,
   FiRefreshCw,
+  FiChevronLeft,
+  FiChevronRight,
 } from 'react-icons/fi'
 import './AddCatagory.css'
 
@@ -29,12 +29,16 @@ const AddCatagoryInitial = [
   { id: 6, name: 'Ice Cream', image: null, emoji: '🍨' },
   { id: 7, name: 'Noodles', image: null, emoji: '🍜' },
   { id: 8, name: 'Salads', image: null, emoji: '🥗' },
+  { id: 9, name: 'Biryani', image: null, emoji: '🍛' },
+  { id: 10, name: 'Sandwiches', image: null, emoji: '🥪' },
 ]
 
 const AddCatagoryEmptyForm = { name: '', image: null, emoji: null }
 
 const AddCatagoryAllowedTypes = ['image/jpeg', 'image/png', 'image/svg+xml']
 const AddCatagoryMaxSize = 2 * 1024 * 1024 // 2 MB
+const PAGE_SIZE_GRID = 8
+const PAGE_SIZE_LIST = 6
 
 /* Small helper: renders the uploaded image or the emoji */
 const AddCatagoryPicture = ({ image, emoji, alt }) => {
@@ -50,6 +54,7 @@ const AddCatagory = () => {
   const [editingId, setEditingId] = useState(null)
   const [search, setSearch] = useState('')
   const [view, setView] = useState('grid')
+  const [currentPage, setCurrentPage] = useState(1)
   const [dragging, setDragging] = useState(false)
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [toast, setToast] = useState(null)
@@ -101,7 +106,7 @@ const AddCatagory = () => {
 
   const handleFileChange = (e) => {
     processFile(e.target.files && e.target.files[0])
-    e.target.value = '' // allow selecting the same file again
+    e.target.value = ''
   }
 
   const handleDrop = (e) => {
@@ -201,11 +206,39 @@ const AddCatagory = () => {
     return categories.filter((c) => c.name.toLowerCase().includes(q))
   }, [categories, search])
 
+  const pageSize = view === 'grid' ? PAGE_SIZE_GRID : PAGE_SIZE_LIST
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize))
+  const safePage = Math.min(currentPage, totalPages)
+
+  const paginatedItems = useMemo(() => {
+    const start = (safePage - 1) * pageSize
+    return filtered.slice(start, start + pageSize)
+  }, [filtered, safePage, pageSize])
+
+  const handleSearchChange = (value) => {
+    setSearch(value)
+    setCurrentPage(1)
+  }
+
+  const handleViewChange = (nextView) => {
+    setView(nextView)
+    setCurrentPage(1)
+  }
+
+  const pageNumbers = useMemo(() => {
+    if (totalPages <= 5) {
+      return Array.from({ length: totalPages }, (_, i) => i + 1)
+    }
+    const pages = new Set([1, totalPages, safePage - 1, safePage, safePage + 1])
+    return [...pages].filter((p) => p >= 1 && p <= totalPages).sort((a, b) => a - b)
+  }, [totalPages, safePage])
+
   const hasPicture = Boolean(form.image || form.emoji)
+  const startIndex = filtered.length === 0 ? 0 : (safePage - 1) * pageSize + 1
+  const endIndex = Math.min(safePage * pageSize, filtered.length)
 
   return (
     <section className="AddCatagory">
-    
       <div className="AddCatagory__layout">
         {/* ---------- FORM CARD ---------- */}
         <article className="AddCatagory__card AddCatagory__formCard" ref={formRef}>
@@ -259,14 +292,14 @@ const AddCatagory = () => {
                   <div className="AddCatagory__previewBtns">
                     <button
                       type="button"
-                      className="AddCatagory__previewBtn"
+                      className="AddCatagory__btn AddCatagory__btn--secondary AddCatagory__btn--sm"
                       onClick={() => fileRef.current && fileRef.current.click()}
                     >
                       <FiRefreshCw /> Change
                     </button>
                     <button
                       type="button"
-                      className="AddCatagory__previewBtn AddCatagory__previewBtn--remove"
+                      className="AddCatagory__btn AddCatagory__btn--dangerSoft AddCatagory__btn--sm"
                       onClick={removeImage}
                     >
                       <FiX /> Remove
@@ -300,13 +333,20 @@ const AddCatagory = () => {
             </div>
 
             <div className="AddCatagory__btnRow">
-              <button type="submit" className="AddCatagory__submit">
+              <button
+                type="submit"
+                className="AddCatagory__btn AddCatagory__btn--primary AddCatagory__submit"
+              >
                 {editingId ? <FiCheck /> : <FiPlus />}
                 {editingId ? 'Update Category' : 'Add Category'}
               </button>
 
               {editingId && (
-                <button type="button" className="AddCatagory__cancel" onClick={resetForm}>
+                <button
+                  type="button"
+                  className="AddCatagory__btn AddCatagory__btn--secondary AddCatagory__cancel"
+                  onClick={resetForm}
+                >
                   Cancel
                 </button>
               )}
@@ -333,13 +373,13 @@ const AddCatagory = () => {
                   className="AddCatagory__searchInput"
                   placeholder="Search category..."
                   value={search}
-                  onChange={(e) => setSearch(e.target.value)}
+                  onChange={(e) => handleSearchChange(e.target.value)}
                 />
                 {search && (
                   <button
                     type="button"
                     className="AddCatagory__searchClear"
-                    onClick={() => setSearch('')}
+                    onClick={() => handleSearchChange('')}
                     aria-label="Clear search"
                   >
                     <FiX />
@@ -351,7 +391,7 @@ const AddCatagory = () => {
                 <button
                   type="button"
                   className={`AddCatagory__viewBtn ${view === 'grid' ? 'AddCatagory__viewBtn--active' : ''}`}
-                  onClick={() => setView('grid')}
+                  onClick={() => handleViewChange('grid')}
                   aria-label="Grid view"
                   aria-pressed={view === 'grid'}
                   title="Grid view"
@@ -361,10 +401,10 @@ const AddCatagory = () => {
                 <button
                   type="button"
                   className={`AddCatagory__viewBtn ${view === 'list' ? 'AddCatagory__viewBtn--active' : ''}`}
-                  onClick={() => setView('list')}
-                  aria-label="List view"
+                  onClick={() => handleViewChange('list')}
+                  aria-label="Table / List view"
                   aria-pressed={view === 'list'}
-                  title="List view"
+                  title="Table / List view"
                 >
                   <FiList />
                 </button>
@@ -376,26 +416,87 @@ const AddCatagory = () => {
             <div className="AddCatagory__empty">
               <FiTag />
               <p>No categories found</p>
+              {search && (
+                <button
+                  type="button"
+                  className="AddCatagory__btn AddCatagory__btn--secondary AddCatagory__btn--sm"
+                  onClick={() => handleSearchChange('')}
+                >
+                  Reset Search
+                </button>
+              )}
+            </div>
+          ) : view === 'list' ? (
+            <div className="AddCatagory__tableWrap">
+              <table className="AddCatagory__table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Preview</th>
+                    <th>Category Name</th>
+                    <th className="AddCatagory__thRight">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {paginatedItems.map((cat, index) => {
+                    const rowNumber = (safePage - 1) * pageSize + index + 1
+                    return (
+                      <tr
+                        key={cat.id}
+                        className={editingId === cat.id ? 'AddCatagory__tr--editing' : ''}
+                      >
+                        <td className="AddCatagory__tdNum">{rowNumber}</td>
+                        <td>
+                          <div className="AddCatagory__tablePic">
+                            <AddCatagoryPicture
+                              image={cat.image}
+                              emoji={cat.emoji}
+                              alt={cat.name}
+                            />
+                          </div>
+                        </td>
+                        <td className="AddCatagory__tdName">{cat.name}</td>
+                        <td className="AddCatagory__tdActions">
+                          <button
+                            type="button"
+                            className="AddCatagory__iconBtn AddCatagory__iconBtn--edit"
+                            onClick={() => handleEdit(cat)}
+                            aria-label={`Edit ${cat.name}`}
+                            title={`Edit ${cat.name}`}
+                          >
+                            <FiEdit2 />
+                          </button>
+                          <button
+                            type="button"
+                            className="AddCatagory__iconBtn AddCatagory__iconBtn--delete"
+                            onClick={() => setDeleteTarget(cat)}
+                            aria-label={`Delete ${cat.name}`}
+                            title={`Delete ${cat.name}`}
+                          >
+                            <FiTrash2 />
+                          </button>
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
             </div>
           ) : (
-            <ul
-              className={`AddCatagory__items ${view === 'grid' ? 'AddCatagory__items--grid' : 'AddCatagory__items--list'}`}
-            >
-              {filtered.map((cat, index) => (
+            <ul className="AddCatagory__items AddCatagory__items--grid">
+              {paginatedItems.map((cat, index) => (
                 <li
                   key={cat.id}
                   className={`AddCatagory__item ${editingId === cat.id ? 'AddCatagory__item--editing' : ''}`}
                   style={{ animationDelay: `${Math.min(index, 10) * 0.04}s` }}
                 >
-                  {view === 'list' && (
-                    <span className="AddCatagory__itemIndex">{index + 1}</span>
-                  )}
-
                   <div className="AddCatagory__itemPic">
                     <AddCatagoryPicture image={cat.image} emoji={cat.emoji} alt={cat.name} />
                   </div>
 
-                  <h4 className="AddCatagory__itemName">{cat.name}</h4>
+                  <h4 className="AddCatagory__itemName" title={cat.name}>
+                    {cat.name}
+                  </h4>
 
                   <div className="AddCatagory__itemActions">
                     <button
@@ -403,6 +504,7 @@ const AddCatagory = () => {
                       className="AddCatagory__iconBtn AddCatagory__iconBtn--edit"
                       onClick={() => handleEdit(cat)}
                       aria-label={`Edit ${cat.name}`}
+                      title={`Edit ${cat.name}`}
                     >
                       <FiEdit2 />
                     </button>
@@ -411,6 +513,7 @@ const AddCatagory = () => {
                       className="AddCatagory__iconBtn AddCatagory__iconBtn--delete"
                       onClick={() => setDeleteTarget(cat)}
                       aria-label={`Delete ${cat.name}`}
+                      title={`Delete ${cat.name}`}
                     >
                       <FiTrash2 />
                     </button>
@@ -418,6 +521,54 @@ const AddCatagory = () => {
                 </li>
               ))}
             </ul>
+          )}
+
+          {/* ---------- PAGINATION ---------- */}
+          {filtered.length > 0 && (
+            <footer className="AddCatagory__pagination">
+              <span className="AddCatagory__pageInfo">
+                Showing <strong>{startIndex}</strong>–<strong>{endIndex}</strong> of{' '}
+                <strong>{filtered.length}</strong>
+              </span>
+
+              <div className="AddCatagory__pageControls" role="navigation" aria-label="Pagination">
+                <button
+                  type="button"
+                  className="AddCatagory__pageBtn AddCatagory__pageBtn--nav"
+                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                  disabled={safePage === 1}
+                  aria-label="Previous page"
+                >
+                  <FiChevronLeft />
+                  <span>Prev</span>
+                </button>
+
+                <div className="AddCatagory__pageNums">
+                  {pageNumbers.map((page) => (
+                    <button
+                      key={page}
+                      type="button"
+                      className={`AddCatagory__pageBtn ${safePage === page ? 'AddCatagory__pageBtn--active' : ''}`}
+                      onClick={() => setCurrentPage(page)}
+                      aria-current={safePage === page ? 'page' : undefined}
+                    >
+                      {page}
+                    </button>
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  className="AddCatagory__pageBtn AddCatagory__pageBtn--nav"
+                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                  disabled={safePage === totalPages}
+                  aria-label="Next page"
+                >
+                  <span>Next</span>
+                  <FiChevronRight />
+                </button>
+              </div>
+            </footer>
           )}
         </article>
       </div>
@@ -442,14 +593,14 @@ const AddCatagory = () => {
             <div className="AddCatagory__modalBtns">
               <button
                 type="button"
-                className="AddCatagory__modalCancel"
+                className="AddCatagory__btn AddCatagory__btn--secondary"
                 onClick={() => setDeleteTarget(null)}
               >
                 Cancel
               </button>
               <button
                 type="button"
-                className="AddCatagory__modalDelete"
+                className="AddCatagory__btn AddCatagory__btn--danger"
                 onClick={confirmDelete}
               >
                 Yes, Delete

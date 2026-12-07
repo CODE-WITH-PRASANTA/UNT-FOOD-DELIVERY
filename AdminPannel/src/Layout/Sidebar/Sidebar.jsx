@@ -7,8 +7,6 @@ import {
   FiPlusCircle,
   FiList,
   FiTag,
-  FiPlusSquare,
-  FiLayers,
   FiTruck,
   FiUserPlus,
   FiUsers,
@@ -44,40 +42,32 @@ const menuItems = [
     ],
   },
   {
-    type: "dropdown",
     text: "Category Management",
+    path: "/categories",
     icon: <FiTag size={19} />,
-    children: [
-      { text: "Add Category", path: "/categories/add", icon: <FiPlusSquare size={15} /> },
-      { text: "Manage Category", path: "/categories", icon: <FiLayers size={15} /> },
-    ],
   },
+
   {
-    type: "dropdown",
     text: "Delivery Boy Management",
+    path: "/delivery-boys",
     icon: <FiTruck size={19} />,
-    children: [
-      { text: "Add Delivery Boy", path: "/delivery-boys/add", icon: <FiUserPlus size={15} /> },
-      { text: "Manage Delivery Boy", path: "/delivery-boys", icon: <FiUsers size={15} /> },
-    ],
   },
+ 
   {
     type: "dropdown",
     text: "Restaurant Management",
     icon: <FiCoffee size={19} />,
     children: [
-      { text: "Add Restaurant", path: "/restaurants/add", icon: <FiPlusCircle size={15} /> },
+      { text: "Hire Restaurant", path: "/restaurants/hire", icon: <FiPlusCircle size={15} /> },
       { text: "Manage Restaurant", path: "/restaurants", icon: <FiList size={15} /> },
+      { text: "Payment Request", path: "/restaurants/payment-requests", icon: <FiCreditCard size={15} /> },
+      { text: "Food Request Support", path: "/restaurants/food-request-support", icon: <FiHeadphones size={15} /> },
     ],
   },
   {
-    type: "dropdown",
     text: "Wallet Management",
+    path: "/wallets",
     icon: <FiCreditCard size={19} />,
-    children: [
-      { text: "Add Wallet", path: "/wallets/add", icon: <FiPlusCircle size={15} /> },
-      { text: "Manage Wallet", path: "/wallets", icon: <FiList size={15} /> },
-    ],
   },
   {
     type: "dropdown",

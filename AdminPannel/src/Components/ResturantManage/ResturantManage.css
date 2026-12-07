@@ -1,0 +1,1353 @@
+/* =====================================================
+   ResturantManage – every class is prefixed with the
+   component name.
+   ===================================================== */
+
+.ResturantManage {
+  --rm-navy: #0f1b4c;
+  --rm-text: #1b2559;
+  --rm-muted: #6b7597;
+  --rm-border: #e3e8f6;
+  --rm-bg: #f4f6fd;
+  --rm-field: #f7f8fd;
+  --rm-white: #ffffff;
+  --rm-orange: #ff7a1a;
+  --rm-blue: #1d4ed8;
+  --rm-shadow: 0 10px 30px rgba(31, 45, 120, 0.08);
+
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  color: var(--rm-text);
+  background: var(--rm-bg);
+  padding: 20px;
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.ResturantManage *,
+.ResturantManage *::before,
+.ResturantManage *::after {
+  box-sizing: border-box;
+}
+
+.ResturantManage button,
+.ResturantManage input,
+.ResturantManage textarea {
+  font-family: inherit;
+}
+
+/* ---------------- Stats ---------------- */
+.ResturantManage-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+
+.ResturantManage-statCard {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 20px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #ffffff 0%, #f1f4ff 100%);
+  border: 2px solid #fff;
+  box-shadow: var(--rm-shadow);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.ResturantManage-statCard:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 36px rgba(31, 45, 120, 0.14);
+}
+
+.ResturantManage-statIcon {
+  flex: 0 0 auto;
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  color: #fff;
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15), inset 0 2px 0 rgba(255, 255, 255, 0.35);
+}
+
+.ResturantManage-statIcon--orange { background: linear-gradient(145deg, #ff9a3c, #ff6a00); }
+.ResturantManage-statIcon--blue   { background: linear-gradient(145deg, #3b82f6, #1d4ed8); }
+.ResturantManage-statIcon--green  { background: linear-gradient(145deg, #4ade80, #16a34a); }
+.ResturantManage-statIcon--red    { background: linear-gradient(145deg, #ff6b81, #e11d48); }
+
+.ResturantManage-statInfo { min-width: 0; }
+
+.ResturantManage-statLabel {
+  margin: 0 0 3px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--rm-navy);
+}
+
+.ResturantManage-statValue {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.1;
+  font-weight: 800;
+  color: var(--rm-navy);
+}
+
+/* ---------------- Card / toolbar ---------------- */
+.ResturantManage-card {
+  background: var(--rm-white);
+  border: 1px solid var(--rm-border);
+  border-radius: 22px;
+  box-shadow: var(--rm-shadow);
+  padding: 22px;
+}
+
+.ResturantManage-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.ResturantManage-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ResturantManage-titleIcon {
+  display: grid;
+  place-items: center;
+  color: var(--rm-orange);
+}
+
+.ResturantManage-heading {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 800;
+  color: var(--rm-navy);
+}
+
+.ResturantManage-subheading {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--rm-muted);
+}
+
+.ResturantManage-tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.ResturantManage-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 340px;
+  height: 46px;
+  padding: 0 14px;
+  color: var(--rm-muted);
+  background: #fff;
+  border: 1.5px solid var(--rm-border);
+  border-radius: 14px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.ResturantManage-search:focus-within {
+  border-color: #6c7bff;
+  box-shadow: 0 0 0 4px rgba(108, 123, 255, 0.15);
+}
+
+.ResturantManage-searchInput {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 13.5px;
+  color: var(--rm-text);
+}
+
+.ResturantManage-searchInput::placeholder { color: #8a93b2; }
+
+.ResturantManage-searchClear {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 50%;
+  background: #eef1fb;
+  color: var(--rm-muted);
+  cursor: pointer;
+}
+
+.ResturantManage-searchClear:hover { background: #dfe4f7; }
+
+.ResturantManage-toolSelect { width: 200px; flex: 0 0 auto; }
+.ResturantManage-toolSelect--small { width: 160px; }
+
+/* ---------------- Premium dropdown ---------------- */
+.ResturantManage-dropdown {
+  position: relative;
+  width: 100%;
+}
+
+.ResturantManage-dropdown--compact {
+  width: 108px;
+  flex: 0 0 auto;
+}
+
+.ResturantManage-dropdownTrigger {
+  width: 100%;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 14px;
+  background: var(--rm-field);
+  border: 1.5px solid var(--rm-border);
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--rm-text);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+
+.ResturantManage-dropdown--filter .ResturantManage-dropdownTrigger {
+  height: 46px;
+  background: #fff;
+  border-radius: 14px;
+}
+
+.ResturantManage-dropdownTrigger:hover { border-color: #c7cff0; }
+
+.ResturantManage-dropdown--open .ResturantManage-dropdownTrigger,
+.ResturantManage-dropdownTrigger:focus-visible {
+  outline: none;
+  background: #fff;
+  border-color: #6c7bff;
+  box-shadow: 0 0 0 4px rgba(108, 123, 255, 0.15);
+}
+
+.ResturantManage-dropdown--error .ResturantManage-dropdownTrigger {
+  border-color: #f43f5e;
+  background: #fff7f8;
+}
+
+.ResturantManage-dropdownValue {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ResturantManage-dropdownFlag { font-size: 16px; line-height: 1; }
+.ResturantManage-dropdownPlaceholder { color: #5b6488; }
+
+.ResturantManage-dropdownChevron {
+  flex: 0 0 auto;
+  color: var(--rm-navy);
+  transition: transform 0.25s ease;
+}
+
+.ResturantManage-dropdown--open .ResturantManage-dropdownChevron {
+  transform: rotate(180deg);
+  color: #4f46e5;
+}
+
+.ResturantManage-dropdownMenu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 60;
+  min-width: 100%;
+  padding: 8px;
+  background: #fff;
+  border: 1px solid var(--rm-border);
+  border-radius: 14px;
+  box-shadow: 0 24px 50px rgba(20, 30, 90, 0.22), 0 2px 6px rgba(20, 30, 90, 0.06);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-8px) scale(0.98);
+  transform-origin: top left;
+  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
+}
+
+.ResturantManage-dropdown--compact .ResturantManage-dropdownMenu { min-width: 230px; }
+.ResturantManage-dropdown--filter .ResturantManage-dropdownMenu { min-width: 230px; }
+.ResturantManage-toolSelect--small .ResturantManage-dropdownMenu { min-width: 100%; }
+
+.ResturantManage-dropdownMenu--up {
+  top: auto;
+  bottom: calc(100% + 8px);
+  transform: translateY(8px) scale(0.98);
+  transform-origin: bottom left;
+}
+
+.ResturantManage-dropdown--open .ResturantManage-dropdownMenu {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+
+.ResturantManage-dropdownSearch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 12px;
+  margin-bottom: 6px;
+  color: var(--rm-muted);
+  background: var(--rm-field);
+  border: 1.5px solid var(--rm-border);
+  border-radius: 10px;
+}
+
+.ResturantManage-dropdownSearch:focus-within { border-color: #6c7bff; background: #fff; }
+
+.ResturantManage-dropdownSearch input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 13px;
+  color: var(--rm-text);
+}
+
+.ResturantManage-dropdownList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 232px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #c9d0ee transparent;
+}
+
+.ResturantManage-dropdownList::-webkit-scrollbar { width: 6px; }
+.ResturantManage-dropdownList::-webkit-scrollbar-thumb { background: #c9d0ee; border-radius: 6px; }
+
+.ResturantManage-dropdownItem {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 12px;
+  border: none;
+  background: transparent;
+  border-radius: 10px;
+  text-align: left;
+  color: var(--rm-text);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.ResturantManage-dropdownItem--cursor,
+.ResturantManage-dropdownItem:hover {
+  background: #eef0ff;
+  color: #3730a3;
+}
+
+.ResturantManage-dropdownItem--selected {
+  background: linear-gradient(135deg, #eef0ff, #f6f0ff);
+  color: #3730a3;
+}
+
+.ResturantManage-dropdownItemFlag { font-size: 20px; line-height: 1; }
+
+.ResturantManage-dropdownItemText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.ResturantManage-dropdownItemLabel { font-size: 13.5px; font-weight: 700; }
+
+.ResturantManage-dropdownItemSub {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--rm-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ResturantManage-dropdownItemTick { flex: 0 0 auto; color: #4f46e5; }
+
+.ResturantManage-dropdownEmpty {
+  padding: 16px 10px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--rm-muted);
+}
+
+/* status dots */
+.ResturantManage-dot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+}
+
+.ResturantManage-dot--pending  { background: #f97316; }
+.ResturantManage-dot--approved { background: #16a34a; }
+.ResturantManage-dot--rejected { background: #e11d48; }
+
+/* ---------------- Table ---------------- */
+.ResturantManage-tableWrap {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 14px;
+}
+
+.ResturantManage-table {
+  width: 100%;
+  min-width: 1080px;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.ResturantManage-thead { background: linear-gradient(90deg, #eef1fc, #f2effd); }
+
+.ResturantManage-th {
+  padding: 15px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: left;
+  color: var(--rm-navy);
+  white-space: nowrap;
+}
+
+.ResturantManage-th:first-child { padding-left: 18px; border-radius: 14px 0 0 14px; }
+.ResturantManage-th:last-child { padding-right: 18px; text-align: center; border-radius: 0 14px 14px 0; }
+.ResturantManage-th--index { width: 46px; }
+
+.ResturantManage-row { transition: background 0.2s; }
+.ResturantManage-row:hover { background: #f8f9ff; }
+
+.ResturantManage-td {
+  padding: 13px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--rm-text);
+  vertical-align: middle;
+  border-bottom: 1px solid #eff1fa;
+}
+
+.ResturantManage-td:first-child { padding-left: 18px; font-weight: 700; }
+.ResturantManage-row:last-child .ResturantManage-td { border-bottom: none; }
+
+.ResturantManage-restaurant { display: flex; align-items: center; gap: 12px; }
+
+.ResturantManage-avatar {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 800;
+  color: #fff;
+  box-shadow: 0 6px 14px rgba(31, 45, 120, 0.2);
+}
+
+.ResturantManage-restaurantText { display: flex; flex-direction: column; min-width: 0; }
+
+.ResturantManage-restaurantName {
+  font-weight: 700;
+  color: var(--rm-navy);
+  white-space: nowrap;
+}
+
+.ResturantManage-restaurantId { font-size: 11.5px; color: var(--rm-muted); }
+
+.ResturantManage-category {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.ResturantManage-contact { display: flex; flex-direction: column; gap: 2px; }
+.ResturantManage-contactMail { font-size: 12px; color: var(--rm-muted); }
+.ResturantManage-td--date { white-space: nowrap; color: #4b5578; }
+
+/* badges */
+.ResturantManage-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ResturantManage-status--pending  { color: #ea580c; background: #ffedd5; }
+.ResturantManage-status--approved { color: #15803d; background: #d1fae5; }
+.ResturantManage-status--rejected { color: #be123c; background: #ffe4e6; }
+
+/* actions */
+.ResturantManage-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.ResturantManage-actionBtn {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 9px;
+  color: #fff;
+  cursor: pointer;
+  transition: transform 0.15s, filter 0.15s;
+}
+
+.ResturantManage-actionBtn:hover { transform: translateY(-2px); filter: brightness(1.07); }
+
+.ResturantManage-actionBtn--view   { background: linear-gradient(145deg, #2563eb, #1e40af); box-shadow: 0 6px 12px rgba(37, 99, 235, 0.3); }
+.ResturantManage-actionBtn--edit   { background: linear-gradient(145deg, #ffa24a, #ff7a1a); box-shadow: 0 6px 12px rgba(255, 122, 26, 0.3); }
+.ResturantManage-actionBtn--delete { background: linear-gradient(145deg, #ff4d6d, #e11d48); box-shadow: 0 6px 12px rgba(225, 29, 72, 0.3); }
+
+/* empty */
+.ResturantManage-empty { padding: 56px 12px; text-align: center; }
+
+.ResturantManage-emptyBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.ResturantManage-emptyIcon {
+  width: 76px;
+  height: 76px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 6px;
+  color: #6c7bff;
+  background: linear-gradient(145deg, #eef0ff, #f6f0ff);
+  border-radius: 50%;
+}
+
+.ResturantManage-emptyTitle { margin: 0; font-size: 17px; font-weight: 800; color: var(--rm-navy); }
+.ResturantManage-emptyText { margin: 0 0 10px; font-size: 13px; color: var(--rm-muted); }
+
+/* footer / pagination */
+.ResturantManage-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.ResturantManage-showing { margin: 0; font-size: 13px; color: var(--rm-muted); }
+.ResturantManage-pagination { display: flex; align-items: center; gap: 8px; }
+
+.ResturantManage-pageBtn {
+  min-width: 38px;
+  height: 38px;
+  padding: 0 10px;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--rm-border);
+  border-radius: 10px;
+  background: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--rm-navy);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.ResturantManage-pageBtn:hover:not(:disabled) { border-color: #6c7bff; background: #f5f6ff; }
+.ResturantManage-pageBtn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.ResturantManage-pageBtn--active,
+.ResturantManage-pageBtn--active:hover:not(:disabled) {
+  color: #fff;
+  border-color: transparent;
+  background: linear-gradient(145deg, #2563eb, #1e40af);
+  box-shadow: 0 8px 16px rgba(37, 99, 235, 0.35);
+}
+
+/* ---------------- Buttons ---------------- */
+.ResturantManage-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 24px;
+  border: none;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.18s, box-shadow 0.18s, opacity 0.18s;
+}
+
+.ResturantManage-btn:hover:not(:disabled) { transform: translateY(-2px); }
+.ResturantManage-btn:disabled { opacity: 0.7; cursor: not-allowed; }
+.ResturantManage-btn--sm { height: 38px; padding: 0 18px; font-size: 13px; }
+
+.ResturantManage-btn--ghost { color: var(--rm-navy); background: #eef1fb; }
+.ResturantManage-btn--ghost:hover:not(:disabled) { background: #e1e6f8; }
+
+.ResturantManage-btn--primary {
+  color: #fff;
+  background: linear-gradient(135deg, #ff9a3c, #ff6a00);
+  box-shadow: 0 10px 20px rgba(255, 106, 0, 0.3);
+}
+
+.ResturantManage-btn--primary:hover:not(:disabled) { box-shadow: 0 14px 26px rgba(255, 106, 0, 0.4); }
+
+.ResturantManage-btn--danger {
+  color: #fff;
+  background: linear-gradient(135deg, #ff4d6d, #e11d48);
+  box-shadow: 0 10px 20px rgba(225, 29, 72, 0.3);
+}
+
+.ResturantManage-btn--danger:hover:not(:disabled) { box-shadow: 0 14px 26px rgba(225, 29, 72, 0.4); }
+
+.ResturantManage-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2.5px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: ResturantManage-spin 0.7s linear infinite;
+}
+
+/* ---------------- Checkbox / select all ---------------- */
+.ResturantManage-check {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.ResturantManage-checkInput {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 1;
+}
+
+.ResturantManage-checkBox {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  color: transparent;
+  background: #fff;
+  border: 2px solid #b9c3e6;
+  border-radius: 7px;
+  transition: background 0.18s, border-color 0.18s, color 0.18s, box-shadow 0.18s, transform 0.18s;
+}
+
+.ResturantManage-check:hover .ResturantManage-checkBox {
+  border-color: #6c7bff;
+  box-shadow: 0 0 0 4px rgba(108, 123, 255, 0.14);
+}
+
+.ResturantManage-checkInput:focus-visible + .ResturantManage-checkBox {
+  border-color: #6c7bff;
+  box-shadow: 0 0 0 4px rgba(108, 123, 255, 0.28);
+}
+
+.ResturantManage-checkInput:checked + .ResturantManage-checkBox,
+.ResturantManage-checkBox--indeterminate {
+  color: #fff;
+  background: linear-gradient(145deg, #3b82f6, #1d4ed8);
+  border-color: transparent;
+  box-shadow: 0 6px 12px rgba(37, 99, 235, 0.32);
+}
+
+.ResturantManage-checkInput:checked + .ResturantManage-checkBox { animation: ResturantManage-tick 0.22s ease; }
+
+.ResturantManage-th--check { width: 56px; }
+.ResturantManage-td--check { width: 56px; }
+
+.ResturantManage-row--selected { background: #f1f4ff; }
+.ResturantManage-row--selected:hover { background: #ebefff; }
+
+.ResturantManage-mobileSelect {
+  display: none;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  background: linear-gradient(90deg, #eef1fc, #f2effd);
+  border-radius: 14px;
+}
+
+.ResturantManage-mobileSelectText { font-size: 13px; font-weight: 700; color: var(--rm-navy); }
+
+/* bulk action bar */
+.ResturantManage-bulk {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 16px;
+  margin-bottom: 14px;
+  background: linear-gradient(135deg, #1b2a6b, #0f1b4c);
+  border-radius: 16px;
+  box-shadow: 0 14px 28px rgba(15, 27, 76, 0.28);
+  animation: ResturantManage-slide 0.22s ease;
+}
+
+.ResturantManage-bulkInfo { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; color: #fff; }
+
+.ResturantManage-bulkCount {
+  min-width: 30px;
+  height: 30px;
+  padding: 0 9px;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  font-weight: 800;
+  background: linear-gradient(135deg, #ff9a3c, #ff6a00);
+  border-radius: 999px;
+}
+
+.ResturantManage-bulkText { font-size: 13.5px; font-weight: 700; }
+
+.ResturantManage-bulkLink {
+  padding: 5px 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #cfd8ff;
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.ResturantManage-bulkLink:hover { background: rgba(255, 255, 255, 0.2); }
+
+.ResturantManage-bulkActions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.ResturantManage-bulkBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 14px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: transform 0.15s, filter 0.15s;
+}
+
+.ResturantManage-bulkBtn:hover { transform: translateY(-2px); filter: brightness(1.08); }
+
+.ResturantManage-bulkBtn--approve { background: linear-gradient(145deg, #22c55e, #15803d); }
+.ResturantManage-bulkBtn--pending { background: linear-gradient(145deg, #ffa24a, #ea580c); }
+.ResturantManage-bulkBtn--reject  { background: linear-gradient(145deg, #a78bfa, #7c3aed); }
+.ResturantManage-bulkBtn--delete  { background: linear-gradient(145deg, #ff4d6d, #e11d48); }
+
+@keyframes ResturantManage-tick {
+  0% { transform: scale(0.8); }
+  60% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+/* ---------------- Modal ---------------- */
+.ResturantManage-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(15, 27, 76, 0.55);
+  backdrop-filter: blur(5px);
+  animation: ResturantManage-fade 0.2s ease;
+}
+
+.ResturantManage-modal {
+  width: 100%;
+  max-height: calc(100vh - 32px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #fff;
+  border-radius: 24px;
+  box-shadow: 0 30px 80px rgba(15, 27, 76, 0.4);
+  animation: ResturantManage-pop 0.28s cubic-bezier(0.2, 1.1, 0.4, 1);
+}
+
+.ResturantManage-modal--sm { max-width: 420px; }
+.ResturantManage-modal--md { max-width: 560px; }
+.ResturantManage-modal--lg { max-width: 760px; }
+
+.ResturantManage-modalForm {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+}
+
+.ResturantManage-modalHead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--rm-border);
+  background: linear-gradient(90deg, #f6f8ff, #faf7ff);
+}
+
+.ResturantManage-modalHeadText { flex: 1; min-width: 0; }
+
+.ResturantManage-modalAvatar,
+.ResturantManage-modalIcon {
+  flex: 0 0 auto;
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  font-size: 18px;
+  font-weight: 800;
+  color: #fff;
+  box-shadow: 0 10px 20px rgba(31, 45, 120, 0.22);
+}
+
+.ResturantManage-modalIcon--blue { background: linear-gradient(145deg, #3b82f6, #1d4ed8); }
+
+.ResturantManage-modalTitle {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--rm-navy);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ResturantManage-modalSub { margin: 3px 0 0; font-size: 12.5px; color: var(--rm-muted); }
+
+.ResturantManage-modalMeta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.ResturantManage-idChip {
+  padding: 5px 11px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #475075;
+  background: #eef1fb;
+  border-radius: 999px;
+}
+
+.ResturantManage-modalClose {
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 50%;
+  color: var(--rm-navy);
+  background: #eef1fb;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.15s;
+}
+
+.ResturantManage-modalClose:hover { background: #dfe4f7; transform: rotate(90deg); }
+
+.ResturantManage-modalBody {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 22px 24px 28px;
+  scrollbar-width: thin;
+  scrollbar-color: #c9d0ee transparent;
+}
+
+.ResturantManage-modalBody::-webkit-scrollbar { width: 7px; }
+.ResturantManage-modalBody::-webkit-scrollbar-thumb { background: #c9d0ee; border-radius: 7px; }
+
+.ResturantManage-modalFoot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 16px 24px;
+  border-top: 1px solid var(--rm-border);
+  background: #fff;
+}
+
+/* view sections */
+.ResturantManage-section + .ResturantManage-section { margin-top: 22px; }
+
+.ResturantManage-sectionTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--rm-navy);
+}
+
+.ResturantManage-sectionTitle svg { color: var(--rm-orange); }
+.ResturantManage-sectionTitle--spaced { margin-top: 26px; }
+
+.ResturantManage-infoGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.ResturantManage-infoGrid--one { grid-template-columns: 1fr; }
+
+.ResturantManage-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--rm-field);
+  border: 1px solid var(--rm-border);
+  border-radius: 14px;
+}
+
+.ResturantManage-infoIcon {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  color: var(--rm-navy);
+  background: #e9edfb;
+  border-radius: 10px;
+}
+
+.ResturantManage-infoText { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ResturantManage-infoLabel { font-size: 11.5px; font-weight: 600; color: var(--rm-muted); }
+
+.ResturantManage-infoValue {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--rm-navy);
+  word-break: break-word;
+}
+
+.ResturantManage-description {
+  padding: 14px 16px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: #3d4670;
+  background: var(--rm-field);
+  border: 1px solid var(--rm-border);
+  border-radius: 14px;
+  word-break: break-word;
+}
+
+.ResturantManage-description p { margin: 0 0 8px; }
+.ResturantManage-description p:last-child { margin-bottom: 0; }
+.ResturantManage-description a { color: #2563eb; }
+.ResturantManage-description img,
+.ResturantManage-description iframe,
+.ResturantManage-description video { max-width: 100%; border-radius: 10px; }
+.ResturantManage-description code {
+  padding: 2px 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.9em;
+  color: #be185d;
+  background: #eef1fb;
+  border-radius: 6px;
+}
+
+.ResturantManage-docList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.ResturantManage-docItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: #f2f5ff;
+  border: 1.5px dashed #a9b8f5;
+  border-radius: 14px;
+}
+
+.ResturantManage-docIcon {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: linear-gradient(145deg, #3b82f6, #1d4ed8);
+  border-radius: 11px;
+}
+
+.ResturantManage-docText { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ResturantManage-docLabel { font-size: 12.5px; font-weight: 800; color: var(--rm-navy); }
+
+.ResturantManage-docName {
+  font-size: 11.5px;
+  color: var(--rm-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ResturantManage-docOk {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: #16a34a;
+  border-radius: 50%;
+}
+
+/* edit form */
+.ResturantManage-formGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.ResturantManage-field { min-width: 0; }
+.ResturantManage-field--full { grid-column: 1 / -1; }
+
+.ResturantManage-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--rm-navy);
+}
+
+.ResturantManage-control {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  background: var(--rm-field);
+  border: 1.5px solid var(--rm-border);
+  border-radius: 12px;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+
+.ResturantManage-control:hover { border-color: #c7cff0; }
+
+.ResturantManage-control:focus-within {
+  background: #fff;
+  border-color: #6c7bff;
+  box-shadow: 0 0 0 4px rgba(108, 123, 255, 0.15);
+}
+
+.ResturantManage-control--error,
+.ResturantManage-control--error:hover {
+  background: #fff7f8;
+  border-color: #f43f5e;
+}
+
+.ResturantManage-control--phone { flex: 1; min-width: 0; }
+
+.ResturantManage-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 14px;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--rm-text);
+}
+
+.ResturantManage-input::placeholder,
+.ResturantManage-textarea::placeholder { color: #8b94b3; }
+
+.ResturantManage-textarea {
+  width: 100%;
+  padding: 12px 14px;
+  resize: vertical;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--rm-text);
+  background: var(--rm-field);
+  border: 1.5px solid var(--rm-border);
+  border-radius: 12px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+
+.ResturantManage-textarea:focus {
+  background: #fff;
+  border-color: #6c7bff;
+  box-shadow: 0 0 0 4px rgba(108, 123, 255, 0.15);
+}
+
+.ResturantManage-textarea--error { border-color: #f43f5e; background: #fff7f8; }
+
+.ResturantManage-phone { display: flex; gap: 8px; }
+
+.ResturantManage-error {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 6px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #e11d48;
+  animation: ResturantManage-slide 0.2s ease;
+}
+
+/* delete confirm */
+.ResturantManage-confirm { padding: 30px 26px 24px; text-align: center; }
+
+.ResturantManage-confirmIcon {
+  width: 76px;
+  height: 76px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 16px;
+  color: #fff;
+  background: linear-gradient(145deg, #ff6b81, #e11d48);
+  border-radius: 50%;
+  box-shadow: 0 14px 28px rgba(225, 29, 72, 0.35);
+  animation: ResturantManage-shake 0.5s ease 0.15s;
+}
+
+.ResturantManage-confirmTitle { margin: 0 0 8px; font-size: 21px; font-weight: 800; color: var(--rm-navy); }
+.ResturantManage-confirmText { margin: 0 0 22px; font-size: 14px; line-height: 1.6; color: #4b5578; }
+
+.ResturantManage-confirmActions { display: flex; gap: 10px; }
+.ResturantManage-confirmActions .ResturantManage-btn { flex: 1; padding: 0 12px; }
+
+/* ---------------- Toast ---------------- */
+.ResturantManage-toast {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 300;
+  max-width: calc(100vw - 40px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 16px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #fff;
+  border-radius: 14px;
+  box-shadow: 0 18px 40px rgba(20, 30, 90, 0.3);
+  animation: ResturantManage-slide 0.25s ease;
+}
+
+.ResturantManage-toast--success { background: linear-gradient(135deg, #22c55e, #15803d); }
+.ResturantManage-toast--danger  { background: linear-gradient(135deg, #f43f5e, #be123c); }
+
+.ResturantManage-toast button {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.22);
+  cursor: pointer;
+}
+
+/* ---------------- Animations ---------------- */
+@keyframes ResturantManage-spin { to { transform: rotate(360deg); } }
+@keyframes ResturantManage-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ResturantManage-slide { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes ResturantManage-pop { from { opacity: 0; transform: translateY(14px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes ResturantManage-shake {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-9deg); }
+  50% { transform: rotate(8deg); }
+  75% { transform: rotate(-4deg); }
+}
+
+/* =====================================================
+   Responsive
+   ===================================================== */
+
+@media (max-width: 1199px) {
+  .ResturantManage-stats { grid-template-columns: repeat(2, 1fr); }
+  .ResturantManage-toolbar { flex-direction: column; align-items: stretch; }
+  .ResturantManage-tools { justify-content: flex-start; flex-wrap: wrap; }
+  .ResturantManage-search { max-width: none; flex: 1 1 260px; }
+}
+
+/* Tablets: table turns into cards */
+@media (max-width: 991px) {
+  .ResturantManage { padding: 14px; gap: 16px; }
+  .ResturantManage-card { padding: 16px; }
+
+  .ResturantManage-tableWrap { overflow: visible; }
+  .ResturantManage-table { min-width: 0; display: block; }
+  .ResturantManage-thead { display: none; }
+  .ResturantManage-tbody { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+
+  .ResturantManage-row {
+    display: flex;
+    flex-direction: column;
+    padding: 12px 16px;
+    background: #fff;
+    border: 1px solid var(--rm-border);
+    border-radius: 16px;
+    box-shadow: 0 6px 18px rgba(31, 45, 120, 0.06);
+  }
+
+  .ResturantManage-row--empty { grid-column: 1 / -1; padding: 0; border: none; box-shadow: none; }
+
+  .ResturantManage-td,
+  .ResturantManage-td:first-child {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 0;
+    text-align: right;
+    border-bottom: 1px dashed #e7ebf7;
+  }
+
+  .ResturantManage-row .ResturantManage-td:last-child { border-bottom: none; }
+
+  .ResturantManage-td::before {
+    content: attr(data-label);
+    flex: 0 0 auto;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--rm-muted);
+  }
+
+  .ResturantManage-td--index { display: none; }
+  .ResturantManage-mobileSelect { display: flex; }
+  .ResturantManage-td--check { width: auto; }
+  .ResturantManage-row--selected { background: #f1f4ff; border-color: #6c7bff; }
+  .ResturantManage-td--name { padding-top: 4px; }
+  .ResturantManage-td--name::before { display: none; }
+  .ResturantManage-td--name { justify-content: flex-start; text-align: left; }
+  .ResturantManage-contact { align-items: flex-end; }
+  .ResturantManage-td--action::before { display: block; }
+  .ResturantManage-empty { display: block; padding: 40px 12px; }
+  .ResturantManage-empty::before { display: none; }
+}
+
+@media (max-width: 767px) {
+  .ResturantManage-infoGrid,
+  .ResturantManage-docList,
+  .ResturantManage-formGrid { grid-template-columns: 1fr; }
+  .ResturantManage-field--full { grid-column: auto; }
+}
+
+/* Phones */
+@media (max-width: 639px) {
+  .ResturantManage { padding: 10px; }
+  .ResturantManage-stats { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .ResturantManage-statCard { flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px; }
+  .ResturantManage-statIcon { width: 46px; height: 46px; border-radius: 14px; }
+  .ResturantManage-statValue { font-size: 24px; }
+
+  .ResturantManage-heading { font-size: 18px; }
+  .ResturantManage-tools { flex-direction: column; align-items: stretch; }
+  .ResturantManage-search { flex: none; }
+  .ResturantManage-toolSelect,
+  .ResturantManage-toolSelect--small { width: 100%; }
+  .ResturantManage-dropdown--filter .ResturantManage-dropdownMenu { min-width: 100%; }
+
+  .ResturantManage-tbody { grid-template-columns: 1fr; }
+
+  .ResturantManage-footer { flex-direction: column; align-items: center; text-align: center; }
+  .ResturantManage-pagination { flex-wrap: wrap; justify-content: center; }
+
+  .ResturantManage-bulk { padding: 12px; }
+  .ResturantManage-bulkActions { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+  .ResturantManage-bulkBtn { justify-content: center; }
+
+  /* modals become bottom sheets */
+  .ResturantManage-overlay { align-items: end; padding: 0; }
+  .ResturantManage-modal {
+    max-width: none;
+    max-height: 94vh;
+    border-radius: 24px 24px 0 0;
+    animation: ResturantManage-sheet 0.3s ease;
+  }
+  .ResturantManage-modal--sm { border-radius: 24px 24px 0 0; }
+  .ResturantManage-modalHead { padding: 16px; }
+  .ResturantManage-modalBody { padding: 16px 16px 24px; }
+  .ResturantManage-modalFoot { padding: 12px 16px; flex-direction: column-reverse; }
+  .ResturantManage-modalFoot .ResturantManage-btn { width: 100%; }
+  .ResturantManage-modalAvatar,
+  .ResturantManage-modalIcon { width: 46px; height: 46px; border-radius: 14px; }
+  .ResturantManage-confirm { padding: 26px 18px 20px; }
+  .ResturantManage-dropdown--compact { width: 98px; }
+  .ResturantManage-dropdown--compact .ResturantManage-dropdownMenu { min-width: 220px; max-width: calc(100vw - 64px); }
+
+  .ResturantManage-toast { left: 12px; right: 12px; bottom: 12px; max-width: none; }
+}
+
+@media (max-width: 380px) {
+  .ResturantManage-stats { grid-template-columns: 1fr; }
+  .ResturantManage-confirmActions { flex-direction: column-reverse; }
+}
+
+@keyframes ResturantManage-sheet {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}

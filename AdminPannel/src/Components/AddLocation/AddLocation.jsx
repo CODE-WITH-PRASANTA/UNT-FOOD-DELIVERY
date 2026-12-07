@@ -1,47 +1,59 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import {
   FiMapPin,
   FiHome,
   FiHelpCircle,
   FiMap,
-  FiList,
-  FiSearch,
-  FiEdit2,
-  FiTrash2,
   FiChevronDown,
   FiChevronRight,
   FiCheck,
-  FiX,
-  FiStar,
-  FiAlertTriangle,
+  FiNavigation,
+  FiHash,
+  FiFlag,
 } from 'react-icons/fi'
 import { MdAddLocationAlt } from 'react-icons/md'
 import './AddLocation.css'
 
 /* ---------------- DATA ---------------- */
-const AddLocationCities = [
-  { name: 'Bhubaneswar', lat: 20.2961, lng: 85.8245 },
-  { name: 'Cuttack', lat: 20.4625, lng: 85.883 },
-  { name: 'Puri', lat: 19.8135, lng: 85.8312 },
-  { name: 'Berhampur', lat: 19.315, lng: 84.7941 },
-  { name: 'Rourkela', lat: 22.2604, lng: 84.8536 },
-  { name: 'Sambalpur', lat: 21.4669, lng: 83.9812 },
-]
+const AddLocationStates = {
+  Odisha: [
+    { name: 'Bhubaneswar', lat: 20.2961, lng: 85.8245 },
+    { name: 'Cuttack', lat: 20.4625, lng: 85.883 },
+    { name: 'Puri', lat: 19.8135, lng: 85.8312 },
+    { name: 'Berhampur', lat: 19.315, lng: 84.7941 },
+    { name: 'Rourkela', lat: 22.2604, lng: 84.8536 },
+    { name: 'Sambalpur', lat: 21.4669, lng: 83.9812 },
+    { name: 'Balasore', lat: 21.4934, lng: 86.9135 },
+  ],
+  'West Bengal': [{ name: 'Kolkata', lat: 22.5726, lng: 88.3639 }],
+  Jharkhand: [{ name: 'Ranchi', lat: 23.3441, lng: 85.3096 }],
+  Chhattisgarh: [{ name: 'Raipur', lat: 21.2514, lng: 81.6296 }],
+  'Andhra Pradesh': [{ name: 'Visakhapatnam', lat: 17.6868, lng: 83.2185 }],
+}
+
+const AddLocationStateList = Object.keys(AddLocationStates)
+const AddLocationAllCities = Object.values(AddLocationStates).flat()
 
 const AddLocationInitial = [
   {
     id: 1,
     name: 'Bhubaneswar',
-    address: 'Unit-1, Bhubaneswar, Odisha',
+    state: 'Odisha',
     city: 'Bhubaneswar',
+    place: 'Unit-1',
+    pincode: '751001',
+    address: 'Unit-1, Bhubaneswar, Odisha',
     popular: true,
     status: 'Active',
   },
   {
     id: 2,
     name: 'Cuttack',
-    address: 'Badambadi, Cuttack, Odisha',
+    state: 'Odisha',
     city: 'Cuttack',
+    place: 'Badambadi',
+    pincode: '753001',
+    address: 'Badambadi, Cuttack, Odisha',
     popular: false,
     status: 'Active',
   },
@@ -49,15 +61,19 @@ const AddLocationInitial = [
 
 const AddLocationEmptyForm = {
   name: '',
-  address: '',
+  state: 'Odisha',
   city: 'Bhubaneswar',
+  place: '',
+  pincode: '',
+  address: '',
   popular: false,
 }
 
-/* Build a free OpenStreetMap embed url (no API key needed) */
+/* Free OpenStreetMap embed url (no API key needed) */
 const AddLocationMapUrl = (cityName) => {
   const city =
-    AddLocationCities.find((c) => c.name === cityName) || AddLocationCities[0]
+    AddLocationAllCities.find((c) => c.name === cityName) ||
+    AddLocationAllCities[0]
   const dLng = 0.09
   const dLat = 0.05
   const bbox = [
@@ -71,31 +87,50 @@ const AddLocationMapUrl = (cityName) => {
 
 /* ---------------- COMPONENT ---------------- */
 const AddLocation = () => {
+  // kept only for duplicate-name checking (replace with your API data)
   const [locations, setLocations] = useState(AddLocationInitial)
   const [form, setForm] = useState(AddLocationEmptyForm)
   const [errors, setErrors] = useState({})
-  const [editingId, setEditingId] = useState(null)
-  const [search, setSearch] = useState('')
   const [mapCity, setMapCity] = useState('Bhubaneswar')
-  const [deleteTarget, setDeleteTarget] = useState(null)
   const [toast, setToast] = useState(null)
 
-  const formRef = useRef(null)
   const toastTimer = useRef(null)
 
   useEffect(() => {
     return () => clearTimeout(toastTimer.current)
   }, [])
 
-  const showToast = (message, type = 'success') => {
+  const showToast = (message) => {
     clearTimeout(toastTimer.current)
-    setToast({ message, type })
+    setToast({ message })
     toastTimer.current = setTimeout(() => setToast(null), 2800)
   }
+
+  const cityOptions = AddLocationStates[form.state] || []
 
   /* ---------- form handlers ---------- */
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target
+
+    if (name === 'state') {
+      const firstCity = (AddLocationStates[value] || [])[0]
+      setForm((prev) => ({
+        ...prev,
+        state: value,
+        city: firstCity ? firstCity.name : '',
+      }))
+      setErrors((prev) => ({ ...prev, state: '', city: '' }))
+      if (firstCity) setMapCity(firstCity.name)
+      return
+    }
+
+    if (name === 'pincode') {
+      const digits = value.replace(/\D/g, '').slice(0, 6)
+      setForm((prev) => ({ ...prev, pincode: digits }))
+      setErrors((prev) => ({ ...prev, pincode: '' }))
+      return
+    }
+
     setForm((prev) => ({ ...prev, [name]: type === 'checkbox' ? checked : value }))
     setErrors((prev) => ({ ...prev, [name]: '' }))
     if (name === 'city') setMapCity(value)
@@ -104,23 +139,28 @@ const AddLocation = () => {
   const validate = () => {
     const next = {}
     const trimmedName = form.name.trim()
+    const trimmedPlace = form.place.trim()
     const trimmedAddress = form.address.trim()
 
     if (!trimmedName) next.name = 'Location name is required'
     else if (trimmedName.length < 2) next.name = 'Enter at least 2 characters'
     else if (
-      locations.some(
-        (l) =>
-          l.id !== editingId &&
-          l.name.toLowerCase() === trimmedName.toLowerCase()
-      )
+      locations.some((l) => l.name.toLowerCase() === trimmedName.toLowerCase())
     )
       next.name = 'This location already exists'
 
+    if (!form.state) next.state = 'Please choose a state'
+    if (!form.city) next.city = 'Please choose a city'
+
+    if (!trimmedPlace) next.place = 'Place is required'
+    else if (trimmedPlace.length < 2) next.place = 'Enter at least 2 characters'
+
+    if (!form.pincode) next.pincode = 'Pincode is required'
+    else if (!/^[1-9][0-9]{5}$/.test(form.pincode))
+      next.pincode = 'Enter a valid 6-digit pincode'
+
     if (!trimmedAddress) next.address = 'Address is required'
     else if (trimmedAddress.length < 5) next.address = 'Enter the full address'
-
-    if (!form.city) next.city = 'Please select an area / city'
 
     setErrors(next)
     return Object.keys(next).length === 0
@@ -129,7 +169,6 @@ const AddLocation = () => {
   const resetForm = () => {
     setForm(AddLocationEmptyForm)
     setErrors({})
-    setEditingId(null)
     setMapCity(AddLocationEmptyForm.city)
   }
 
@@ -138,71 +177,22 @@ const AddLocation = () => {
     if (!validate()) return
 
     const payload = {
+      id: Date.now(),
+      status: 'Active',
       name: form.name.trim(),
-      address: form.address.trim(),
+      state: form.state,
       city: form.city,
+      place: form.place.trim(),
+      pincode: form.pincode,
+      address: form.address.trim(),
       popular: form.popular,
     }
 
-    if (editingId) {
-      setLocations((prev) =>
-        prev.map((l) => (l.id === editingId ? { ...l, ...payload } : l))
-      )
-      showToast('Location updated successfully')
-    } else {
-      setLocations((prev) => [
-        ...prev,
-        { id: Date.now(), status: 'Active', ...payload },
-      ])
-      showToast('Location added successfully')
-    }
+    // TODO: send `payload` to your API here
+    setLocations((prev) => [...prev, payload])
+    showToast('Location added successfully')
     resetForm()
   }
-
-  /* ---------- table handlers ---------- */
-  const handleEdit = (loc) => {
-    setEditingId(loc.id)
-    setForm({
-      name: loc.name,
-      address: loc.address,
-      city: loc.city,
-      popular: loc.popular,
-    })
-    setErrors({})
-    setMapCity(loc.city)
-    if (formRef.current) {
-      formRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    }
-  }
-
-  const handleToggleStatus = (id) => {
-    setLocations((prev) =>
-      prev.map((l) =>
-        l.id === id
-          ? { ...l, status: l.status === 'Active' ? 'Inactive' : 'Active' }
-          : l
-      )
-    )
-  }
-
-  const confirmDelete = () => {
-    if (!deleteTarget) return
-    setLocations((prev) => prev.filter((l) => l.id !== deleteTarget.id))
-    if (editingId === deleteTarget.id) resetForm()
-    showToast('Location deleted', 'danger')
-    setDeleteTarget(null)
-  }
-
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase()
-    if (!q) return locations
-    return locations.filter(
-      (l) =>
-        l.name.toLowerCase().includes(q) ||
-        l.address.toLowerCase().includes(q) ||
-        l.city.toLowerCase().includes(q)
-    )
-  }, [locations, search])
 
   return (
     <section className="AddLocation">
@@ -226,17 +216,19 @@ const AddLocation = () => {
         </nav>
       </header>
 
-      <div className="AddLocation__layout">
-        {/* ---------- FORM CARD ---------- */}
-        <article className="AddLocation__card AddLocation__formCard" ref={formRef}>
+      {/* ---------- FORM + MAP ---------- */}
+      <div className="AddLocation__top">
+        {/* FORM CARD */}
+        <article className="AddLocation__card AddLocation__formCard">
           <h3 className="AddLocation__cardTitle">
             <span className="AddLocation__cardIcon AddLocation__cardIcon--navy">
               <FiMapPin />
             </span>
-            {editingId ? 'Edit Location' : 'Add New Location'}
+            Add New Location
           </h3>
 
           <form className="AddLocation__form" onSubmit={handleSubmit} noValidate>
+            {/* Location name */}
             <div className="AddLocation__field">
               <label className="AddLocation__label" htmlFor="AddLocation-name">
                 Location Name <span className="AddLocation__star">*</span>
@@ -253,6 +245,103 @@ const AddLocation = () => {
               {errors.name && <span className="AddLocation__error">{errors.name}</span>}
             </div>
 
+            {/* State + City */}
+            <div className="AddLocation__row2">
+              <div className="AddLocation__field">
+                <label className="AddLocation__label" htmlFor="AddLocation-state">
+                  Choose State <span className="AddLocation__star">*</span>
+                </label>
+                <div className="AddLocation__selectWrap">
+                  <FiFlag className="AddLocation__selectIcon" />
+                  <select
+                    id="AddLocation-state"
+                    name="state"
+                    className={`AddLocation__input AddLocation__select ${errors.state ? 'AddLocation__input--error' : ''}`}
+                    value={form.state}
+                    onChange={handleChange}
+                  >
+                    {AddLocationStateList.map((s) => (
+                      <option key={s} value={s}>
+                        {s}
+                      </option>
+                    ))}
+                  </select>
+                  <FiChevronDown className="AddLocation__selectArrow" />
+                </div>
+                {errors.state && <span className="AddLocation__error">{errors.state}</span>}
+              </div>
+
+              <div className="AddLocation__field">
+                <label className="AddLocation__label" htmlFor="AddLocation-city">
+                  Choose City <span className="AddLocation__star">*</span>
+                </label>
+                <div className="AddLocation__selectWrap">
+                  <FiMapPin className="AddLocation__selectIcon" />
+                  <select
+                    id="AddLocation-city"
+                    name="city"
+                    className={`AddLocation__input AddLocation__select ${errors.city ? 'AddLocation__input--error' : ''}`}
+                    value={form.city}
+                    onChange={handleChange}
+                  >
+                    {cityOptions.map((c) => (
+                      <option key={c.name} value={c.name}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                  <FiChevronDown className="AddLocation__selectArrow" />
+                </div>
+                {errors.city && <span className="AddLocation__error">{errors.city}</span>}
+              </div>
+            </div>
+
+            {/* Place + Pincode */}
+            <div className="AddLocation__row2">
+              <div className="AddLocation__field">
+                <label className="AddLocation__label" htmlFor="AddLocation-place">
+                  Place <span className="AddLocation__star">*</span>
+                </label>
+                <div className="AddLocation__selectWrap">
+                  <FiNavigation className="AddLocation__selectIcon" />
+                  <input
+                    id="AddLocation-place"
+                    name="place"
+                    type="text"
+                    className={`AddLocation__input AddLocation__withIcon ${errors.place ? 'AddLocation__input--error' : ''}`}
+                    placeholder="e.g. Unit-1"
+                    value={form.place}
+                    onChange={handleChange}
+                  />
+                </div>
+                {errors.place && <span className="AddLocation__error">{errors.place}</span>}
+              </div>
+
+              <div className="AddLocation__field">
+                <label className="AddLocation__label" htmlFor="AddLocation-pincode">
+                  Pincode <span className="AddLocation__star">*</span>
+                </label>
+                <div className="AddLocation__selectWrap">
+                  <FiHash className="AddLocation__selectIcon" />
+                  <input
+                    id="AddLocation-pincode"
+                    name="pincode"
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={6}
+                    className={`AddLocation__input AddLocation__withIcon ${errors.pincode ? 'AddLocation__input--error' : ''}`}
+                    placeholder="e.g. 751001"
+                    value={form.pincode}
+                    onChange={handleChange}
+                  />
+                </div>
+                {errors.pincode && (
+                  <span className="AddLocation__error">{errors.pincode}</span>
+                )}
+              </div>
+            </div>
+
+            {/* Address */}
             <div className="AddLocation__field">
               <label className="AddLocation__label" htmlFor="AddLocation-address">
                 Address <span className="AddLocation__star">*</span>
@@ -260,7 +349,7 @@ const AddLocation = () => {
               <textarea
                 id="AddLocation-address"
                 name="address"
-                rows="4"
+                rows="3"
                 className={`AddLocation__input AddLocation__textarea ${errors.address ? 'AddLocation__input--error' : ''}`}
                 placeholder="Enter full address..."
                 value={form.address}
@@ -269,30 +358,6 @@ const AddLocation = () => {
               {errors.address && (
                 <span className="AddLocation__error">{errors.address}</span>
               )}
-            </div>
-
-            <div className="AddLocation__field">
-              <label className="AddLocation__label" htmlFor="AddLocation-city">
-                Select Area / City <span className="AddLocation__star">*</span>
-              </label>
-              <div className="AddLocation__selectWrap">
-                <FiMapPin className="AddLocation__selectIcon" />
-                <select
-                  id="AddLocation-city"
-                  name="city"
-                  className={`AddLocation__input AddLocation__select ${errors.city ? 'AddLocation__input--error' : ''}`}
-                  value={form.city}
-                  onChange={handleChange}
-                >
-                  {AddLocationCities.map((c) => (
-                    <option key={c.name} value={c.name}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
-                <FiChevronDown className="AddLocation__selectArrow" />
-              </div>
-              {errors.city && <span className="AddLocation__error">{errors.city}</span>}
             </div>
 
             <label className="AddLocation__check">
@@ -312,219 +377,51 @@ const AddLocation = () => {
             <div className="AddLocation__btnRow">
               <button type="submit" className="AddLocation__submit">
                 <MdAddLocationAlt />
-                {editingId ? 'Update Location' : 'Add Location'}
+                Add Location
               </button>
-
-              {editingId && (
-                <button
-                  type="button"
-                  className="AddLocation__cancel"
-                  onClick={resetForm}
-                >
-                  Cancel
-                </button>
-              )}
             </div>
           </form>
         </article>
 
-        {/* ---------- RIGHT COLUMN ---------- */}
-        <div className="AddLocation__right">
-          {/* MAP */}
-          <article className="AddLocation__card AddLocation__mapCard">
-            <header className="AddLocation__cardHead">
-              <h3 className="AddLocation__cardTitle">
-                <span className="AddLocation__cardIcon AddLocation__cardIcon--navy">
-                  <FiMap />
-                </span>
-                Location Map
-              </h3>
-              <button
-                type="button"
-                className="AddLocation__help"
-                title="Pick a city in the form or click a table row to view it on the map"
-                aria-label="Help"
-              >
-                <FiHelpCircle />
-              </button>
-            </header>
-
-            <div className="AddLocation__map">
-              <iframe
-                key={mapCity}
-                title={`Map of ${mapCity}`}
-                src={AddLocationMapUrl(mapCity)}
-                className="AddLocation__mapFrame"
-                loading="lazy"
-              />
-              <span className="AddLocation__mapChip">
-                <FiMapPin />
-                {mapCity}
+        {/* MAP CARD */}
+        <article className="AddLocation__card AddLocation__mapCard">
+          <header className="AddLocation__cardHead">
+            <h3 className="AddLocation__cardTitle">
+              <span className="AddLocation__cardIcon AddLocation__cardIcon--navy">
+                <FiMap />
               </span>
-            </div>
-          </article>
+              Location Map
+            </h3>
+            <button
+              type="button"
+              className="AddLocation__help"
+              title="Pick a state and city in the form to view it on the map"
+              aria-label="Help"
+            >
+              <FiHelpCircle />
+            </button>
+          </header>
 
-          {/* MANAGE LOCATIONS */}
-          <article className="AddLocation__card AddLocation__manageCard">
-            <header className="AddLocation__cardHead AddLocation__cardHead--wrap">
-              <h3 className="AddLocation__cardTitle">
-                <span className="AddLocation__cardIcon AddLocation__cardIcon--plain">
-                  <FiList />
-                </span>
-                Manage Locations
-              </h3>
-
-              <div className="AddLocation__search">
-                <FiSearch className="AddLocation__searchIcon" />
-                <input
-                  type="text"
-                  className="AddLocation__searchInput"
-                  placeholder="Search location..."
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                />
-                {search && (
-                  <button
-                    type="button"
-                    className="AddLocation__searchClear"
-                    onClick={() => setSearch('')}
-                    aria-label="Clear search"
-                  >
-                    <FiX />
-                  </button>
-                )}
-              </div>
-            </header>
-
-            <div className="AddLocation__tableWrap">
-              <table className="AddLocation__table">
-                <thead>
-                  <tr>
-                    <th>#</th>
-                    <th>Location Name</th>
-                    <th>Address</th>
-                    <th>Status</th>
-                    <th className="AddLocation__thAction">Action</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filtered.length === 0 ? (
-                    <tr className="AddLocation__emptyRow">
-                      <td colSpan="5">
-                        <div className="AddLocation__empty">
-                          <FiMapPin />
-                          <p>No locations found</p>
-                        </div>
-                      </td>
-                    </tr>
-                  ) : (
-                    filtered.map((loc, index) => (
-                      <tr
-                        key={loc.id}
-                        className={`AddLocation__row ${editingId === loc.id ? 'AddLocation__row--editing' : ''}`}
-                        onClick={() => setMapCity(loc.city)}
-                      >
-                        <td data-label="#">{index + 1}</td>
-                        <td data-label="Location Name" className="AddLocation__nameCell">
-                          {loc.name}
-                          {loc.popular && (
-                            <span className="AddLocation__popular" title="Popular location">
-                              <FiStar />
-                            </span>
-                          )}
-                        </td>
-                        <td data-label="Address">{loc.address}</td>
-                        <td data-label="Status">
-                          <button
-                            type="button"
-                            className={`AddLocation__status AddLocation__status--${loc.status.toLowerCase()}`}
-                            onClick={(e) => {
-                              e.stopPropagation()
-                              handleToggleStatus(loc.id)
-                            }}
-                            title="Click to change status"
-                          >
-                            <i className="AddLocation__statusDot" />
-                            {loc.status}
-                          </button>
-                        </td>
-                        <td data-label="Action">
-                          <div className="AddLocation__actions">
-                            <button
-                              type="button"
-                              className="AddLocation__iconBtn AddLocation__iconBtn--edit"
-                              onClick={(e) => {
-                                e.stopPropagation()
-                                handleEdit(loc)
-                              }}
-                              aria-label={`Edit ${loc.name}`}
-                            >
-                              <FiEdit2 />
-                            </button>
-                            <button
-                              type="button"
-                              className="AddLocation__iconBtn AddLocation__iconBtn--delete"
-                              onClick={(e) => {
-                                e.stopPropagation()
-                                setDeleteTarget(loc)
-                              }}
-                              aria-label={`Delete ${loc.name}`}
-                            >
-                              <FiTrash2 />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </article>
-        </div>
-      </div>
-
-      {/* ---------- DELETE CONFIRM MODAL ---------- */}
-      {deleteTarget && (
-        <div className="AddLocation__overlay" onClick={() => setDeleteTarget(null)}>
-          <div
-            className="AddLocation__modal"
-            role="dialog"
-            aria-modal="true"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <span className="AddLocation__modalIcon">
-              <FiAlertTriangle />
+          <div className="AddLocation__map">
+            <iframe
+              key={mapCity}
+              title={`Map of ${mapCity}`}
+              src={AddLocationMapUrl(mapCity)}
+              className="AddLocation__mapFrame"
+              loading="lazy"
+            />
+            <span className="AddLocation__mapChip">
+              <FiMapPin />
+              {mapCity}
             </span>
-            <h4 className="AddLocation__modalTitle">Delete Location?</h4>
-            <p className="AddLocation__modalText">
-              Are you sure you want to delete <strong>{deleteTarget.name}</strong>? This
-              action cannot be undone.
-            </p>
-            <div className="AddLocation__modalBtns">
-              <button
-                type="button"
-                className="AddLocation__modalCancel"
-                onClick={() => setDeleteTarget(null)}
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                className="AddLocation__modalDelete"
-                onClick={confirmDelete}
-              >
-                Yes, Delete
-              </button>
-            </div>
           </div>
-        </div>
-      )}
+        </article>
+      </div>
 
       {/* ---------- TOAST ---------- */}
       {toast && (
-        <div className={`AddLocation__toast AddLocation__toast--${toast.type}`}>
-          {toast.type === 'success' ? <FiCheck /> : <FiTrash2 />}
+        <div className="AddLocation__toast">
+          <FiCheck />
           {toast.message}
         </div>
       )}

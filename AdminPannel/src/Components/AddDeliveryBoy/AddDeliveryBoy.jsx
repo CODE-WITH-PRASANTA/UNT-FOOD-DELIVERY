@@ -1,679 +1,1367 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react'
-import {
-  FiPlus,
-  FiUsers,
-  FiPhone,
-  FiMail,
-  FiMapPin,
-  FiChevronDown,
-  FiChevronLeft,
-  FiChevronRight,
-  FiSearch,
-  FiEdit2,
-  FiTrash2,
-  FiImage,
-  FiX,
-  FiCheck,
-  FiRefreshCw,
-  FiAlertTriangle,
-} from 'react-icons/fi'
+import React, {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
+import { createPortal } from 'react-dom'
 import './AddDeliveryBoy.css'
 
-/* ---------------- DATA ---------------- */
-const AddDeliveryBoyAreas = [
-  'Bhubaneswar',
-  'Cuttack',
-  'Puri',
-  'Rourkela',
-  'Berhampur',
-  'Sambalpur',
-]
+/* ================= Icons (inline SVG, no package needed) ================= */
+const Svg = ({ size = 18, children, fill = 'none', sw = 2, ...rest }) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill={fill}
+    stroke="currentColor"
+    strokeWidth={sw}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+    {...rest}
+  >
+    {children}
+  </svg>
+)
+const ImageIcon = (p) => (
+  <Svg {...p}>
+    <rect x="3" y="3" width="18" height="18" rx="3" />
+    <circle cx="8.5" cy="8.5" r="1.6" />
+    <path d="m21 15-4.5-4.5L6 21" />
+  </Svg>
+)
+const CloudUpload = (p) => (
+  <Svg {...p} sw={2.2}>
+    <path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4.8 4.8 0 0 1-.5 9.5" />
+    <path d="M12 21v-9M8.5 15.2 12 11.7l3.5 3.5" />
+  </Svg>
+)
+const UserIcon = (p) => (
+  <Svg {...p} fill="currentColor" sw={0}>
+    <circle cx="12" cy="7.5" r="4.5" />
+    <path d="M3.5 21c0-4.4 3.8-7 8.5-7s8.5 2.6 8.5 7z" />
+  </Svg>
+)
+const PhoneIcon = (p) => (
+  <Svg {...p} fill="currentColor" sw={0}>
+    <path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z" />
+  </Svg>
+)
+const MailIcon = (p) => (
+  <Svg {...p} fill="currentColor" sw={0}>
+    <path d="M3 5h18a1 1 0 0 1 1 1v.4l-10 6.2L2 6.4V6a1 1 0 0 1 1-1z" />
+    <path d="M22 8.7V18a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8.7l10 6.2z" />
+  </Svg>
+)
+const PinIcon = (p) => (
+  <Svg {...p} fill="currentColor" sw={0}>
+    <path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" />
+  </Svg>
+)
+const BuildingIcon = (p) => (
+  <Svg {...p} fill="currentColor" sw={0}>
+    <path d="M4 21V8l6-3v16zM11 21V3l9 3v15zM6 10h2v2H6zm0 4h2v2H6zm7-6h2v2h-2zm0 4h2v2h-2zm0 4h2v2h-2zm4-8h1.5v2H17zm0 4h1.5v2H17z" />
+  </Svg>
+)
+const ForkIcon = (p) => (
+  <Svg {...p} sw={2.4}>
+    <path d="M7 2v8M4 2v6a3 3 0 0 0 6 0V2M7 10v12M18 22V2c-2.5 1.5-4 4.5-4 8 0 2 1.2 3 4 3" />
+  </Svg>
+)
+const ListIcon = (p) => (
+  <Svg {...p} sw={2.6}>
+    <path d="M3 6h.01M3 12h.01M3 18h.01M8 6h13M8 12h13M8 18h13" />
+  </Svg>
+)
+const CheckIcon = (p) => (
+  <Svg {...p} sw={2.6}>
+    <path d="m4 12.5 5 5L20 6.5" />
+  </Svg>
+)
+const BanIcon = (p) => (
+  <Svg {...p} sw={2.2}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="m5.6 5.6 12.8 12.8" />
+  </Svg>
+)
+const ResetIcon = (p) => (
+  <Svg {...p} sw={2.4}>
+    <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+    <path d="M3 3v5h5" />
+  </Svg>
+)
+const SendIcon = (p) => (
+  <Svg {...p} fill="currentColor" sw={0}>
+    <path d="M21.7 2.3a1 1 0 0 0-1-.2L2.5 9.4a1 1 0 0 0 .1 1.9l7 2.3 2.3 7a1 1 0 0 0 1.9.1l7.3-18.2a1 1 0 0 0-.4-1.2z" />
+  </Svg>
+)
+const EyeIcon = (p) => (
+  <Svg {...p}>
+    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+    <circle cx="12" cy="12" r="3" />
+  </Svg>
+)
+const EditIcon = (p) => (
+  <Svg {...p}>
+    <path d="M12 20h9" />
+    <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" />
+  </Svg>
+)
+const TrashIcon = (p) => (
+  <Svg {...p}>
+    <path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6" />
+  </Svg>
+)
+const CloseIcon = (p) => (
+  <Svg {...p} sw={2.4}>
+    <path d="M18 6 6 18M6 6l12 12" />
+  </Svg>
+)
+const AlertIcon = (p) => (
+  <Svg {...p}>
+    <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
+    <path d="M12 9v4M12 17h.01" />
+  </Svg>
+)
+const TruckIcon = (p) => (
+  <Svg {...p}>
+    <path d="M1 4h13v12H1zM14 8h4l4 4v4h-8z" />
+    <circle cx="6" cy="18" r="2" />
+    <circle cx="18" cy="18" r="2" />
+  </Svg>
+)
+const ChevronDown = (p) => (
+  <Svg {...p} sw={2.6}>
+    <path d="m6 9 6 6 6-6" />
+  </Svg>
+)
+const ChevronLeft = (p) => (
+  <Svg {...p} sw={2.6}>
+    <path d="m15 18-6-6 6-6" />
+  </Svg>
+)
+const ChevronRight = (p) => (
+  <Svg {...p} sw={2.6}>
+    <path d="m9 18 6-6-6-6" />
+  </Svg>
+)
+const ChevronsLeft = (p) => (
+  <Svg {...p} sw={2.6}>
+    <path d="m11 17-5-5 5-5M18 17l-5-5 5-5" />
+  </Svg>
+)
+const ChevronsRight = (p) => (
+  <Svg {...p} sw={2.6}>
+    <path d="m13 17 5-5-5-5M6 17l5-5-5-5" />
+  </Svg>
+)
+const SearchIcon = (p) => (
+  <Svg {...p} sw={2.4}>
+    <circle cx="11" cy="11" r="7" />
+    <path d="m21 21-4.3-4.3" />
+  </Svg>
+)
 
-const AddDeliveryBoyInitial = [
-  { id: 1, name: 'Rohit Kumar', phone: '9876543210', email: '', area: 'Bhubaneswar', status: 'Active', image: null },
-  { id: 2, name: 'Sanjay Das', phone: '8765432109', email: '', area: 'Cuttack', status: 'Active', image: null },
-  { id: 3, name: 'Amit Patel', phone: '7654321098', email: '', area: 'Puri', status: 'Active', image: null },
-  { id: 4, name: 'Deepak Singh', phone: '6543210987', email: '', area: 'Rourkela', status: 'Inactive', image: null },
-  { id: 5, name: 'Suraj Mishra', phone: '5432109876', email: '', area: 'Berhampur', status: 'Active', image: null },
+/* ================= Config ================= */
+const RESTAURANTS = [
+  'Spice Garden',
+  'Burger Hub',
+  'Pizza Palace',
+  'Urban Tadka',
+  'Green Bowl Cafe',
+  'Royal Biryani House',
 ]
+const RESTAURANT_OPTIONS = RESTAURANTS.map((r) => ({ value: r, label: r }))
+const CODE_OPTIONS = [
+  { value: '+91', label: 'India', short: '+91', meta: '+91' },
+  { value: '+1', label: 'United States', short: '+1', meta: '+1' },
+  { value: '+44', label: 'United Kingdom', short: '+44', meta: '+44' },
+  { value: '+971', label: 'UAE', short: '+971', meta: '+971' },
+  { value: '+61', label: 'Australia', short: '+61', meta: '+61' },
+]
+const PAGE_SIZE_OPTIONS = [5, 10, 20, 50].map((n) => ({ value: n, label: String(n) }))
 
-const AddDeliveryBoyEmptyForm = {
+const MAX_SIZE = 2 * 1024 * 1024
+const ALLOWED = ['image/jpeg', 'image/png', 'image/webp']
+
+const EMPTY_FORM = {
   name: '',
+  countryCode: '+91',
   phone: '',
   email: '',
-  area: '',
-  image: null,
+  address: '',
+  city: '',
+  restaurant: '',
+  status: 'Active',
+  image: '',
 }
 
-const AddDeliveryBoyPageSize = 5
-const AddDeliveryBoyAllowedTypes = ['image/jpeg', 'image/png', 'image/svg+xml']
-const AddDeliveryBoyMaxSize = 2 * 1024 * 1024 // 2 MB
-
-const AddDeliveryBoyAvatarColors = [
-  ['#2f55c4', '#0f2a6b'],
-  ['#ff9a3d', '#f26a0c'],
-  ['#4f8dff', '#1f5fe0'],
-  ['#8b5cf6', '#5b34c9'],
-  ['#14b8a6', '#0b7f73'],
-  ['#ef476f', '#c4254b'],
+/* Demo data (replace with your API data) */
+const SEED = [
+  ['Rahul Sharma', '9876543210', 'Bhubaneswar', 'Spice Garden', 'Active'],
+  ['Amit Kumar', '9123456780', 'Bhubaneswar', 'Burger Hub', 'Inactive'],
+  ['Priya Das', '9437012345', 'Cuttack', 'Pizza Palace', 'Active'],
+  ['Sanjay Nayak', '9861098610', 'Puri', 'Urban Tadka', 'Active'],
+  ['Rohit Mishra', '9040123456', 'Bhubaneswar', 'Green Bowl Cafe', 'Active'],
+  ['Deepak Sahoo', '9348765432', 'Cuttack', 'Royal Biryani House', 'Inactive'],
+  ['Manoj Behera', '9777012345', 'Berhampur', 'Spice Garden', 'Active'],
+  ['Suresh Patra', '9556677889', 'Rourkela', 'Burger Hub', 'Active'],
+  ['Anil Panda', '9658123456', 'Bhubaneswar', 'Pizza Palace', 'Inactive'],
+  ['Vikash Singh', '9090909090', 'Sambalpur', 'Urban Tadka', 'Active'],
+  ['Kiran Jena', '9437654321', 'Puri', 'Green Bowl Cafe', 'Active'],
+  ['Nitin Rout', '9861234567', 'Cuttack', 'Royal Biryani House', 'Active'],
 ]
+const INITIAL_BOYS = SEED.map(([name, phone, city, restaurant, status], i) => ({
+  id: i + 1,
+  name,
+  countryCode: '+91',
+  phone,
+  email: i % 4 === 1 ? '' : `${name.toLowerCase().replace(/\s+/g, '.')}@example.com`,
+  address: `${i + 10}, Station Road, ${city}`,
+  city,
+  restaurant,
+  status,
+  image: '',
+}))
 
-/* ---------------- HELPERS ---------------- */
-const AddDeliveryBoyInitials = (name) =>
+/* ================= Helpers ================= */
+const validate = (v) => {
+  const e = {}
+  if (!v.name.trim()) e.name = 'Full name is required'
+  else if (v.name.trim().length < 2) e.name = 'Enter at least 2 characters'
+  if (!v.phone) e.phone = 'Mobile number is required'
+  else if (!/^\d{10}$/.test(v.phone)) e.phone = 'Enter a valid 10 digit number'
+  if (v.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) e.email = 'Enter a valid email address'
+  if (!v.address.trim()) e.address = 'Address is required'
+  if (!v.city.trim()) e.city = 'City is required'
+  if (!v.restaurant) e.restaurant = 'Please select a restaurant'
+  return e
+}
+
+const initials = (name) =>
   name
     .trim()
     .split(/\s+/)
     .slice(0, 2)
-    .map((w) => w[0])
+    .map((w) => w[0]?.toUpperCase())
     .join('')
-    .toUpperCase()
 
-const AddDeliveryBoyColor = (name) => {
-  let hash = 0
-  for (let i = 0; i < name.length; i += 1) hash = (hash * 31 + name.charCodeAt(i)) >>> 0
-  const [from, to] = AddDeliveryBoyAvatarColors[hash % AddDeliveryBoyAvatarColors.length]
-  return `linear-gradient(145deg, ${from}, ${to})`
-}
-
-/* Page numbers with ellipsis: 1 … 4 5 6 … 12 */
-const AddDeliveryBoyPageList = (current, total) => {
-  if (total <= 5) return Array.from({ length: total }, (_, i) => i + 1)
-  const set = new Set([1, total, current - 1, current, current + 1])
-  const sorted = [...set].filter((p) => p >= 1 && p <= total).sort((a, b) => a - b)
-  const result = []
-  sorted.forEach((p, i) => {
-    if (i > 0 && p - sorted[i - 1] > 1) result.push('...')
-    result.push(p)
+const readImage = (file) =>
+  new Promise((resolve, reject) => {
+    if (!ALLOWED.includes(file.type)) return reject(new Error('Only JPG, PNG or WEBP images are allowed'))
+    if (file.size > MAX_SIZE) return reject(new Error('Image must be 2MB or smaller'))
+    const reader = new FileReader()
+    reader.onload = () => resolve(reader.result)
+    reader.onerror = () => reject(new Error('Could not read the image'))
+    reader.readAsDataURL(file)
   })
-  return result
+
+/* 1 … 4 5 6 … 12  style page list */
+const getPageItems = (current, total) => {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1)
+  let start = Math.max(2, current - 1)
+  let end = Math.min(total - 1, current + 1)
+  if (current <= 3) {
+    start = 2
+    end = 4
+  } else if (current >= total - 2) {
+    start = total - 3
+    end = total - 1
+  }
+  const items = [1]
+  if (start > 2) items.push('ellipsis-start')
+  for (let i = start; i <= end; i += 1) items.push(i)
+  if (end < total - 1) items.push('ellipsis-end')
+  items.push(total)
+  return items
 }
 
-/* Avatar: uploaded photo or colored initials */
-const AddDeliveryBoyAvatar = ({ name, image, size = 'md' }) => (
-  <span
-    className={`AddDeliveryBoy__avatar AddDeliveryBoy__avatar--${size}`}
-    style={image ? undefined : { background: AddDeliveryBoyColor(name || 'A') }}
-  >
-    {image ? (
-      <img src={image} alt={name} className="AddDeliveryBoy__avatarImg" />
-    ) : (
-      AddDeliveryBoyInitials(name || 'A')
+/* ================= Premium Dropdown =================
+   - Menu is rendered in a portal, so it is never clipped by cards / popups
+   - Opens up or down depending on the available space
+   - Phones (<= 680px) get a full-width bottom sheet
+   - Keyboard: ↑ ↓ Home End Enter Esc, type-to-select
+*/
+const Dropdown = ({
+  id,
+  value,
+  options,
+  onChange,
+  placeholder = 'Select',
+  title,
+  searchable = false,
+  error,
+  menuMinWidth = 0,
+  leadingInitial = false,
+  triggerClassName = '',
+  ariaLabel,
+}) => {
+  const [open, setOpen] = useState(false)
+  const [sheet, setSheet] = useState(false)
+  const [query, setQuery] = useState('')
+  const [active, setActive] = useState(0)
+  const [pos, setPos] = useState(null)
+
+  const triggerRef = useRef(null)
+  const menuRef = useRef(null)
+  const listRef = useRef(null)
+  const searchRef = useRef(null)
+
+  const selected = options.find((o) => o.value === value)
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    return q ? options.filter((o) => o.label.toLowerCase().includes(q)) : options
+  }, [options, query])
+
+  const openMenu = () => {
+    setSheet(window.matchMedia('(max-width: 680px)').matches)
+    setQuery('')
+    setActive(Math.max(0, options.findIndex((o) => o.value === value)))
+    setOpen(true)
+  }
+  const closeMenu = (focusTrigger = true) => {
+    setOpen(false)
+    setQuery('')
+    if (focusTrigger && triggerRef.current) triggerRef.current.focus()
+  }
+  const choose = (opt) => {
+    onChange(opt.value)
+    closeMenu()
+  }
+
+  /* position (desktop / tablet) */
+  const place = useCallback(() => {
+    if (!triggerRef.current) return
+    const r = triggerRef.current.getBoundingClientRect()
+    const vh = window.innerHeight
+    const vw = window.innerWidth
+    const width = Math.min(Math.max(r.width, menuMinWidth), vw - 16)
+    const left = Math.min(Math.max(8, r.left), vw - width - 8)
+    const below = vh - r.bottom - 14
+    const above = r.top - 14
+    const flip = below < 230 && above > below
+    const maxHeight = Math.max(150, Math.min(flip ? above : below, 340))
+    setPos({
+      left,
+      width,
+      maxHeight,
+      top: flip ? undefined : r.bottom + 6,
+      bottom: flip ? vh - r.top + 6 : undefined,
+      flip,
+    })
+  }, [menuMinWidth])
+
+  useLayoutEffect(() => {
+    if (!open || sheet) return undefined
+    place()
+    window.addEventListener('resize', place)
+    window.addEventListener('scroll', place, true)
+    return () => {
+      window.removeEventListener('resize', place)
+      window.removeEventListener('scroll', place, true)
+    }
+  }, [open, sheet, place])
+
+  /* outside click */
+  useEffect(() => {
+    if (!open) return undefined
+    const onDown = (e) => {
+      if (triggerRef.current && triggerRef.current.contains(e.target)) return
+      if (menuRef.current && menuRef.current.contains(e.target)) return
+      setOpen(false)
+      setQuery('')
+    }
+    document.addEventListener('mousedown', onDown)
+    document.addEventListener('touchstart', onDown)
+    return () => {
+      document.removeEventListener('mousedown', onDown)
+      document.removeEventListener('touchstart', onDown)
+    }
+  }, [open])
+
+  /* lock page scroll while the bottom sheet is open */
+  useEffect(() => {
+    if (!open || !sheet) return undefined
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = prev
+    }
+  }, [open, sheet])
+
+  /* focus search box (desktop only, so phones don't pop the keyboard) */
+  useEffect(() => {
+    if (open && searchable && !sheet && searchRef.current) searchRef.current.focus()
+  }, [open, searchable, sheet, pos])
+
+  /* keep highlighted option visible */
+  useEffect(() => {
+    if (!open || !listRef.current) return
+    const el = listRef.current.querySelector(`[data-index="${active}"]`)
+    if (el) el.scrollIntoView({ block: 'nearest' })
+  }, [active, open, pos, filtered])
+
+  const onKeyNav = (e) => {
+    const isTrigger = e.target === triggerRef.current
+
+    if (!open) {
+      if (isTrigger && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+        e.preventDefault()
+        openMenu()
+      } else if (isTrigger && !searchable && e.key.length === 1 && /\S/.test(e.key)) {
+        const idx = options.findIndex((o) => o.label.toLowerCase().startsWith(e.key.toLowerCase()))
+        if (idx >= 0) onChange(options[idx].value)
+      }
+      return
+    }
+
+    switch (e.key) {
+      case 'ArrowDown':
+        e.preventDefault()
+        setActive((i) => (filtered.length ? (i + 1) % filtered.length : 0))
+        break
+      case 'ArrowUp':
+        e.preventDefault()
+        setActive((i) => (filtered.length ? (i - 1 + filtered.length) % filtered.length : 0))
+        break
+      case 'Home':
+        if (isTrigger) {
+          e.preventDefault()
+          setActive(0)
+        }
+        break
+      case 'End':
+        if (isTrigger) {
+          e.preventDefault()
+          setActive(Math.max(0, filtered.length - 1))
+        }
+        break
+      case 'Enter':
+        e.preventDefault()
+        if (filtered[active]) choose(filtered[active])
+        break
+      case 'Escape':
+        e.preventDefault() // stops the popup behind from closing too
+        e.stopPropagation()
+        closeMenu()
+        break
+      case 'Tab':
+        closeMenu(false)
+        break
+      default:
+        if (isTrigger && !searchable && e.key.length === 1 && /\S/.test(e.key)) {
+          const idx = filtered.findIndex((o) => o.label.toLowerCase().startsWith(e.key.toLowerCase()))
+          if (idx >= 0) setActive(idx)
+        }
+    }
+  }
+
+  const menuStyle = sheet
+    ? undefined
+    : { left: pos?.left, width: pos?.width, top: pos?.top, bottom: pos?.bottom, maxHeight: pos?.maxHeight }
+
+  return (
+    <>
+      <button
+        ref={triggerRef}
+        id={id}
+        type="button"
+        className={[
+          'AddDeliveryBoy__dropdown-trigger',
+          triggerClassName,
+          open ? 'AddDeliveryBoy__dropdown-trigger--open' : '',
+          error ? 'AddDeliveryBoy__dropdown-trigger--error' : '',
+          selected ? '' : 'AddDeliveryBoy__dropdown-trigger--placeholder',
+        ]
+          .filter(Boolean)
+          .join(' ')}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-label={ariaLabel}
+        onClick={() => (open ? closeMenu(false) : openMenu())}
+        onKeyDown={onKeyNav}
+      >
+        <span className="AddDeliveryBoy__dropdown-value">
+          {selected ? (selected.short !== undefined ? selected.short : selected.label) : placeholder}
+        </span>
+        <ChevronDown size={18} className="AddDeliveryBoy__dropdown-chevron" />
+      </button>
+
+      {open &&
+        (sheet || pos) &&
+        createPortal(
+          <div className="AddDeliveryBoy__portal">
+            {sheet && <div className="AddDeliveryBoy__dropdown-backdrop" />}
+            <div
+              ref={menuRef}
+              className={[
+                'AddDeliveryBoy__dropdown-menu',
+                sheet ? 'AddDeliveryBoy__dropdown-menu--sheet' : '',
+                !sheet && pos?.flip ? 'AddDeliveryBoy__dropdown-menu--up' : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
+              style={menuStyle}
+            >
+              {sheet && (
+                <div className="AddDeliveryBoy__sheet-head">
+                  <span className="AddDeliveryBoy__sheet-handle" />
+                  <div className="AddDeliveryBoy__sheet-row">
+                    <h4 className="AddDeliveryBoy__sheet-title">{title || placeholder}</h4>
+                    <button
+                      type="button"
+                      className="AddDeliveryBoy__sheet-close"
+                      onClick={() => closeMenu(false)}
+                      aria-label="Close"
+                    >
+                      <CloseIcon size={16} />
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {searchable && (
+                <div className="AddDeliveryBoy__dropdown-search">
+                  <SearchIcon size={16} />
+                  <input
+                    ref={searchRef}
+                    type="text"
+                    className="AddDeliveryBoy__dropdown-search-input"
+                    placeholder="Search..."
+                    value={query}
+                    onChange={(e) => {
+                      setQuery(e.target.value)
+                      setActive(0)
+                    }}
+                    onKeyDown={onKeyNav}
+                    aria-label="Search options"
+                  />
+                </div>
+              )}
+
+              <ul ref={listRef} className="AddDeliveryBoy__dropdown-list" role="listbox">
+                {filtered.length === 0 && <li className="AddDeliveryBoy__dropdown-empty">No results found</li>}
+                {filtered.map((o, i) => {
+                  const isSel = o.value === value
+                  return (
+                    <li
+                      key={String(o.value)}
+                      role="option"
+                      aria-selected={isSel}
+                      data-index={i}
+                      className={[
+                        'AddDeliveryBoy__dropdown-option',
+                        i === active ? 'AddDeliveryBoy__dropdown-option--active' : '',
+                        isSel ? 'AddDeliveryBoy__dropdown-option--selected' : '',
+                      ]
+                        .filter(Boolean)
+                        .join(' ')}
+                      onMouseEnter={() => setActive(i)}
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => choose(o)}
+                    >
+                      {leadingInitial && (
+                        <span className="AddDeliveryBoy__dropdown-initial">{o.label.charAt(0)}</span>
+                      )}
+                      <span className="AddDeliveryBoy__dropdown-label">{o.label}</span>
+                      {o.meta && <span className="AddDeliveryBoy__dropdown-meta">{o.meta}</span>}
+                      {isSel && <CheckIcon size={16} className="AddDeliveryBoy__dropdown-check" />}
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
+          </div>,
+          document.body
+        )}
+    </>
+  )
+}
+
+/* ================= Small shared pieces ================= */
+const Avatar = ({ name, image, size = 'md' }) =>
+  image ? (
+    <img className={`AddDeliveryBoy__avatar AddDeliveryBoy__avatar--${size}`} src={image} alt={name} />
+  ) : (
+    <span className={`AddDeliveryBoy__avatar AddDeliveryBoy__avatar--${size} AddDeliveryBoy__avatar--text`}>
+      {initials(name) || '?'}
+    </span>
+  )
+
+const Field = ({ id, label, required, icon, error, full, children }) => (
+  <div className={`AddDeliveryBoy__field ${full ? 'AddDeliveryBoy__field--full' : ''}`}>
+    <label className="AddDeliveryBoy__label" htmlFor={id}>
+      <span className="AddDeliveryBoy__label-icon">{icon}</span>
+      {label}
+      {required && <span className="AddDeliveryBoy__required">*</span>}
+    </label>
+    {children}
+    {error && (
+      <p className="AddDeliveryBoy__error" role="alert">
+        {error}
+      </p>
     )}
-  </span>
+  </div>
 )
 
-/* ---------------- COMPONENT ---------------- */
-const AddDeliveryBoy = () => {
-  const [boys, setBoys] = useState(AddDeliveryBoyInitial)
-  const [form, setForm] = useState(AddDeliveryBoyEmptyForm)
-  const [errors, setErrors] = useState({})
-  const [editingId, setEditingId] = useState(null)
-  const [search, setSearch] = useState('')
-  const [page, setPage] = useState(1)
-  const [dragging, setDragging] = useState(false)
-  const [deleteTarget, setDeleteTarget] = useState(null)
-  const [toast, setToast] = useState(null)
+const ImageUploader = ({ inputId, value, onSelect, onRemove, error }) => {
+  const [dragOver, setDragOver] = useState(false)
+  const inputRef = useRef(null)
 
-  const formRef = useRef(null)
-  const fileRef = useRef(null)
+  const handleFiles = (files) => {
+    if (files && files[0]) onSelect(files[0])
+  }
+
+  return (
+    <div className="AddDeliveryBoy__upload-panel">
+      <div className="AddDeliveryBoy__upload-head">
+        <div className="AddDeliveryBoy__upload-head-icon">
+          <ImageIcon size={26} />
+        </div>
+        <div className="AddDeliveryBoy__upload-head-text">
+          <h3 className="AddDeliveryBoy__upload-title">Upload Profile Image</h3>
+          <p className="AddDeliveryBoy__upload-sub">Choose an attractive image for your delivery boy</p>
+        </div>
+      </div>
+
+      <div
+        className={`AddDeliveryBoy__dropzone ${dragOver ? 'AddDeliveryBoy__dropzone--over' : ''} ${
+          error ? 'AddDeliveryBoy__dropzone--error' : ''
+        }`}
+        role="button"
+        tabIndex={0}
+        onClick={() => inputRef.current && inputRef.current.click()}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault()
+            inputRef.current && inputRef.current.click()
+          }
+        }}
+        onDragOver={(e) => {
+          e.preventDefault()
+          setDragOver(true)
+        }}
+        onDragLeave={() => setDragOver(false)}
+        onDrop={(e) => {
+          e.preventDefault()
+          setDragOver(false)
+          handleFiles(e.dataTransfer.files)
+        }}
+      >
+        <input
+          ref={inputRef}
+          id={inputId}
+          className="AddDeliveryBoy__file-input"
+          type="file"
+          accept=".jpg,.jpeg,.png,.webp"
+          onChange={(e) => {
+            handleFiles(e.target.files)
+            e.target.value = ''
+          }}
+        />
+
+        {value ? (
+          <div className="AddDeliveryBoy__preview">
+            <img className="AddDeliveryBoy__preview-img" src={value} alt="Profile preview" />
+            <button
+              type="button"
+              className="AddDeliveryBoy__preview-remove"
+              aria-label="Remove image"
+              onClick={(e) => {
+                e.stopPropagation()
+                onRemove()
+              }}
+            >
+              <CloseIcon size={14} />
+            </button>
+          </div>
+        ) : (
+          <>
+            <span className="AddDeliveryBoy__cloud">
+              <CloudUpload size={64} />
+            </span>
+            <p className="AddDeliveryBoy__drop-title">Click to upload or drag and drop</p>
+            <p className="AddDeliveryBoy__drop-note">Supports: JPG, PNG, WEBP | Max Size: 2MB</p>
+          </>
+        )}
+      </div>
+      {error && (
+        <p className="AddDeliveryBoy__error" role="alert">
+          {error}
+        </p>
+      )}
+    </div>
+  )
+}
+
+/* Form body shared by "Add" form and "Edit" popup */
+const DeliveryBoyFields = ({ prefix, values, errors, imageError, setField, onImage, onRemoveImage }) => (
+  <div className="AddDeliveryBoy__form-body">
+    <ImageUploader
+      inputId={`${prefix}-image`}
+      value={values.image}
+      onSelect={onImage}
+      onRemove={onRemoveImage}
+      error={imageError}
+    />
+
+    <div className="AddDeliveryBoy__fields">
+      <Field id={`${prefix}-name`} label="Full Name" required icon={<UserIcon size={17} />} error={errors.name} full>
+        <input
+          id={`${prefix}-name`}
+          className={`AddDeliveryBoy__input ${errors.name ? 'AddDeliveryBoy__input--error' : ''}`}
+          type="text"
+          placeholder="Enter full name"
+          value={values.name}
+          onChange={(e) => setField('name', e.target.value)}
+        />
+      </Field>
+
+      <Field id={`${prefix}-phone`} label="Phone Number" required icon={<PhoneIcon size={16} />} error={errors.phone}>
+        <div className="AddDeliveryBoy__phone">
+          <Dropdown
+            id={`${prefix}-code`}
+            value={values.countryCode}
+            options={CODE_OPTIONS}
+            onChange={(v) => setField('countryCode', v)}
+            title="Country code"
+            ariaLabel="Country code"
+            menuMinWidth={230}
+            triggerClassName="AddDeliveryBoy__dropdown-trigger--code"
+          />
+          <input
+            id={`${prefix}-phone`}
+            className={`AddDeliveryBoy__input ${errors.phone ? 'AddDeliveryBoy__input--error' : ''}`}
+            type="tel"
+            inputMode="numeric"
+            placeholder="Enter mobile number"
+            value={values.phone}
+            onChange={(e) => setField('phone', e.target.value.replace(/\D/g, '').slice(0, 10))}
+          />
+        </div>
+      </Field>
+
+      <Field id={`${prefix}-email`} label="Email Address" icon={<MailIcon size={17} />} error={errors.email}>
+        <input
+          id={`${prefix}-email`}
+          className={`AddDeliveryBoy__input ${errors.email ? 'AddDeliveryBoy__input--error' : ''}`}
+          type="email"
+          placeholder="Enter email address"
+          value={values.email}
+          onChange={(e) => setField('email', e.target.value)}
+        />
+      </Field>
+
+      <Field id={`${prefix}-address`} label="Address" required icon={<PinIcon size={17} />} error={errors.address}>
+        <input
+          id={`${prefix}-address`}
+          className={`AddDeliveryBoy__input ${errors.address ? 'AddDeliveryBoy__input--error' : ''}`}
+          type="text"
+          placeholder="Enter complete address"
+          value={values.address}
+          onChange={(e) => setField('address', e.target.value)}
+        />
+      </Field>
+
+      <Field id={`${prefix}-city`} label="City" required icon={<BuildingIcon size={17} />} error={errors.city}>
+        <input
+          id={`${prefix}-city`}
+          className={`AddDeliveryBoy__input ${errors.city ? 'AddDeliveryBoy__input--error' : ''}`}
+          type="text"
+          placeholder="Enter city name"
+          value={values.city}
+          onChange={(e) => setField('city', e.target.value)}
+        />
+      </Field>
+
+      <Field
+        id={`${prefix}-restaurant`}
+        label="Assign Restaurant"
+        required
+        icon={<ForkIcon size={17} />}
+        error={errors.restaurant}
+      >
+        <Dropdown
+          id={`${prefix}-restaurant`}
+          value={values.restaurant}
+          options={RESTAURANT_OPTIONS}
+          onChange={(v) => setField('restaurant', v)}
+          placeholder="Select Restaurant"
+          title="Assign Restaurant"
+          searchable
+          leadingInitial
+          error={errors.restaurant}
+        />
+      </Field>
+
+      <Field id={`${prefix}-status`} label="Status" required icon={<ListIcon size={17} />}>
+        <div className="AddDeliveryBoy__status-toggle" role="radiogroup" aria-label="Status">
+          <button
+            type="button"
+            role="radio"
+            aria-checked={values.status === 'Active'}
+            className={`AddDeliveryBoy__status-btn ${
+              values.status === 'Active' ? 'AddDeliveryBoy__status-btn--active' : ''
+            }`}
+            onClick={() => setField('status', 'Active')}
+          >
+            <CheckIcon size={18} />
+            Active
+          </button>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={values.status === 'Inactive'}
+            className={`AddDeliveryBoy__status-btn ${
+              values.status === 'Inactive' ? 'AddDeliveryBoy__status-btn--inactive-on' : ''
+            }`}
+            onClick={() => setField('status', 'Inactive')}
+          >
+            <BanIcon size={18} />
+            Inactive
+          </button>
+        </div>
+      </Field>
+    </div>
+  </div>
+)
+
+/* Generic modal */
+const Modal = ({ title, icon, tone = 'blue', onClose, children, size = 'md' }) => {
+  useEffect(() => {
+    // a dropdown inside the popup calls preventDefault() on Esc, so the popup stays open
+    const onKey = (e) => e.key === 'Escape' && !e.defaultPrevented && onClose()
+    document.addEventListener('keydown', onKey)
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = prev
+    }
+  }, [onClose])
+
+  return (
+    <div className="AddDeliveryBoy__overlay" onMouseDown={onClose}>
+      <div
+        className={`AddDeliveryBoy__modal AddDeliveryBoy__modal--${size}`}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        onMouseDown={(e) => e.stopPropagation()}
+      >
+        <div className="AddDeliveryBoy__modal-head">
+          <div className="AddDeliveryBoy__modal-title-wrap">
+            <span className={`AddDeliveryBoy__modal-icon AddDeliveryBoy__modal-icon--${tone}`}>{icon}</span>
+            <h3 className="AddDeliveryBoy__modal-title">{title}</h3>
+          </div>
+          <button type="button" className="AddDeliveryBoy__modal-close" onClick={onClose} aria-label="Close">
+            <CloseIcon size={18} />
+          </button>
+        </div>
+        {children}
+      </div>
+    </div>
+  )
+}
+
+/* ================= Pagination ================= */
+const Pagination = ({ page, totalPages, total, from, to, pageSize, onPage, onPageSize }) => {
+  const items = getPageItems(page, totalPages)
+  return (
+    <div className="AddDeliveryBoy__pagination">
+      <div className="AddDeliveryBoy__pagination-left">
+        <p className="AddDeliveryBoy__page-info">
+          Showing <strong>{from}</strong> to <strong>{to}</strong> of <strong>{total}</strong> delivery boys
+        </p>
+        <div className="AddDeliveryBoy__rows">
+          <span className="AddDeliveryBoy__rows-label">Rows per page</span>
+          <Dropdown
+            id="adb-page-size"
+            value={pageSize}
+            options={PAGE_SIZE_OPTIONS}
+            onChange={onPageSize}
+            title="Rows per page"
+            ariaLabel="Rows per page"
+            triggerClassName="AddDeliveryBoy__dropdown-trigger--compact"
+          />
+        </div>
+      </div>
+
+      <nav className="AddDeliveryBoy__pager" aria-label="Pagination">
+        <button
+          type="button"
+          className="AddDeliveryBoy__page-btn AddDeliveryBoy__page-btn--edge"
+          onClick={() => onPage(1)}
+          disabled={page === 1}
+          aria-label="First page"
+        >
+          <ChevronsLeft size={16} />
+        </button>
+        <button
+          type="button"
+          className="AddDeliveryBoy__page-btn"
+          onClick={() => onPage(page - 1)}
+          disabled={page === 1}
+          aria-label="Previous page"
+        >
+          <ChevronLeft size={16} />
+        </button>
+
+        <div className="AddDeliveryBoy__page-numbers">
+          {items.map((it) =>
+            typeof it === 'number' ? (
+              <button
+                key={it}
+                type="button"
+                className={`AddDeliveryBoy__page-btn ${it === page ? 'AddDeliveryBoy__page-btn--active' : ''}`}
+                onClick={() => onPage(it)}
+                aria-current={it === page ? 'page' : undefined}
+                aria-label={`Page ${it}`}
+              >
+                {it}
+              </button>
+            ) : (
+              <span key={it} className="AddDeliveryBoy__page-ellipsis" aria-hidden="true">
+                …
+              </span>
+            )
+          )}
+        </div>
+
+        <span className="AddDeliveryBoy__page-status">
+          Page {page} of {totalPages}
+        </span>
+
+        <button
+          type="button"
+          className="AddDeliveryBoy__page-btn"
+          onClick={() => onPage(page + 1)}
+          disabled={page === totalPages}
+          aria-label="Next page"
+        >
+          <ChevronRight size={16} />
+        </button>
+        <button
+          type="button"
+          className="AddDeliveryBoy__page-btn AddDeliveryBoy__page-btn--edge"
+          onClick={() => onPage(totalPages)}
+          disabled={page === totalPages}
+          aria-label="Last page"
+        >
+          <ChevronsRight size={16} />
+        </button>
+      </nav>
+    </div>
+  )
+}
+
+/* ================= Main component ================= */
+const AddDeliveryBoy = () => {
+  const [boys, setBoys] = useState(INITIAL_BOYS)
+  const [form, setForm] = useState(EMPTY_FORM)
+  const [errors, setErrors] = useState({})
+  const [imageError, setImageError] = useState('')
+
+  const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(5)
+
+  const [viewing, setViewing] = useState(null)
+  const [editing, setEditing] = useState(null) // { id, values }
+  const [editErrors, setEditErrors] = useState({})
+  const [editImageError, setEditImageError] = useState('')
+  const [deleting, setDeleting] = useState(null)
+
+  const [toast, setToast] = useState('')
+  const tableRef = useRef(null)
   const toastTimer = useRef(null)
 
   useEffect(() => () => clearTimeout(toastTimer.current), [])
 
-  useEffect(() => {
-    const handleKey = (e) => {
-      if (e.key === 'Escape') setDeleteTarget(null)
-    }
-    document.addEventListener('keydown', handleKey)
-    return () => document.removeEventListener('keydown', handleKey)
-  }, [])
-
-  const showToast = (message, type = 'success') => {
+  const showToast = (msg) => {
+    setToast(msg)
     clearTimeout(toastTimer.current)
-    setToast({ message, type })
-    toastTimer.current = setTimeout(() => setToast(null), 2800)
+    toastTimer.current = setTimeout(() => setToast(''), 2800)
   }
 
-  /* ---------- image upload ---------- */
-  const processFile = (file) => {
-    if (!file) return
+  /* ---- Pagination ---- */
+  const total = boys.length
+  const totalPages = Math.max(1, Math.ceil(total / pageSize))
+  const currentPage = Math.min(page, totalPages)
+  const startIdx = (currentPage - 1) * pageSize
+  const pageRows = boys.slice(startIdx, startIdx + pageSize)
+  const from = total === 0 ? 0 : startIdx + 1
+  const to = startIdx + pageRows.length
 
-    if (!AddDeliveryBoyAllowedTypes.includes(file.type)) {
-      setErrors((prev) => ({ ...prev, image: 'Only JPG, PNG or SVG files are allowed' }))
-      return
+  useEffect(() => {
+    if (page > totalPages) setPage(totalPages)
+  }, [page, totalPages])
+
+  const scrollToTable = () => {
+    const el = tableRef.current
+    if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+  const goToPage = (p) => {
+    setPage(Math.min(Math.max(1, p), totalPages))
+    scrollToTable()
+  }
+  const changePageSize = (size) => {
+    setPageSize(size)
+    setPage(1)
+  }
+
+  /* ---- Add form ---- */
+  const setField = (key, val) => {
+    setForm((f) => ({ ...f, [key]: val }))
+    setErrors((e) => ({ ...e, [key]: undefined }))
+  }
+  const handleImage = async (file) => {
+    try {
+      const data = await readImage(file)
+      setImageError('')
+      setForm((f) => ({ ...f, image: data }))
+    } catch (err) {
+      setImageError(err.message)
     }
-    if (file.size > AddDeliveryBoyMaxSize) {
-      setErrors((prev) => ({ ...prev, image: 'Image must be smaller than 2 MB' }))
-      return
-    }
-
-    const reader = new FileReader()
-    reader.onload = () => {
-      setForm((prev) => ({ ...prev, image: reader.result }))
-      setErrors((prev) => ({ ...prev, image: '' }))
-    }
-    reader.onerror = () => {
-      setErrors((prev) => ({ ...prev, image: 'Could not read this file, try again' }))
-    }
-    reader.readAsDataURL(file)
   }
-
-  const handleFileChange = (e) => {
-    processFile(e.target.files && e.target.files[0])
-    e.target.value = ''
-  }
-
-  const handleDrop = (e) => {
-    e.preventDefault()
-    setDragging(false)
-    processFile(e.dataTransfer.files && e.dataTransfer.files[0])
-  }
-
-  /* ---------- form ---------- */
-  const handleChange = (e) => {
-    const { name } = e.target
-    let { value } = e.target
-    if (name === 'phone') value = value.replace(/\D/g, '').slice(0, 10)
-    setForm((prev) => ({ ...prev, [name]: value }))
-    setErrors((prev) => ({ ...prev, [name]: '' }))
-  }
-
-  const validate = () => {
-    const next = {}
-    const name = form.name.trim()
-    const email = form.email.trim()
-
-    if (!name) next.name = 'Full name is required'
-    else if (name.length < 3) next.name = 'Enter at least 3 characters'
-
-    if (!form.phone) next.phone = 'Phone number is required'
-    else if (!/^[6-9]\d{9}$/.test(form.phone))
-      next.phone = 'Enter a valid 10-digit mobile number'
-    else if (boys.some((b) => b.id !== editingId && b.phone === form.phone))
-      next.phone = 'This phone number is already registered'
-
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))
-      next.email = 'Enter a valid email address'
-
-    if (!form.area) next.area = 'Please select an area or city'
-
-    setErrors(next)
-    return Object.keys(next).length === 0
-  }
-
-  const resetForm = () => {
-    setForm(AddDeliveryBoyEmptyForm)
+  const handleReset = () => {
+    setForm(EMPTY_FORM)
     setErrors({})
-    setEditingId(null)
+    setImageError('')
   }
-
   const handleSubmit = (e) => {
     e.preventDefault()
-    if (!validate()) return
-
-    const payload = {
-      name: form.name.trim(),
-      phone: form.phone,
-      email: form.email.trim(),
-      area: form.area,
-      image: form.image,
-    }
-
-    if (editingId) {
-      setBoys((prev) => prev.map((b) => (b.id === editingId ? { ...b, ...payload } : b)))
-      showToast('Delivery boy updated successfully')
-    } else {
-      setBoys((prev) => [...prev, { id: Date.now(), status: 'Active', ...payload }])
-      showToast('Delivery boy added successfully')
-      /* jump to the last page so the new row is visible */
-      const nextTotal = Math.ceil((filteredCount + 1) / AddDeliveryBoyPageSize)
-      setSearch('')
-      setPage(Math.max(1, nextTotal))
-    }
-    resetForm()
+    const errs = validate(form)
+    setErrors(errs)
+    if (Object.keys(errs).length) return
+    setBoys((list) => [...list, { ...form, id: Date.now(), name: form.name.trim() }]) // added at the bottom
+    setPage(Math.ceil((boys.length + 1) / pageSize)) // jump to the page that shows the new row
+    handleReset()
+    showToast('Delivery boy added successfully')
+    setTimeout(() => tableRef.current && tableRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80)
   }
 
-  /* ---------- row actions ---------- */
-  const handleEdit = (boy) => {
-    setEditingId(boy.id)
-    setForm({
-      name: boy.name,
-      phone: boy.phone,
-      email: boy.email,
-      area: boy.area,
-      image: boy.image,
-    })
-    setErrors({})
-    if (formRef.current) {
-      formRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  /* ---- Edit popup ---- */
+  const openEdit = (boy) => {
+    setEditing({ id: boy.id, values: { ...boy } })
+    setEditErrors({})
+    setEditImageError('')
+  }
+  const setEditField = (key, val) => {
+    setEditing((s) => ({ ...s, values: { ...s.values, [key]: val } }))
+    setEditErrors((e) => ({ ...e, [key]: undefined }))
+  }
+  const handleEditImage = async (file) => {
+    try {
+      const data = await readImage(file)
+      setEditImageError('')
+      setEditField('image', data)
+    } catch (err) {
+      setEditImageError(err.message)
     }
   }
-
-  const handleToggleStatus = (id) => {
-    setBoys((prev) =>
-      prev.map((b) =>
-        b.id === id ? { ...b, status: b.status === 'Active' ? 'Inactive' : 'Active' } : b
-      )
+  const closeEdit = useCallback(() => setEditing(null), [])
+  const handleEditSave = (e) => {
+    e.preventDefault()
+    const errs = validate(editing.values)
+    setEditErrors(errs)
+    if (Object.keys(errs).length) return
+    setBoys((list) =>
+      list.map((b) => (b.id === editing.id ? { ...editing.values, id: b.id, name: editing.values.name.trim() } : b))
     )
+    setEditing(null)
+    showToast('Delivery boy updated successfully')
   }
 
+  /* ---- View / Delete popups ---- */
+  const closeView = useCallback(() => setViewing(null), [])
+  const closeDelete = useCallback(() => setDeleting(null), [])
   const confirmDelete = () => {
-    if (!deleteTarget) return
-    setBoys((prev) => prev.filter((b) => b.id !== deleteTarget.id))
-    if (editingId === deleteTarget.id) resetForm()
-    showToast('Delivery boy deleted', 'danger')
-    setDeleteTarget(null)
+    setBoys((list) => list.filter((b) => b.id !== deleting.id))
+    setDeleting(null)
+    showToast('Delivery boy deleted')
   }
-
-  /* ---------- search + pagination ---------- */
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase()
-    if (!q) return boys
-    return boys.filter(
-      (b) =>
-        b.name.toLowerCase().includes(q) ||
-        b.phone.includes(q) ||
-        b.area.toLowerCase().includes(q)
-    )
-  }, [boys, search])
-
-  const filteredCount = filtered.length
-  const totalPages = Math.max(1, Math.ceil(filteredCount / AddDeliveryBoyPageSize))
-  const safePage = Math.min(page, totalPages)
-  const startIndex = (safePage - 1) * AddDeliveryBoyPageSize
-  const pageRows = filtered.slice(startIndex, startIndex + AddDeliveryBoyPageSize)
-
-  const showingFrom = filteredCount === 0 ? 0 : startIndex + 1
-  const showingTo = startIndex + pageRows.length
-  const pages = AddDeliveryBoyPageList(safePage, totalPages)
 
   return (
-    <section className="AddDeliveryBoy">
-      <div className="AddDeliveryBoy__layout">
-        {/* ---------- FORM CARD ---------- */}
-        <article className="AddDeliveryBoy__card AddDeliveryBoy__formCard" ref={formRef}>
-          <h3 className="AddDeliveryBoy__cardTitle">
-            <span className="AddDeliveryBoy__cardIcon AddDeliveryBoy__cardIcon--round">
-              {editingId ? <FiEdit2 /> : <FiPlus />}
+    <div className="AddDeliveryBoy">
+      {/* ================= Add form card ================= */}
+      <form className="AddDeliveryBoy__card" onSubmit={handleSubmit} noValidate>
+        <DeliveryBoyFields
+          prefix="add"
+          values={form}
+          errors={errors}
+          imageError={imageError}
+          setField={setField}
+          onImage={handleImage}
+          onRemoveImage={() => setField('image', '')}
+        />
+
+        <div className="AddDeliveryBoy__footer">
+          <button type="button" className="AddDeliveryBoy__btn AddDeliveryBoy__btn--outline" onClick={handleReset}>
+            <ResetIcon size={20} />
+            Reset Form
+          </button>
+          <button type="submit" className="AddDeliveryBoy__btn AddDeliveryBoy__btn--primary">
+            <SendIcon size={20} />
+            Add Delivery Boy
+          </button>
+        </div>
+      </form>
+
+      {/* ================= Table ================= */}
+      <section className="AddDeliveryBoy__table-card" ref={tableRef}>
+        <div className="AddDeliveryBoy__table-head">
+          <div className="AddDeliveryBoy__table-title-wrap">
+            <span className="AddDeliveryBoy__table-icon">
+              <TruckIcon size={22} />
             </span>
-            {editingId ? 'Edit Delivery Boy' : 'Add Delivery Boy'}
-          </h3>
-
-          <form className="AddDeliveryBoy__form" onSubmit={handleSubmit} noValidate>
-            {/* name */}
-            <div className="AddDeliveryBoy__field">
-              <label className="AddDeliveryBoy__label" htmlFor="AddDeliveryBoy-name">
-                Full Name <span className="AddDeliveryBoy__star">*</span>
-              </label>
-              <input
-                id="AddDeliveryBoy-name"
-                name="name"
-                type="text"
-                className={`AddDeliveryBoy__input ${errors.name ? 'AddDeliveryBoy__input--error' : ''}`}
-                placeholder="Enter delivery boy name"
-                value={form.name}
-                onChange={handleChange}
-                maxLength={40}
-              />
-              {errors.name && <span className="AddDeliveryBoy__error">{errors.name}</span>}
+            <div>
+              <h2 className="AddDeliveryBoy__table-title">Delivery Boys</h2>
+              <p className="AddDeliveryBoy__table-sub">Manage all your delivery partners</p>
             </div>
-
-            {/* phone */}
-            <div className="AddDeliveryBoy__field">
-              <label className="AddDeliveryBoy__label" htmlFor="AddDeliveryBoy-phone">
-                Phone Number <span className="AddDeliveryBoy__star">*</span>
-              </label>
-              <div className="AddDeliveryBoy__inputWrap">
-                <FiPhone className="AddDeliveryBoy__inputIcon" />
-                <input
-                  id="AddDeliveryBoy-phone"
-                  name="phone"
-                  type="tel"
-                  inputMode="numeric"
-                  className={`AddDeliveryBoy__input AddDeliveryBoy__input--icon ${errors.phone ? 'AddDeliveryBoy__input--error' : ''}`}
-                  placeholder="Enter phone number"
-                  value={form.phone}
-                  onChange={handleChange}
-                />
-              </div>
-              {errors.phone && <span className="AddDeliveryBoy__error">{errors.phone}</span>}
-            </div>
-
-            {/* email */}
-            <div className="AddDeliveryBoy__field">
-              <label className="AddDeliveryBoy__label" htmlFor="AddDeliveryBoy-email">
-                Email Address
-              </label>
-              <div className="AddDeliveryBoy__inputWrap">
-                <FiMail className="AddDeliveryBoy__inputIcon" />
-                <input
-                  id="AddDeliveryBoy-email"
-                  name="email"
-                  type="email"
-                  className={`AddDeliveryBoy__input AddDeliveryBoy__input--icon ${errors.email ? 'AddDeliveryBoy__input--error' : ''}`}
-                  placeholder="Enter email address (optional)"
-                  value={form.email}
-                  onChange={handleChange}
-                />
-              </div>
-              {errors.email && <span className="AddDeliveryBoy__error">{errors.email}</span>}
-            </div>
-
-            {/* area */}
-            <div className="AddDeliveryBoy__field">
-              <label className="AddDeliveryBoy__label" htmlFor="AddDeliveryBoy-area">
-                Area / City <span className="AddDeliveryBoy__star">*</span>
-              </label>
-              <div className="AddDeliveryBoy__inputWrap">
-                <FiMapPin className="AddDeliveryBoy__inputIcon AddDeliveryBoy__inputIcon--blue" />
-                <select
-                  id="AddDeliveryBoy-area"
-                  name="area"
-                  className={`AddDeliveryBoy__input AddDeliveryBoy__input--icon AddDeliveryBoy__select ${form.area ? '' : 'AddDeliveryBoy__select--placeholder'} ${errors.area ? 'AddDeliveryBoy__input--error' : ''}`}
-                  value={form.area}
-                  onChange={handleChange}
-                >
-                  <option value="">Select area or city</option>
-                  {AddDeliveryBoyAreas.map((a) => (
-                    <option key={a} value={a}>
-                      {a}
-                    </option>
-                  ))}
-                </select>
-                <FiChevronDown className="AddDeliveryBoy__selectArrow" />
-              </div>
-              {errors.area && <span className="AddDeliveryBoy__error">{errors.area}</span>}
-            </div>
-
-            {/* image */}
-            <div className="AddDeliveryBoy__field">
-              <span className="AddDeliveryBoy__label">Profile Image</span>
-
-              <input
-                ref={fileRef}
-                type="file"
-                accept=".jpg,.jpeg,.png,.svg,image/jpeg,image/png,image/svg+xml"
-                className="AddDeliveryBoy__fileInput"
-                onChange={handleFileChange}
-              />
-
-              {form.image ? (
-                <div className="AddDeliveryBoy__preview">
-                  <AddDeliveryBoyAvatar name={form.name || 'A'} image={form.image} size="xl" />
-                  <div className="AddDeliveryBoy__previewBtns">
-                    <button
-                      type="button"
-                      className="AddDeliveryBoy__previewBtn"
-                      onClick={() => fileRef.current && fileRef.current.click()}
-                    >
-                      <FiRefreshCw /> Change
-                    </button>
-                    <button
-                      type="button"
-                      className="AddDeliveryBoy__previewBtn AddDeliveryBoy__previewBtn--remove"
-                      onClick={() => setForm((prev) => ({ ...prev, image: null }))}
-                    >
-                      <FiX /> Remove
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <div
-                  className={`AddDeliveryBoy__drop ${dragging ? 'AddDeliveryBoy__drop--active' : ''} ${errors.image ? 'AddDeliveryBoy__drop--error' : ''}`}
-                  onClick={() => fileRef.current && fileRef.current.click()}
-                  onDrop={handleDrop}
-                  onDragOver={(e) => {
-                    e.preventDefault()
-                    setDragging(true)
-                  }}
-                  onDragLeave={(e) => {
-                    e.preventDefault()
-                    setDragging(false)
-                  }}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault()
-                      fileRef.current && fileRef.current.click()
-                    }
-                  }}
-                >
-                  <FiImage className="AddDeliveryBoy__dropIcon" />
-                  <strong className="AddDeliveryBoy__dropTitle">Click to upload image</strong>
-                  <span className="AddDeliveryBoy__dropSub">or drag and drop</span>
-                  <small className="AddDeliveryBoy__dropHint">Supports: JPG, PNG, SVG</small>
-                </div>
-              )}
-
-              {errors.image && <span className="AddDeliveryBoy__error">{errors.image}</span>}
-            </div>
-
-            <div className="AddDeliveryBoy__btnRow">
-              <button type="submit" className="AddDeliveryBoy__submit">
-                {editingId ? <FiCheck /> : <FiPlus />}
-                {editingId ? 'Update Delivery Boy' : 'Add Delivery Boy'}
-              </button>
-
-              {editingId && (
-                <button type="button" className="AddDeliveryBoy__cancel" onClick={resetForm}>
-                  Cancel
-                </button>
-              )}
-            </div>
-          </form>
-        </article>
-
-        {/* ---------- MANAGE CARD ---------- */}
-        <article className="AddDeliveryBoy__card AddDeliveryBoy__manageCard">
-          <header className="AddDeliveryBoy__manageHead">
-            <h3 className="AddDeliveryBoy__cardTitle AddDeliveryBoy__cardTitle--flat">
-              <span className="AddDeliveryBoy__cardIcon AddDeliveryBoy__cardIcon--soft">
-                <FiUsers />
-              </span>
-              Manage Delivery Boys
-            </h3>
-
-            <div className="AddDeliveryBoy__search">
-              <FiSearch className="AddDeliveryBoy__searchIcon" />
-              <input
-                type="text"
-                className="AddDeliveryBoy__searchInput"
-                placeholder="Search delivery boy..."
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value)
-                  setPage(1)
-                }}
-              />
-              {search && (
-                <button
-                  type="button"
-                  className="AddDeliveryBoy__searchClear"
-                  onClick={() => {
-                    setSearch('')
-                    setPage(1)
-                  }}
-                  aria-label="Clear search"
-                >
-                  <FiX />
-                </button>
-              )}
-            </div>
-          </header>
-
-          <div className="AddDeliveryBoy__tableWrap">
-            <table className="AddDeliveryBoy__table">
-              <thead>
-                <tr>
-                  <th className="AddDeliveryBoy__thIndex">#</th>
-                  <th>Name</th>
-                  <th>Phone</th>
-                  <th>Area</th>
-                  <th>Status</th>
-                  <th className="AddDeliveryBoy__thAction">Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {pageRows.length === 0 ? (
-                  <tr className="AddDeliveryBoy__emptyRow">
-                    <td colSpan="6">
-                      <div className="AddDeliveryBoy__empty">
-                        <FiUsers />
-                        <p>No delivery boys found</p>
-                      </div>
-                    </td>
-                  </tr>
-                ) : (
-                  pageRows.map((boy, index) => (
-                    <tr
-                      key={boy.id}
-                      className={`AddDeliveryBoy__row ${editingId === boy.id ? 'AddDeliveryBoy__row--editing' : ''}`}
-                    >
-                      <td data-label="#" className="AddDeliveryBoy__index">
-                        {startIndex + index + 1}
-                      </td>
-                      <td data-label="Name">
-                        <div className="AddDeliveryBoy__person">
-                          <AddDeliveryBoyAvatar name={boy.name} image={boy.image} />
-                          <span className="AddDeliveryBoy__personName">{boy.name}</span>
-                        </div>
-                      </td>
-                      <td data-label="Phone">{boy.phone}</td>
-                      <td data-label="Area">{boy.area}</td>
-                      <td data-label="Status">
-                        <button
-                          type="button"
-                          className={`AddDeliveryBoy__status AddDeliveryBoy__status--${boy.status.toLowerCase()}`}
-                          onClick={() => handleToggleStatus(boy.id)}
-                          title="Click to change status"
-                        >
-                          <i className="AddDeliveryBoy__statusDot" />
-                          {boy.status}
-                        </button>
-                      </td>
-                      <td data-label="Action">
-                        <div className="AddDeliveryBoy__actions">
-                          <button
-                            type="button"
-                            className="AddDeliveryBoy__iconBtn AddDeliveryBoy__iconBtn--edit"
-                            onClick={() => handleEdit(boy)}
-                            aria-label={`Edit ${boy.name}`}
-                          >
-                            <FiEdit2 />
-                          </button>
-                          <button
-                            type="button"
-                            className="AddDeliveryBoy__iconBtn AddDeliveryBoy__iconBtn--delete"
-                            onClick={() => setDeleteTarget(boy)}
-                            aria-label={`Delete ${boy.name}`}
-                          >
-                            <FiTrash2 />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
           </div>
+          <span className="AddDeliveryBoy__count">{total} Total</span>
+        </div>
 
-          <footer className="AddDeliveryBoy__footer">
-            <p className="AddDeliveryBoy__showing">
-              {filteredCount === 0
-                ? 'Showing 0 entries'
-                : `Showing ${showingFrom} to ${showingTo} of ${filteredCount} entries`}
-            </p>
-
-            <div className="AddDeliveryBoy__pagination">
-              <button
-                type="button"
-                className="AddDeliveryBoy__pageBtn"
-                onClick={() => setPage(safePage - 1)}
-                disabled={safePage === 1}
-                aria-label="Previous page"
-              >
-                <FiChevronLeft />
-              </button>
-
-              {pages.map((p, i) =>
-                p === '...' ? (
-                  <span key={`dots-${i}`} className="AddDeliveryBoy__dots">
-                    …
-                  </span>
-                ) : (
-                  <button
-                    type="button"
-                    key={p}
-                    className={`AddDeliveryBoy__pageBtn ${p === safePage ? 'AddDeliveryBoy__pageBtn--active' : ''}`}
-                    onClick={() => setPage(p)}
-                    aria-current={p === safePage ? 'page' : undefined}
-                  >
-                    {p}
-                  </button>
-                )
+        <div className="AddDeliveryBoy__table-wrap">
+          <table className="AddDeliveryBoy__table">
+            <thead className="AddDeliveryBoy__thead">
+              <tr>
+                <th>#</th>
+                <th>Delivery Boy</th>
+                <th>Phone</th>
+                <th>Email</th>
+                <th>City</th>
+                <th>Restaurant</th>
+                <th>Status</th>
+                <th className="AddDeliveryBoy__th-center">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {total === 0 && (
+                <tr className="AddDeliveryBoy__empty-row">
+                  <td colSpan={8} className="AddDeliveryBoy__empty">
+                    No delivery boys yet. Fill the form above and click “Add Delivery Boy”.
+                  </td>
+                </tr>
               )}
+              {pageRows.map((b, i) => (
+                <tr className="AddDeliveryBoy__tr" key={b.id}>
+                  <td data-label="#" className="AddDeliveryBoy__td AddDeliveryBoy__td--num">
+                    {startIdx + i + 1}
+                  </td>
+                  <td data-label="Delivery Boy" className="AddDeliveryBoy__td">
+                    <div className="AddDeliveryBoy__person">
+                      <Avatar name={b.name} image={b.image} />
+                      <div className="AddDeliveryBoy__person-info">
+                        <span className="AddDeliveryBoy__person-name">{b.name}</span>
+                        <span className="AddDeliveryBoy__person-addr">{b.address}</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td data-label="Phone" className="AddDeliveryBoy__td">
+                    {b.countryCode} {b.phone}
+                  </td>
+                  <td data-label="Email" className="AddDeliveryBoy__td AddDeliveryBoy__td--email">
+                    {b.email || '—'}
+                  </td>
+                  <td data-label="City" className="AddDeliveryBoy__td">
+                    {b.city}
+                  </td>
+                  <td data-label="Restaurant" className="AddDeliveryBoy__td">
+                    <span className="AddDeliveryBoy__chip">{b.restaurant}</span>
+                  </td>
+                  <td data-label="Status" className="AddDeliveryBoy__td">
+                    <span
+                      className={`AddDeliveryBoy__badge ${
+                        b.status === 'Active' ? 'AddDeliveryBoy__badge--active' : 'AddDeliveryBoy__badge--inactive'
+                      }`}
+                    >
+                      {b.status === 'Active' ? <CheckIcon size={14} /> : <BanIcon size={14} />}
+                      {b.status}
+                    </span>
+                  </td>
+                  <td data-label="Actions" className="AddDeliveryBoy__td AddDeliveryBoy__td--actions">
+                    <div className="AddDeliveryBoy__actions">
+                      <button
+                        type="button"
+                        className="AddDeliveryBoy__action AddDeliveryBoy__action--view"
+                        aria-label={`View ${b.name}`}
+                        onClick={() => setViewing(b)}
+                      >
+                        <EyeIcon size={18} />
+                      </button>
+                      <button
+                        type="button"
+                        className="AddDeliveryBoy__action AddDeliveryBoy__action--edit"
+                        aria-label={`Edit ${b.name}`}
+                        onClick={() => openEdit(b)}
+                      >
+                        <EditIcon size={18} />
+                      </button>
+                      <button
+                        type="button"
+                        className="AddDeliveryBoy__action AddDeliveryBoy__action--delete"
+                        aria-label={`Delete ${b.name}`}
+                        onClick={() => setDeleting(b)}
+                      >
+                        <TrashIcon size={18} />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
 
-              <button
-                type="button"
-                className="AddDeliveryBoy__pageBtn"
-                onClick={() => setPage(safePage + 1)}
-                disabled={safePage === totalPages}
-                aria-label="Next page"
-              >
-                <FiChevronRight />
-              </button>
+        {total > 0 && (
+          <Pagination
+            page={currentPage}
+            totalPages={totalPages}
+            total={total}
+            from={from}
+            to={to}
+            pageSize={pageSize}
+            onPage={goToPage}
+            onPageSize={changePageSize}
+          />
+        )}
+      </section>
+
+      {/* ================= View popup ================= */}
+      {viewing && (
+        <Modal title="Delivery Boy Details" icon={<EyeIcon size={20} />} onClose={closeView}>
+          <div className="AddDeliveryBoy__modal-body">
+            <div className="AddDeliveryBoy__view-top">
+              <Avatar name={viewing.name} image={viewing.image} size="xl" />
+              <div>
+                <h4 className="AddDeliveryBoy__view-name">{viewing.name}</h4>
+                <span
+                  className={`AddDeliveryBoy__badge ${
+                    viewing.status === 'Active' ? 'AddDeliveryBoy__badge--active' : 'AddDeliveryBoy__badge--inactive'
+                  }`}
+                >
+                  {viewing.status === 'Active' ? <CheckIcon size={14} /> : <BanIcon size={14} />}
+                  {viewing.status}
+                </span>
+              </div>
             </div>
-          </footer>
-        </article>
-      </div>
 
-      {/* ---------- DELETE CONFIRM MODAL ---------- */}
-      {deleteTarget && (
-        <div className="AddDeliveryBoy__overlay" onClick={() => setDeleteTarget(null)}>
-          <div
-            className="AddDeliveryBoy__modal"
-            role="dialog"
-            aria-modal="true"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <span className="AddDeliveryBoy__modalIcon">
-              <FiAlertTriangle />
-            </span>
-            <h4 className="AddDeliveryBoy__modalTitle">Delete Delivery Boy?</h4>
-            <p className="AddDeliveryBoy__modalText">
-              Are you sure you want to delete <strong>{deleteTarget.name}</strong>? This
-              action cannot be undone.
-            </p>
-            <div className="AddDeliveryBoy__modalBtns">
-              <button
-                type="button"
-                className="AddDeliveryBoy__modalCancel"
-                onClick={() => setDeleteTarget(null)}
-              >
+            <dl className="AddDeliveryBoy__details">
+              <div className="AddDeliveryBoy__detail">
+                <dt>
+                  <PhoneIcon size={15} /> Phone
+                </dt>
+                <dd>
+                  {viewing.countryCode} {viewing.phone}
+                </dd>
+              </div>
+              <div className="AddDeliveryBoy__detail">
+                <dt>
+                  <MailIcon size={15} /> Email
+                </dt>
+                <dd>{viewing.email || '—'}</dd>
+              </div>
+              <div className="AddDeliveryBoy__detail">
+                <dt>
+                  <BuildingIcon size={15} /> City
+                </dt>
+                <dd>{viewing.city}</dd>
+              </div>
+              <div className="AddDeliveryBoy__detail">
+                <dt>
+                  <ForkIcon size={15} /> Restaurant
+                </dt>
+                <dd>{viewing.restaurant}</dd>
+              </div>
+              <div className="AddDeliveryBoy__detail AddDeliveryBoy__detail--full">
+                <dt>
+                  <PinIcon size={15} /> Address
+                </dt>
+                <dd>{viewing.address}</dd>
+              </div>
+            </dl>
+          </div>
+          <div className="AddDeliveryBoy__modal-foot">
+            <button type="button" className="AddDeliveryBoy__btn AddDeliveryBoy__btn--outline" onClick={closeView}>
+              Close
+            </button>
+            <button
+              type="button"
+              className="AddDeliveryBoy__btn AddDeliveryBoy__btn--primary"
+              onClick={() => {
+                const b = viewing
+                setViewing(null)
+                openEdit(b)
+              }}
+            >
+              <EditIcon size={18} />
+              Edit
+            </button>
+          </div>
+        </Modal>
+      )}
+
+      {/* ================= Edit popup ================= */}
+      {editing && (
+        <Modal title="Edit Delivery Boy" icon={<EditIcon size={20} />} tone="orange" size="lg" onClose={closeEdit}>
+          <form onSubmit={handleEditSave} noValidate className="AddDeliveryBoy__edit-form">
+            <div className="AddDeliveryBoy__modal-body AddDeliveryBoy__modal-body--form">
+              <DeliveryBoyFields
+                prefix="edit"
+                values={editing.values}
+                errors={editErrors}
+                imageError={editImageError}
+                setField={setEditField}
+                onImage={handleEditImage}
+                onRemoveImage={() => setEditField('image', '')}
+              />
+            </div>
+            <div className="AddDeliveryBoy__modal-foot">
+              <button type="button" className="AddDeliveryBoy__btn AddDeliveryBoy__btn--outline" onClick={closeEdit}>
                 Cancel
               </button>
-              <button
-                type="button"
-                className="AddDeliveryBoy__modalDelete"
-                onClick={confirmDelete}
-              >
-                Yes, Delete
+              <button type="submit" className="AddDeliveryBoy__btn AddDeliveryBoy__btn--primary">
+                <CheckIcon size={18} />
+                Save Changes
               </button>
             </div>
-          </div>
-        </div>
+          </form>
+        </Modal>
       )}
 
-      {/* ---------- TOAST ---------- */}
+      {/* ================= Delete popup ================= */}
+      {deleting && (
+        <Modal title="Delete Delivery Boy" icon={<AlertIcon size={20} />} tone="red" size="sm" onClose={closeDelete}>
+          <div className="AddDeliveryBoy__modal-body">
+            <p className="AddDeliveryBoy__confirm-text">
+              Are you sure you want to delete <strong>{deleting.name}</strong>? This action cannot be undone.
+            </p>
+          </div>
+          <div className="AddDeliveryBoy__modal-foot">
+            <button type="button" className="AddDeliveryBoy__btn AddDeliveryBoy__btn--outline" onClick={closeDelete}>
+              Cancel
+            </button>
+            <button type="button" className="AddDeliveryBoy__btn AddDeliveryBoy__btn--danger" onClick={confirmDelete}>
+              <TrashIcon size={18} />
+              Delete
+            </button>
+          </div>
+        </Modal>
+      )}
+
+      {/* ================= Toast ================= */}
       {toast && (
-        <div className={`AddDeliveryBoy__toast AddDeliveryBoy__toast--${toast.type}`}>
-          {toast.type === 'success' ? <FiCheck /> : <FiTrash2 />}
-          {toast.message}
+        <div className="AddDeliveryBoy__toast" role="status">
+          <CheckIcon size={18} />
+          {toast}
         </div>
       )}
-    </section>
+    </div>
   )
 }
 

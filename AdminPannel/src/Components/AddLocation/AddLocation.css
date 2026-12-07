@@ -85,18 +85,11 @@
 }
 
 /* ---------- LAYOUT ---------- */
-.AddLocation__layout {
+.AddLocation__top {
   display: grid;
-  grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+  grid-template-columns: minmax(340px, 520px) minmax(0, 1fr);
   gap: 24px;
-  align-items: start;
-}
-
-.AddLocation__right {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  min-width: 0;
+  align-items: stretch;
 }
 
 /* ---------- CARD ---------- */
@@ -110,8 +103,11 @@
   animation: AddLocation-fadeUp 0.55s ease both;
 }
 
-.AddLocation__mapCard { animation-delay: 0.08s; }
-.AddLocation__manageCard { animation-delay: 0.16s; }
+.AddLocation__mapCard {
+  display: flex;
+  flex-direction: column;
+  animation-delay: 0.08s;
+}
 
 .AddLocation__cardHead {
   display: flex;
@@ -119,10 +115,6 @@
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 16px;
-}
-
-.AddLocation__cardHead--wrap {
-  flex-wrap: wrap;
 }
 
 .AddLocation__cardTitle {
@@ -155,12 +147,6 @@
   background: #e8eeff;
 }
 
-.AddLocation__cardIcon--plain {
-  color: #0f2a6b;
-  background: transparent;
-  font-size: 20px;
-}
-
 .AddLocation__help {
   display: flex;
   align-items: center;
@@ -185,13 +171,20 @@
 .AddLocation__form {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
+}
+
+.AddLocation__row2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
 }
 
 .AddLocation__field {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  min-width: 0;
 }
 
 .AddLocation__label {
@@ -239,7 +232,7 @@
 
 .AddLocation__textarea {
   resize: vertical;
-  min-height: 100px;
+  min-height: 84px;
   line-height: 1.5;
 }
 
@@ -249,7 +242,7 @@
   color: #ef476f;
 }
 
-/* select */
+/* select + icon inputs */
 .AddLocation__selectWrap {
   position: relative;
 }
@@ -257,18 +250,23 @@
 .AddLocation__select {
   appearance: none;
   -webkit-appearance: none;
-  padding-left: 44px;
-  padding-right: 42px;
+  padding-left: 42px;
+  padding-right: 38px;
   font-weight: 500;
   cursor: pointer;
+  text-overflow: ellipsis;
+}
+
+.AddLocation__withIcon {
+  padding-left: 42px;
 }
 
 .AddLocation__selectIcon {
   position: absolute;
   top: 50%;
-  left: 16px;
+  left: 15px;
   transform: translateY(-50%);
-  font-size: 17px;
+  font-size: 16px;
   color: #0f2a6b;
   pointer-events: none;
 }
@@ -276,7 +274,7 @@
 .AddLocation__selectArrow {
   position: absolute;
   top: 50%;
-  right: 16px;
+  right: 14px;
   transform: translateY(-50%);
   font-size: 17px;
   color: #3d4c7a;
@@ -326,11 +324,11 @@
   box-shadow: 0 0 0 4px rgba(255, 122, 26, 0.25);
 }
 
-/* buttons */
+/* button */
 .AddLocation__btnRow {
   display: flex;
   gap: 12px;
-  margin-top: 4px;
+  margin-top: 2px;
 }
 
 .AddLocation__submit {
@@ -365,28 +363,12 @@
   transform: translateY(0);
 }
 
-.AddLocation__cancel {
-  padding: 15px 22px;
-  font-family: inherit;
-  font-size: 15px;
-  font-weight: 600;
-  color: #0f2a6b;
-  background: #eef2ff;
-  border: 1px solid #d3dcf5;
-  border-radius: 16px;
-  cursor: pointer;
-  transition: background 0.2s ease;
-}
-
-.AddLocation__cancel:hover {
-  background: #dfe7ff;
-}
-
 /* ---------- MAP ---------- */
 .AddLocation__map {
   position: relative;
+  flex: 1;
   width: 100%;
-  height: 240px;
+  min-height: 300px;
   overflow: hidden;
   border-radius: 18px;
   border: 1px solid #dbe3f6;
@@ -394,6 +376,8 @@
 }
 
 .AddLocation__mapFrame {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   border: 0;
@@ -423,332 +407,6 @@
   font-size: 16px;
 }
 
-/* ---------- SEARCH ---------- */
-.AddLocation__search {
-  position: relative;
-  width: 100%;
-  max-width: 280px;
-}
-
-.AddLocation__searchInput {
-  width: 100%;
-  padding: 11px 38px 11px 40px;
-  font-family: inherit;
-  font-size: 14px;
-  color: #0c1a4d;
-  background: #f8faff;
-  border: 1.5px solid #dbe3f6;
-  border-radius: 14px;
-  outline: none;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.AddLocation__searchInput::placeholder {
-  color: #94a0c3;
-}
-
-.AddLocation__searchInput:focus {
-  border-color: #ff7a1a;
-  box-shadow: 0 0 0 4px rgba(255, 122, 26, 0.15);
-}
-
-.AddLocation__searchIcon {
-  position: absolute;
-  top: 50%;
-  left: 14px;
-  transform: translateY(-50%);
-  font-size: 17px;
-  color: #3d4c7a;
-  pointer-events: none;
-}
-
-.AddLocation__searchClear {
-  position: absolute;
-  top: 50%;
-  right: 10px;
-  transform: translateY(-50%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  font-size: 14px;
-  color: #5b6a95;
-  background: #e8eeff;
-  border: 0;
-  border-radius: 50%;
-  cursor: pointer;
-}
-
-/* ---------- TABLE ---------- */
-.AddLocation__tableWrap {
-  width: 100%;
-  overflow-x: auto;
-}
-
-.AddLocation__table {
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
-  font-size: 14px;
-  color: #1c2a55;
-}
-
-.AddLocation__table thead th {
-  padding: 13px 16px;
-  text-align: left;
-  font-size: 13px;
-  font-weight: 700;
-  color: #0c1a4d;
-  background: #eef2fc;
-  white-space: nowrap;
-}
-
-.AddLocation__table thead th:first-child {
-  border-radius: 12px 0 0 12px;
-}
-
-.AddLocation__table thead th:last-child {
-  border-radius: 0 12px 12px 0;
-}
-
-.AddLocation__thAction {
-  text-align: center !important;
-}
-
-.AddLocation__table tbody td {
-  padding: 15px 16px;
-  border-bottom: 1px solid #edf1fb;
-  vertical-align: middle;
-}
-
-.AddLocation__table tbody tr:last-child td {
-  border-bottom: 0;
-}
-
-.AddLocation__row {
-  cursor: pointer;
-  transition: background 0.2s ease;
-}
-
-.AddLocation__row:hover {
-  background: #f6f8ff;
-}
-
-.AddLocation__row--editing {
-  background: #fff6ee;
-}
-
-.AddLocation__nameCell {
-  font-weight: 700;
-  color: #0c1a4d;
-}
-
-.AddLocation__popular {
-  display: inline-flex;
-  margin-left: 8px;
-  font-size: 14px;
-  color: #ff9a3d;
-  vertical-align: middle;
-}
-
-.AddLocation__popular svg {
-  fill: #ff9a3d;
-}
-
-/* status pill */
-.AddLocation__status {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 6px 14px;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 700;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  cursor: pointer;
-  transition: transform 0.2s ease;
-}
-
-.AddLocation__status:hover {
-  transform: scale(1.06);
-}
-
-.AddLocation__statusDot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-}
-
-.AddLocation__status--active {
-  color: #137a3c;
-  background: #dcf5e5;
-  border-color: #b7e8c8;
-}
-
-.AddLocation__status--active .AddLocation__statusDot {
-  background: #22c55e;
-}
-
-.AddLocation__status--inactive {
-  color: #6b7499;
-  background: #eceff8;
-  border-color: #d5dbee;
-}
-
-.AddLocation__status--inactive .AddLocation__statusDot {
-  background: #9aa6c9;
-}
-
-/* action buttons */
-.AddLocation__actions {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
-
-.AddLocation__iconBtn {
-  width: 34px;
-  height: 34px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 15px;
-  border: 1px solid transparent;
-  border-radius: 10px;
-  cursor: pointer;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.AddLocation__iconBtn:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 8px 16px rgba(15, 42, 107, 0.18);
-}
-
-.AddLocation__iconBtn--edit {
-  color: #1f4fd8;
-  background: #e3ebff;
-  border-color: #c4d3fb;
-}
-
-.AddLocation__iconBtn--delete {
-  color: #dc2f4f;
-  background: #ffe3e8;
-  border-color: #ffc4cf;
-}
-
-/* empty */
-.AddLocation__empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 30px 10px;
-  color: #8693b8;
-}
-
-.AddLocation__empty svg {
-  font-size: 34px;
-}
-
-.AddLocation__empty p {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 500;
-}
-
-/* ---------- MODAL ---------- */
-.AddLocation__overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  background: rgba(10, 20, 60, 0.55);
-  backdrop-filter: blur(4px);
-  animation: AddLocation-fadeIn 0.2s ease both;
-}
-
-.AddLocation__modal {
-  width: 100%;
-  max-width: 400px;
-  padding: 30px 26px 24px;
-  text-align: center;
-  background: #ffffff;
-  border-radius: 24px;
-  box-shadow: 0 24px 60px rgba(10, 20, 60, 0.35);
-  animation: AddLocation-pop 0.28s ease both;
-}
-
-.AddLocation__modalIcon {
-  width: 62px;
-  height: 62px;
-  margin: 0 auto 14px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 28px;
-  color: #dc2f4f;
-  background: #ffe3e8;
-  border-radius: 50%;
-}
-
-.AddLocation__modalTitle {
-  margin: 0 0 8px;
-  font-size: 20px;
-  font-weight: 800;
-  color: #0c1a4d;
-}
-
-.AddLocation__modalText {
-  margin: 0 0 22px;
-  font-size: 14px;
-  line-height: 1.6;
-  color: #5b6a95;
-}
-
-.AddLocation__modalText strong {
-  color: #0c1a4d;
-}
-
-.AddLocation__modalBtns {
-  display: flex;
-  gap: 12px;
-}
-
-.AddLocation__modalCancel,
-.AddLocation__modalDelete {
-  flex: 1;
-  padding: 13px 16px;
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 700;
-  border: 0;
-  border-radius: 14px;
-  cursor: pointer;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.AddLocation__modalCancel {
-  color: #0f2a6b;
-  background: #eef2ff;
-}
-
-.AddLocation__modalDelete {
-  color: #ffffff;
-  background: linear-gradient(90deg, #f0566f, #dc2f4f);
-  box-shadow: 0 10px 20px rgba(220, 47, 79, 0.35);
-}
-
-.AddLocation__modalCancel:hover,
-.AddLocation__modalDelete:hover {
-  transform: translateY(-2px);
-}
-
 /* ---------- TOAST ---------- */
 .AddLocation__toast {
   position: fixed;
@@ -762,18 +420,11 @@
   font-size: 14px;
   font-weight: 600;
   color: #ffffff;
+  background: linear-gradient(90deg, #0f2a6b, #1b3a8f);
+  border-left: 5px solid #ff7a1a;
   border-radius: 14px;
   box-shadow: 0 16px 32px rgba(10, 20, 60, 0.3);
   animation: AddLocation-slideIn 0.35s ease both;
-}
-
-.AddLocation__toast--success {
-  background: linear-gradient(90deg, #0f2a6b, #1b3a8f);
-  border-left: 5px solid #ff7a1a;
-}
-
-.AddLocation__toast--danger {
-  background: linear-gradient(90deg, #dc2f4f, #f0566f);
 }
 
 /* ---------- ANIMATIONS ---------- */
@@ -787,11 +438,6 @@
   to { opacity: 1; }
 }
 
-@keyframes AddLocation-pop {
-  from { opacity: 0; transform: scale(0.9); }
-  to { opacity: 1; transform: scale(1); }
-}
-
 @keyframes AddLocation-slideIn {
   from { opacity: 0; transform: translateX(40px); }
   to { opacity: 1; transform: translateX(0); }
@@ -799,19 +445,21 @@
 
 /* ---------- RESPONSIVE ---------- */
 @media (max-width: 1100px) {
-  .AddLocation__layout {
-    grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
+  .AddLocation__top {
+    grid-template-columns: minmax(320px, 440px) minmax(0, 1fr);
     gap: 18px;
   }
 }
 
 @media (max-width: 900px) {
-  .AddLocation__layout {
+  .AddLocation__top {
     grid-template-columns: 1fr;
   }
 
   .AddLocation__map {
-    height: 260px;
+    flex: none;
+    height: 280px;
+    min-height: 0;
   }
 }
 
@@ -837,66 +485,12 @@
     border-radius: 20px;
   }
 
+  .AddLocation__row2 {
+    grid-template-columns: 1fr;
+  }
+
   .AddLocation__map {
-    height: 220px;
-  }
-
-  .AddLocation__search {
-    max-width: 100%;
-  }
-
-  .AddLocation__btnRow {
-    flex-direction: column;
-  }
-
-  /* table rows become stacked cards */
-  .AddLocation__table,
-  .AddLocation__table tbody,
-  .AddLocation__table tr,
-  .AddLocation__table td {
-    display: block;
-    width: 100%;
-  }
-
-  .AddLocation__table thead {
-    display: none;
-  }
-
-  .AddLocation__table tbody tr {
-    margin-bottom: 14px;
-    padding: 6px 14px;
-    background: #f8faff;
-    border: 1px solid #e3e9f8;
-    border-radius: 16px;
-  }
-
-  .AddLocation__table tbody td {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 10px 0;
-    text-align: right;
-    border-bottom: 1px dashed #dde4f5;
-  }
-
-  .AddLocation__table tbody td:last-child {
-    border-bottom: 0;
-  }
-
-  .AddLocation__table tbody td::before {
-    content: attr(data-label);
-    flex-shrink: 0;
-    font-size: 12px;
-    font-weight: 700;
-    color: #5b6a95;
-    text-align: left;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-  }
-
-  .AddLocation__emptyRow td::before {
-    content: none;
+    height: 230px;
   }
 
   .AddLocation__toast {
@@ -910,9 +504,7 @@
 @media (prefers-reduced-motion: reduce) {
   .AddLocation__card,
   .AddLocation__mapFrame,
-  .AddLocation__modal,
-  .AddLocation__toast,
-  .AddLocation__overlay {
+  .AddLocation__toast {
     animation: none;
   }
 }

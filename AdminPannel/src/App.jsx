@@ -16,6 +16,13 @@ import AddLocation from "./Components/AddLocation/AddLocation";
 import ManageLocation from "./Components/ManageLocation/ManageLocation";
 import AddCatagory from "./Components/AddCatagory/AddCatagory";
 import AddDeliveryBoy from "./Components/AddDeliveryBoy/AddDeliveryBoy";
+import BlogAdd from "./Components/BlogAdd/BlogAdd";
+import ManageBlog from "./Components/ManageBlog/ManageBlog";
+import SupportSystem from "./Components/SupportSystem/SupportSystem";
+import HireResturant from "./Components/HireResturant/HireResturant";
+import ResturantManage from "./Components/ResturantManage/ResturantManage";
+import Seeting from "./Components/Seeting/Seeting";
+import Profile from "./Components/Profile/Profile";
 
 const App = () => {
   return (
@@ -43,9 +50,19 @@ const App = () => {
 
             <Route path="/locations" element={<ManageLocation/>} />
 
-            <Route path="/categories/add" element={<AddCatagory/>} />
+            <Route path="/categories" element={<AddCatagory/>} />
 
-            <Route path="/delivery-boys/add" element={<AddDeliveryBoy/>} />
+            <Route path="/delivery-boys" element={<AddDeliveryBoy/>} />
+
+            <Route path="/blogs/add" element={<BlogAdd/>} />
+            <Route path="/blogs" element={<ManageBlog/>} />
+
+            <Route path="/support" element={<SupportSystem/>} />
+            <Route path="/restaurants/hire" element={<HireResturant/>} />
+            <Route path="/restaurants" element={<ResturantManage/>} />
+
+            <Route path="/settings" element={<Seeting/>} />
+            <Route path="/profile" element={<Profile/>} />
 
           </Route>
         </Route>

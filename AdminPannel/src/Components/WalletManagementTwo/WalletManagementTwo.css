@@ -1,0 +1,575 @@
+.WalletManagementTwo {
+  width: 100%;
+  padding: 6px 24px 20px;
+  box-sizing: border-box;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+.WalletManagementTwo *,
+.WalletManagementTwo *::before,
+.WalletManagementTwo *::after {
+  box-sizing: border-box;
+}
+
+/* ---------- TWO-COLUMN GRID ---------- */
+.WalletManagementTwo__grid {
+  display: grid;
+  grid-template-columns: minmax(340px, 0.96fr) minmax(0, 1.38fr);
+  gap: 20px;
+  align-items: stretch;
+  width: 100%;
+}
+
+/* ---------- CARD SURFACE ---------- */
+.WalletManagementTwo__card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 20px 22px 18px;
+  background: #ffffff;
+  border: 1px solid #e6ecf8;
+  border-radius: 22px;
+  box-shadow: 0 12px 30px -16px rgba(15, 35, 95, 0.16);
+  transition: box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.WalletManagementTwo__card:hover {
+  border-color: #dbe4f7;
+  box-shadow: 0 16px 34px -16px rgba(15, 35, 95, 0.22);
+}
+
+/* ---------- CARD HEADER ---------- */
+.WalletManagementTwo__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.WalletManagementTwo__titleGroup {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.WalletManagementTwo__iconBox {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  font-size: 16px;
+}
+
+.WalletManagementTwo__iconBox--orange {
+  color: #ffffff;
+  background: linear-gradient(145deg, #ff8a2b, #f25c05);
+  box-shadow: 0 6px 14px -4px rgba(242, 92, 5, 0.45);
+}
+
+.WalletManagementTwo__iconBox--blue {
+  color: #2563eb;
+  background: #e9f0ff;
+}
+
+.WalletManagementTwo__title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: #0b1647;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- PREMIUM CUSTOM DROPDOWN ---------- */
+.WalletManagementTwo__dropdown {
+  position: relative;
+  flex-shrink: 0;
+  z-index: 20;
+}
+
+.WalletManagementTwo__dropdownTrigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #101c4e;
+  background: linear-gradient(180deg, #ffffff 0%, #f5f8ff 100%);
+  border: 1px solid #dce4f6;
+  border-radius: 999px;
+  cursor: pointer;
+  outline: none;
+  box-shadow: 0 4px 12px -6px rgba(15, 35, 95, 0.18);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, transform 0.18s ease;
+}
+
+.WalletManagementTwo__dropdownTrigger:hover {
+  border-color: #ffba85;
+  background: #fffaf5;
+  box-shadow: 0 8px 18px -8px rgba(249, 115, 22, 0.28);
+}
+
+.WalletManagementTwo__dropdown.is-open .WalletManagementTwo__dropdownTrigger,
+.WalletManagementTwo__dropdownTrigger:focus-visible {
+  border-color: #f97316;
+  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.16);
+}
+
+.WalletManagementTwo__dropdownCal {
+  font-size: 13px;
+  color: #f25c05;
+  flex-shrink: 0;
+}
+
+.WalletManagementTwo__dropdownValue {
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.WalletManagementTwo__dropdownChevron {
+  font-size: 13.5px;
+  color: #4a5784;
+  flex-shrink: 0;
+  transition: transform 0.22s ease, color 0.2s ease;
+}
+
+.WalletManagementTwo__dropdown.is-open .WalletManagementTwo__dropdownChevron {
+  transform: rotate(180deg);
+  color: #f25c05;
+}
+
+.WalletManagementTwo__dropdownMenu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 174px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: #ffffff;
+  border: 1px solid #e2e8f7;
+  border-radius: 16px;
+  box-shadow: 0 18px 36px -12px rgba(13, 22, 70, 0.24);
+  animation: WalletManagementTwo-menuIn 0.18s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+.WalletManagementTwo__dropdownOption {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #1b285c;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.WalletManagementTwo__dropdownOption:hover {
+  background: #f4f7ff;
+  color: #0b1647;
+}
+
+.WalletManagementTwo__dropdownOption.is-selected {
+  background: #fff2e8;
+  color: #e85808;
+  font-weight: 700;
+}
+
+.WalletManagementTwo__dropdownCheck {
+  font-size: 14px;
+  color: #f25c05;
+  flex-shrink: 0;
+}
+
+/* ---------- VIEW ALL BUTTON ---------- */
+.WalletManagementTwo__viewAllBtn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #162254;
+  background: linear-gradient(180deg, #ffffff 0%, #f6f8fd 100%);
+  border: 1px solid #e2e8f6;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px -6px rgba(15, 35, 95, 0.14);
+  transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.WalletManagementTwo__viewAllBtn:hover {
+  color: #f25c05;
+  background: #fff4ec;
+  border-color: #ffd3b3;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px -8px rgba(249, 115, 22, 0.25);
+}
+
+/* ---------- CHART BODY ---------- */
+.WalletManagementTwo__chartBody {
+  position: relative;
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 8px;
+  align-items: stretch;
+  flex: 1;
+  min-height: 188px;
+}
+
+.WalletManagementTwo__yAxis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 26px 0 6px;
+  text-align: right;
+}
+
+.WalletManagementTwo__yLabel {
+  font-size: 11px;
+  font-weight: 600;
+  color: #8b96b8;
+  line-height: 1;
+}
+
+.WalletManagementTwo__plotArea {
+  position: relative;
+  width: 100%;
+  height: 188px;
+}
+
+.WalletManagementTwo__gridLines {
+  position: absolute;
+  inset: 34px 0 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.WalletManagementTwo__gridLine {
+  display: block;
+  width: 100%;
+  height: 1px;
+  background: #edf1fa;
+}
+
+.WalletManagementTwo__svg {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* ---------- FLOATING DARK TOOLTIP ---------- */
+.WalletManagementTwo__tooltip {
+  position: absolute;
+  z-index: 4;
+  transform: translate(-50%, calc(-100% - 12px));
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: #0d1646;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 10px 22px -6px rgba(13, 22, 70, 0.55);
+  transition: left 0.2s ease, top 0.2s ease;
+}
+
+.WalletManagementTwo__tooltip::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  transform: translateX(-50%);
+  border-width: 5px 5px 0 5px;
+  border-style: solid;
+  border-color: #0d1646 transparent transparent transparent;
+}
+
+/* ---------- INTERACTIVE HIT ZONES & X AXIS ---------- */
+.WalletManagementTwo__hitLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+}
+
+.WalletManagementTwo__hitZone {
+  flex: 1;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.WalletManagementTwo__xAxis {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px 0 42px;
+}
+
+.WalletManagementTwo__xLabel {
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #8b96b8;
+  cursor: pointer;
+  transition: color 0.18s ease, background 0.18s ease;
+}
+
+.WalletManagementTwo__xLabel:hover,
+.WalletManagementTwo__xLabel.is-active {
+  color: #0b1647;
+  font-weight: 700;
+  background: #fff2e8;
+}
+
+/* ---------- RECENT TRANSACTIONS TABLE ---------- */
+.WalletManagementTwo__tableWrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.WalletManagementTwo__table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 540px;
+  text-align: left;
+}
+
+.WalletManagementTwo__table thead tr {
+  border-bottom: 1px solid #eef2fb;
+}
+
+.WalletManagementTwo__table th {
+  padding: 8px 10px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #7c88ad;
+  letter-spacing: 0.01em;
+}
+
+.WalletManagementTwo__row {
+  border-bottom: 1px solid #f2f5fc;
+  transition: background 0.18s ease;
+}
+
+.WalletManagementTwo__row:last-child {
+  border-bottom: 0;
+}
+
+.WalletManagementTwo__row:hover {
+  background: #fafbff;
+}
+
+.WalletManagementTwo__table td {
+  padding: 9px 10px;
+  font-size: 13px;
+  vertical-align: middle;
+}
+
+.WalletManagementTwo__tdId {
+  width: 34px;
+  font-weight: 700;
+  color: #162254;
+}
+
+.WalletManagementTwo__restaurant {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.WalletManagementTwo__thumb {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  border-radius: 8px;
+  background: #fff3e8;
+  border: 1px solid #ffe0c4;
+}
+
+.WalletManagementTwo__restaurantName {
+  font-weight: 700;
+  color: #0b1647;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- TYPE PILL ---------- */
+.WalletManagementTwo__typeBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.WalletManagementTwo__typeBadge--credit {
+  color: #169c56;
+  background: #e6f8ee;
+}
+
+.WalletManagementTwo__typeBadge--debit {
+  color: #e13b52;
+  background: #ffecef;
+}
+
+/* ---------- AMOUNT ---------- */
+.WalletManagementTwo__amount {
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.WalletManagementTwo__amount--credit {
+  color: #169c56;
+}
+
+.WalletManagementTwo__amount--debit {
+  color: #e13b52;
+}
+
+.WalletManagementTwo__tdDate {
+  color: #4d5a86;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* ---------- STATUS INDICATOR ---------- */
+.WalletManagementTwo__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.WalletManagementTwo__statusDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.WalletManagementTwo__status--success {
+  color: #169c56;
+}
+
+.WalletManagementTwo__status--success .WalletManagementTwo__statusDot {
+  background: #16b364;
+}
+
+.WalletManagementTwo__status--pending {
+  color: #ea7a10;
+}
+
+.WalletManagementTwo__status--pending .WalletManagementTwo__statusDot {
+  background: #f97316;
+}
+
+.WalletManagementTwo__status--failed {
+  color: #e11d48;
+}
+
+.WalletManagementTwo__status--failed .WalletManagementTwo__statusDot {
+  background: #e11d48;
+}
+
+@keyframes WalletManagementTwo-menuIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width: 1180px) {
+  .WalletManagementTwo__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .WalletManagementTwo {
+    padding: 6px 14px 16px;
+  }
+
+  .WalletManagementTwo__card {
+    padding: 16px 14px 14px;
+    border-radius: 18px;
+  }
+
+  .WalletManagementTwo__head {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .WalletManagementTwo__title {
+    font-size: 16px;
+  }
+
+  .WalletManagementTwo__plotArea {
+    height: 174px;
+  }
+
+  .WalletManagementTwo__table th,
+  .WalletManagementTwo__table td {
+    padding: 8px 7px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .WalletManagementTwo__dropdownMenu,
+  .WalletManagementTwo__tooltip,
+  .WalletManagementTwo__viewAllBtn,
+  .WalletManagementTwo__row {
+    animation: none;
+    transition: none;
+  }
+}

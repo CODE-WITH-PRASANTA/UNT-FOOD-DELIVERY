@@ -23,6 +23,7 @@ import HireResturant from "./Components/HireResturant/HireResturant";
 import ResturantManage from "./Components/ResturantManage/ResturantManage";
 import Seeting from "./Components/Seeting/Seeting";
 import Profile from "./Components/Profile/Profile";
+import WalletManagement from "./Pages/WalletManagement/WalletManagement";
 
 const App = () => {
   return (
@@ -53,6 +54,8 @@ const App = () => {
             <Route path="/categories" element={<AddCatagory/>} />
 
             <Route path="/delivery-boys" element={<AddDeliveryBoy/>} />
+
+            <Route path="/wallets" element={<WalletManagement/>} />
 
             <Route path="/blogs/add" element={<BlogAdd/>} />
             <Route path="/blogs" element={<ManageBlog/>} />

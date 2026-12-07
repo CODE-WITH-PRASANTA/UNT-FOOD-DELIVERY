@@ -1,0 +1,219 @@
+.WalletManagementMain {
+  width: 100%;
+  padding: 16px 24px;
+  box-sizing: border-box;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+.WalletManagementMain *,
+.WalletManagementMain *::before,
+.WalletManagementMain *::after {
+  box-sizing: border-box;
+}
+
+/* ---------- GRID ---------- */
+.WalletManagementMain__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  width: 100%;
+}
+
+/* ---------- CARD ---------- */
+.WalletManagementMain__card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-width: 0;
+  padding: 22px 22px;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid transparent;
+  box-shadow: 0 10px 26px -14px rgba(15, 35, 95, 0.16);
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.WalletManagementMain__card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 32px -14px rgba(15, 35, 95, 0.24);
+}
+
+/* ---------- TONE VARIANTS ---------- */
+.WalletManagementMain__card--blue {
+  background: linear-gradient(135deg, #eef4ff 0%, #f5f8ff 100%);
+  border-color: #dce7ff;
+}
+
+.WalletManagementMain__card--orange {
+  background: linear-gradient(135deg, #fff1e8 0%, #fff7f2 100%);
+  border-color: #ffe0cc;
+}
+
+.WalletManagementMain__card--green {
+  background: linear-gradient(135deg, #eafaf0 0%, #f3fcf6 100%);
+  border-color: #d3f3df;
+}
+
+.WalletManagementMain__card--purple {
+  background: linear-gradient(135deg, #f3efff 0%, #f8f6ff 100%);
+  border-color: #e4dcff;
+}
+
+/* ---------- ICON TILE ---------- */
+.WalletManagementMain__iconBox {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 20px;
+  color: #ffffff;
+  font-size: 26px;
+}
+
+.WalletManagementMain__card--blue .WalletManagementMain__iconBox {
+  background: linear-gradient(145deg, #2563eb, #0b44e0);
+  box-shadow: 0 12px 22px -8px rgba(11, 68, 224, 0.55);
+}
+
+.WalletManagementMain__card--orange .WalletManagementMain__iconBox {
+  background: linear-gradient(145deg, #ff7a1a, #f25c05);
+  box-shadow: 0 12px 22px -8px rgba(242, 92, 5, 0.52);
+}
+
+.WalletManagementMain__card--green .WalletManagementMain__iconBox {
+  background: linear-gradient(145deg, #34d36b, #1cb854);
+  box-shadow: 0 12px 22px -8px rgba(28, 184, 84, 0.48);
+}
+
+.WalletManagementMain__card--purple .WalletManagementMain__iconBox {
+  background: linear-gradient(145deg, #9d7bff, #7c52f5);
+  box-shadow: 0 12px 22px -8px rgba(124, 82, 245, 0.5);
+}
+
+/* ---------- TEXT CONTENT ---------- */
+.WalletManagementMain__content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  min-width: 0;
+}
+
+.WalletManagementMain__label {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1e2a5e;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.WalletManagementMain__value {
+  margin: 0;
+  font-size: clamp(22px, 1.9vw, 28px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #0b1647;
+  line-height: 1.15;
+}
+
+/* ---------- TREND PILL ---------- */
+.WalletManagementMain__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: #d5f5e3;
+  color: #138a4b;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.WalletManagementMain__badge svg {
+  font-size: 13px;
+  stroke-width: 2.6;
+}
+
+/* ---------- DECORATIVE WATERMARK ---------- */
+.WalletManagementMain__watermark {
+  position: absolute;
+  right: 12px;
+  bottom: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 74px;
+  line-height: 1;
+  pointer-events: none;
+  opacity: 0.08;
+}
+
+.WalletManagementMain__card--blue .WalletManagementMain__watermark {
+  color: #1d4ed8;
+}
+
+.WalletManagementMain__card--orange .WalletManagementMain__watermark {
+  color: #ea580c;
+}
+
+.WalletManagementMain__card--green .WalletManagementMain__watermark {
+  color: #16a34a;
+}
+
+.WalletManagementMain__card--purple .WalletManagementMain__watermark {
+  color: #7c3aed;
+}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width: 1280px) {
+  .WalletManagementMain__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .WalletManagementMain {
+    padding: 14px;
+  }
+
+  .WalletManagementMain__grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .WalletManagementMain__card {
+    padding: 18px;
+    border-radius: 18px;
+    gap: 15px;
+  }
+
+  .WalletManagementMain__iconBox {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    font-size: 23px;
+  }
+
+  .WalletManagementMain__watermark {
+    font-size: 62px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .WalletManagementMain__card {
+    transition: none;
+  }
+}

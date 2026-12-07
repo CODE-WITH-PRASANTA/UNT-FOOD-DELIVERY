@@ -1,0 +1,373 @@
+.WalletManagementThree {
+  width: 100%;
+  padding: 6px 24px 24px;
+  box-sizing: border-box;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+.WalletManagementThree *,
+.WalletManagementThree *::before,
+.WalletManagementThree *::after {
+  box-sizing: border-box;
+}
+
+/* ---------- TWO-COLUMN GRID ---------- */
+.WalletManagementThree__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.48fr) minmax(320px, 1fr);
+  gap: 20px;
+  align-items: stretch;
+  width: 100%;
+}
+
+/* ---------- SHARED CARD ---------- */
+.WalletManagementThree__card {
+  position: relative;
+  min-width: 0;
+  border-radius: 22px;
+  overflow: hidden;
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+/* ---------- LEFT: WALLET SETTINGS CARD ---------- */
+.WalletManagementThree__settingsCard {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 20px 24px 22px;
+  background: #ffffff;
+  border: 1px solid #e6ecf8;
+  box-shadow: 0 12px 30px -16px rgba(15, 35, 95, 0.16);
+}
+
+.WalletManagementThree__settingsCard:hover {
+  border-color: #dce4f7;
+  box-shadow: 0 16px 34px -16px rgba(15, 35, 95, 0.22);
+}
+
+.WalletManagementThree__settingsHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.WalletManagementThree__titleWrap {
+  min-width: 0;
+}
+
+.WalletManagementThree__titleRow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.WalletManagementThree__gearIcon {
+  flex-shrink: 0;
+  font-size: 19px;
+  color: #0b2478;
+}
+
+.WalletManagementThree__title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: #0b1647;
+  line-height: 1.25;
+}
+
+.WalletManagementThree__subtitle {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #6b789e;
+  line-height: 1.35;
+}
+
+/* ---------- MANAGE SETTINGS BUTTON ---------- */
+.WalletManagementThree__manageBtn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 16px;
+  border: 1.5px solid #2b63f6;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #1644e5;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 6px 16px -8px rgba(22, 68, 229, 0.35);
+  transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.WalletManagementThree__manageBtn:hover {
+  background: linear-gradient(135deg, #2b63f6, #1440d8);
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 20px -8px rgba(22, 68, 229, 0.48);
+}
+
+.WalletManagementThree__manageBtn:active {
+  transform: translateY(0);
+}
+
+/* ---------- TOGGLES ROW ---------- */
+.WalletManagementThree__toggles {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px 22px;
+}
+
+.WalletManagementThree__toggleItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* ---------- SWITCH ---------- */
+.WalletManagementThree__switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 48px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #cbd3e8;
+  cursor: pointer;
+  outline: none;
+  transition: background 0.22s ease, box-shadow 0.22s ease;
+}
+
+.WalletManagementThree__switch:focus-visible {
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
+}
+
+.WalletManagementThree__switchThumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(11, 22, 71, 0.28);
+  transition: transform 0.22s cubic-bezier(0.3, 1.35, 0.5, 1);
+}
+
+.WalletManagementThree__switch--orange.is-on {
+  background: linear-gradient(135deg, #ff851b, #f25c05);
+  box-shadow: 0 6px 14px -4px rgba(242, 92, 5, 0.5);
+}
+
+.WalletManagementThree__switch--blue.is-on {
+  background: linear-gradient(135deg, #2563eb, #0c3ee0);
+  box-shadow: 0 6px 14px -4px rgba(12, 62, 224, 0.5);
+}
+
+.WalletManagementThree__switch.is-on .WalletManagementThree__switchThumb {
+  transform: translateX(22px);
+}
+
+.WalletManagementThree__toggleMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.WalletManagementThree__toggleLabel {
+  font-size: 13px;
+  font-weight: 700;
+  color: #0b1647;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.WalletManagementThree__toggleState {
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.WalletManagementThree__toggleState.is-enabled {
+  color: #169c56;
+}
+
+.WalletManagementThree__toggleState.is-disabled {
+  color: #8b96b8;
+}
+
+/* ---------- RIGHT: SECURE & RELIABLE CARD ---------- */
+.WalletManagementThree__securityCard {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 22px;
+  background: linear-gradient(115deg, #fff8f1 0%, #fff1e4 55%, #ffe5cd 100%);
+  border: 1px solid #ffe0c2;
+  box-shadow: 0 12px 30px -16px rgba(242, 106, 12, 0.25);
+}
+
+.WalletManagementThree__securityCard::after {
+  content: '';
+  position: absolute;
+  right: -28px;
+  bottom: -34px;
+  width: 148px;
+  height: 92px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 138, 31, 0.42) 0%, rgba(255, 138, 31, 0) 72%);
+  pointer-events: none;
+}
+
+.WalletManagementThree__badgeWrap {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+}
+
+.WalletManagementThree__shieldBadge {
+  width: 52px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(160deg, #34d36b 0%, #15a84c 100%);
+  border-radius: 14px 14px 26px 26px;
+  box-shadow: 0 10px 20px -6px rgba(21, 168, 76, 0.45);
+}
+
+.WalletManagementThree__badgeCheck {
+  font-size: 25px;
+  color: #ffffff;
+  stroke-width: 3;
+}
+
+.WalletManagementThree__securityBody {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-width: 0;
+}
+
+.WalletManagementThree__securityTitle {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: #0b1647;
+  line-height: 1.25;
+}
+
+.WalletManagementThree__securityText {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #4a5780;
+  line-height: 1.42;
+}
+
+.WalletManagementThree__lockVisual {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.WalletManagementThree__lockShield {
+  width: 56px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(160deg, #3b82f6 0%, #1644e5 100%);
+  border-radius: 15px 15px 28px 28px;
+  box-shadow: 0 12px 22px -6px rgba(22, 68, 229, 0.45);
+}
+
+.WalletManagementThree__lockIcon {
+  font-size: 24px;
+  color: #ffffff;
+  stroke-width: 2.4;
+}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width: 1180px) {
+  .WalletManagementThree__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .WalletManagementThree {
+    padding: 6px 14px 20px;
+  }
+
+  .WalletManagementThree__settingsCard,
+  .WalletManagementThree__securityCard {
+    padding: 18px 16px;
+    border-radius: 18px;
+  }
+
+  .WalletManagementThree__settingsHead {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .WalletManagementThree__manageBtn {
+    align-self: flex-start;
+  }
+
+  .WalletManagementThree__toggles {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .WalletManagementThree__securityCard {
+    gap: 14px;
+  }
+
+  .WalletManagementThree__shieldBadge {
+    width: 46px;
+    height: 52px;
+  }
+
+  .WalletManagementThree__lockShield {
+    width: 48px;
+    height: 56px;
+  }
+}
+
+@media (max-width: 420px) {
+  .WalletManagementThree__securityCard {
+    flex-wrap: wrap;
+  }
+
+  .WalletManagementThree__lockVisual {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .WalletManagementThree__card,
+  .WalletManagementThree__manageBtn,
+  .WalletManagementThree__switch,
+  .WalletManagementThree__switchThumb {
+    transition: none;
+  }
+}

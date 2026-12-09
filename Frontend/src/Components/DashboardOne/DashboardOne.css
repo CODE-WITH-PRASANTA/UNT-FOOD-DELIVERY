@@ -1,0 +1,257 @@
+.DashboardOne {
+  width: 100%;
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+.DashboardOne *,
+.DashboardOne *::before,
+.DashboardOne *::after {
+  box-sizing: border-box;
+}
+
+/* ---------- GRID ---------- */
+.DashboardOne__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+/* ---------- CARD ---------- */
+.DashboardOne__card {
+  --DashboardOne-accent: #ff9a1f;
+  --DashboardOne-accent-dark: #ff6a00;
+  --DashboardOne-spark: #ff7a00;
+  --DashboardOne-bg: linear-gradient(135deg, #fffaf4 0%, #fff1e2 100%);
+  --DashboardOne-border: #f8e4cf;
+  --DashboardOne-badge-bg: #dcf4e6;
+  --DashboardOne-badge-text: #157347;
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 18px;
+  min-height: 132px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--DashboardOne-bg);
+  border: 1px solid var(--DashboardOne-border);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+  transition: transform 0.28s ease, box-shadow 0.28s ease;
+  animation: DashboardOne-fadeUp 0.55s ease both;
+}
+
+.DashboardOne__card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 28px rgba(15, 23, 42, 0.09);
+}
+
+.DashboardOne__card:nth-child(2) { animation-delay: 0.08s; }
+.DashboardOne__card:nth-child(3) { animation-delay: 0.16s; }
+.DashboardOne__card:nth-child(4) { animation-delay: 0.24s; }
+
+/* ---------- COLOR THEMES ---------- */
+.DashboardOne__card--orange {
+  --DashboardOne-accent: #ffa126;
+  --DashboardOne-accent-dark: #ff6b00;
+  --DashboardOne-spark: #ff7b00;
+  --DashboardOne-bg: linear-gradient(135deg, #fffaf3 0%, #fff0df 100%);
+  --DashboardOne-border: #f7e3ce;
+  --DashboardOne-badge-bg: #dcf4e5;
+  --DashboardOne-badge-text: #157347;
+}
+
+.DashboardOne__card--blue {
+  --DashboardOne-accent: #2c67f2;
+  --DashboardOne-accent-dark: #0f44d8;
+  --DashboardOne-spark: #1a56eb;
+  --DashboardOne-bg: linear-gradient(135deg, #f7faff 0%, #ebf2ff 100%);
+  --DashboardOne-border: #dce7fc;
+  --DashboardOne-badge-bg: #d9f3e6;
+  --DashboardOne-badge-text: #14724a;
+}
+
+.DashboardOne__card--green {
+  --DashboardOne-accent: #25b858;
+  --DashboardOne-accent-dark: #0d8f3c;
+  --DashboardOne-spark: #129c44;
+  --DashboardOne-bg: linear-gradient(135deg, #f6fcf8 0%, #e8f7ee 100%);
+  --DashboardOne-border: #d4eedc;
+  --DashboardOne-badge-bg: #d5f2e1;
+  --DashboardOne-badge-text: #116f3b;
+}
+
+.DashboardOne__card--purple {
+  --DashboardOne-accent: #8c44f7;
+  --DashboardOne-accent-dark: #6319e3;
+  --DashboardOne-spark: #7426ef;
+  --DashboardOne-bg: linear-gradient(135deg, #faf7ff 0%, #f1eaff 100%);
+  --DashboardOne-border: #e4d8fa;
+  --DashboardOne-badge-bg: #dfeafc;
+  --DashboardOne-badge-text: #1e5bbf;
+}
+
+/* ---------- ICON BOX & SOFT FLOOR GLOW ---------- */
+.DashboardOne__iconWrap {
+  position: relative;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+
+.DashboardOne__iconBox {
+  width: 60px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 27px;
+  color: #ffffff;
+  border-radius: 18px;
+  background: radial-gradient(
+    circle at 30% 25%,
+    var(--DashboardOne-accent),
+    var(--DashboardOne-accent-dark)
+  );
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.14);
+}
+
+.DashboardOne__iconGlow {
+  position: absolute;
+  bottom: -14px;
+  width: 44px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--DashboardOne-accent-dark);
+  opacity: 0.22;
+  filter: blur(5px);
+  pointer-events: none;
+}
+
+/* ---------- CONTENT ---------- */
+.DashboardOne__content {
+  position: relative;
+  z-index: 2;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.DashboardOne__title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1e293b;
+  white-space: nowrap;
+}
+
+.DashboardOne__value {
+  margin: 0;
+  font-size: clamp(22px, 2vw, 30px);
+  font-weight: 800;
+  line-height: 1.15;
+  color: #0f172a;
+  letter-spacing: -0.6px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- BADGE ---------- */
+.DashboardOne__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  width: fit-content;
+  margin-top: 6px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--DashboardOne-badge-text);
+  background: var(--DashboardOne-badge-bg);
+  border-radius: 999px;
+}
+
+/* ---------- SPARKLINE CHART ---------- */
+.DashboardOne__sparkline {
+  position: absolute;
+  right: 12px;
+  bottom: 8px;
+  width: 108px;
+  height: 46px;
+  pointer-events: none;
+  z-index: 1;
+  transition: transform 0.3s ease;
+}
+
+.DashboardOne__card:hover .DashboardOne__sparkline {
+  transform: translateY(-2px) scale(1.03);
+}
+
+/* ---------- ANIMATION ---------- */
+@keyframes DashboardOne-fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width: 1280px) {
+  .DashboardOne__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .DashboardOne {
+    padding: 16px;
+  }
+
+  .DashboardOne__grid {
+    gap: 14px;
+  }
+
+  .DashboardOne__card {
+    padding: 16px 14px;
+    min-height: 118px;
+    border-radius: 16px;
+  }
+
+  .DashboardOne__iconBox {
+    width: 52px;
+    height: 52px;
+    font-size: 23px;
+    border-radius: 15px;
+  }
+
+  .DashboardOne__sparkline {
+    width: 90px;
+    height: 38px;
+  }
+}
+
+@media (max-width: 575px) {
+  .DashboardOne__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .DashboardOne__value {
+    font-size: 26px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .DashboardOne__card,
+  .DashboardOne__sparkline {
+    animation: none;
+    transition: none;
+  }
+}

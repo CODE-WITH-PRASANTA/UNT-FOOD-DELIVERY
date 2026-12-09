@@ -7,13 +7,13 @@ import {
   useLocation,
 } from "react-router-dom";
 
-// Components
+// Public Website Components
 import Navbar from "./Components/Navbar/Navbar";
 import Footer from "./Components/Footer/Footer";
 import Loader from "./Components/Loader/Loader";
 import FloatingIcons from "./Components/FloatingIcons/FloatingIcons";
 
-// Pages
+// Public Website Pages
 import Home from "./Pages/Home/Home";
 import About from "./Pages/About/About";
 import Contact from "./Pages/Contact/Contact";
@@ -28,7 +28,10 @@ import RestaurantList from "./Components/RestaurantList/RestaurantList";
 import DeliciousDetails from "./Components/DeliciousDetails/DeliciousDetails";
 import FoodDetails from "./Pages/FoodDetails/FoodDetails";
 
-// Scroll to top on route change
+// Dashboard Layout
+import MainLayout from "./Layout/MainLayout/MainLayout";
+
+// Scroll to top
 const ScrollToTop = () => {
   const { pathname } = useLocation();
 
@@ -44,9 +47,14 @@ const ScrollToTop = () => {
 };
 
 const AppContent = () => {
+  const location = useLocation();
+
   const [loading, setLoading] = useState(() => {
     return !sessionStorage.getItem("website_loader_shown");
   });
+
+  // Check dashboard route
+  const isDashboard = location.pathname.startsWith("/mainlayout");
 
   useEffect(() => {
     if (!loading) return;
@@ -63,21 +71,29 @@ const AppContent = () => {
     <>
       <ScrollToTop />
 
-      {/* Loader */}
+      {/* Website Loader */}
       {loading && <Loader />}
 
-      {/* Website Content */}
       <div
         style={{
           visibility: loading ? "hidden" : "visible",
           minHeight: "100vh",
         }}
       >
-        {/* Navbar */}
-        <Navbar />
 
-        {/* All Website Routes */}
+        {/* PUBLIC WEBSITE LAYOUT */}
+        {!isDashboard && <Navbar />}
+
+        {/* ALL ROUTES */}
         <Routes>
+
+          {/* DASHBOARD LAYOUT */}
+          <Route
+            path="/mainlayout/*"
+            element={<MainLayout />}
+          />
+
+          {/* PUBLIC WEBSITE ROUTES */}
           <Route path="/" element={<Home />} />
 
           <Route path="/about" element={<About />} />
@@ -86,19 +102,25 @@ const AppContent = () => {
 
           <Route path="/blog" element={<Blog />} />
 
-          <Route path="/wishlist" element={<Wishlist/>} />
+          <Route path="/wishlist" element={<Wishlist />} />
 
-          <Route path="/account" element={<Account/>} />
+          <Route path="/account" element={<Account />} />
 
-          <Route path="/restaurant-list" element={<RestaurantList/>} />
+          <Route
+            path="/restaurant-list"
+            element={<RestaurantList />}
+          />
 
+          <Route
+            path="/super-delicious"
+            element={<DeliciousDetails />}
+          />
 
+          <Route
+            path="/food-details"
+            element={<FoodDetails />}
+          />
 
-          <Route path="/super-delicious" element={<DeliciousDetails/>} />
-          <Route path="/food-details" element={<FoodDetails/>} />
-
-
-          
           <Route
             path="/partner"
             element={<Partnerwithus />}
@@ -116,15 +138,14 @@ const AppContent = () => {
             element={<Termandcondition />}
           />
 
-          {/* Add your Account and Wishlist routes here
-              when their page components are available */}
         </Routes>
 
-        {/* Footer */}
-        <Footer />
+        {/* PUBLIC WEBSITE FOOTER */}
+        {!isDashboard && <Footer />}
 
-        {/* Floating Contact Icons */}
-        <FloatingIcons />
+        {/* PUBLIC WEBSITE FLOATING ICONS */}
+        {!isDashboard && <FloatingIcons />}
+
       </div>
     </>
   );

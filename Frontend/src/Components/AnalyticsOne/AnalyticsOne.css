@@ -1,0 +1,376 @@
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap");
+
+.AnalyticsOne {
+  --an-navy: #0f1b4d;
+  --an-border: #e6eaf3;
+  font-family: "Poppins", sans-serif;
+  color: var(--an-navy);
+  width: 100%;
+  padding: 14px 16px;
+  background: #f7f9fe;
+}
+
+.AnalyticsOne *,
+.AnalyticsOne *::before,
+.AnalyticsOne *::after {
+  box-sizing: border-box;
+}
+
+/* ---------- Header ---------- */
+.AnalyticsOne__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.AnalyticsOne__title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.AnalyticsOne__titleIcon {
+  display: inline-flex;
+}
+
+.AnalyticsOne__subtitle {
+  margin: 2px 0 0;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* ---------- Dropdown ---------- */
+.AnalyticsOne__dropdown {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.AnalyticsOne__dropdownBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 16px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--an-navy);
+  background: #fff;
+  border: 1px solid var(--an-border);
+  border-radius: 12px;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(20, 30, 80, 0.06);
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+}
+
+.AnalyticsOne__dropdownBtn:hover {
+  border-color: #c9d3ee;
+  box-shadow: 0 4px 14px rgba(47, 109, 246, 0.12);
+}
+
+.AnalyticsOne__dropdownBtn:active {
+  transform: scale(0.99);
+}
+
+.AnalyticsOne__dropdownBtn.is-open,
+.AnalyticsOne__dropdownBtn:focus-visible {
+  outline: none;
+  border-color: #2f6df6;
+  box-shadow: 0 0 0 4px rgba(47, 109, 246, 0.14);
+}
+
+.AnalyticsOne__dropdownCal,
+.AnalyticsOne__dropdownChevron {
+  display: inline-flex;
+  color: #3a4a86;
+}
+
+.AnalyticsOne__dropdownText {
+  white-space: nowrap;
+}
+
+.AnalyticsOne__dropdownChevron {
+  margin-left: 2px;
+  transition: transform 0.25s ease;
+}
+
+.AnalyticsOne__dropdownBtn.is-open .AnalyticsOne__dropdownChevron {
+  transform: rotate(180deg);
+}
+
+.AnalyticsOne__menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 50;
+  width: 290px;
+  padding: 8px;
+  background: rgba(255, 255, 255, 0.97);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--an-border);
+  border-radius: 16px;
+  box-shadow: 0 18px 40px rgba(20, 30, 80, 0.16), 0 4px 10px rgba(20, 30, 80, 0.06);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-8px) scale(0.98);
+  transform-origin: top right;
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+}
+
+.AnalyticsOne__menu.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+.AnalyticsOne__menuHead {
+  padding: 8px 12px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8b95b5;
+}
+
+.AnalyticsOne__option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  font-family: inherit;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.AnalyticsOne__option:hover {
+  background: #f3f6fe;
+}
+
+.AnalyticsOne__option.is-active {
+  background: linear-gradient(135deg, #eaf1ff, #f3ecff);
+}
+
+.AnalyticsOne__optionBody {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.AnalyticsOne__optionLabel {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--an-navy);
+}
+
+.AnalyticsOne__optionRange {
+  margin-top: 1px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #8b95b5;
+}
+
+.AnalyticsOne__optionCheck {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  color: #fff;
+  background: #2f6df6;
+  border-radius: 50%;
+}
+
+/* ---------- Cards ---------- */
+.AnalyticsOne__cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.AnalyticsOne__card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 116px;
+  padding: 18px;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.AnalyticsOne__card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 26px rgba(20, 30, 80, 0.1);
+}
+
+.AnalyticsOne__card--orange {
+  background: linear-gradient(135deg, #fff8f1 0%, #ffeddd 100%);
+  border-color: #fbdcc0;
+}
+.AnalyticsOne__card--green {
+  background: linear-gradient(135deg, #f4fff7 0%, #e6fbec 100%);
+  border-color: #d3f3dc;
+}
+.AnalyticsOne__card--blue {
+  background: linear-gradient(135deg, #f3f8ff 0%, #e7f1ff 100%);
+  border-color: #d6e5fb;
+}
+.AnalyticsOne__card--purple {
+  background: linear-gradient(135deg, #faf6ff 0%, #f0e8ff 100%);
+  border-color: #e5d8fb;
+}
+
+.AnalyticsOne__cardIcon {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  border-radius: 14px;
+}
+
+.AnalyticsOne__card--orange .AnalyticsOne__cardIcon {
+  color: #f97316;
+  background: #ffe0c7;
+}
+.AnalyticsOne__card--green .AnalyticsOne__cardIcon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 0 8px #d3f3dc;
+  margin: 0 4px;
+}
+.AnalyticsOne__card--blue .AnalyticsOne__cardIcon {
+  color: #2f8df6;
+  background: #d6e8ff;
+}
+.AnalyticsOne__card--purple .AnalyticsOne__cardIcon {
+  color: #7c3aed;
+  background: #e5d8fb;
+}
+
+.AnalyticsOne__cardInfo {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.AnalyticsOne__cardValue {
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.AnalyticsOne__cardLabel {
+  margin-top: 1px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.AnalyticsOne__cardTrend {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 5px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.AnalyticsOne__cardTrend.is-up {
+  color: #16a34a;
+}
+.AnalyticsOne__cardTrend.is-down {
+  color: #dc2626;
+}
+
+.AnalyticsOne__spark {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 48%;
+  height: 54px;
+  pointer-events: none;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1280px) {
+  .AnalyticsOne__card {
+    gap: 12px;
+    padding: 16px 14px;
+  }
+  .AnalyticsOne__cardValue {
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .AnalyticsOne__cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .AnalyticsOne {
+    padding: 12px;
+  }
+  .AnalyticsOne__header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .AnalyticsOne__title {
+    font-size: 22px;
+  }
+  .AnalyticsOne__dropdown,
+  .AnalyticsOne__dropdownBtn {
+    width: 100%;
+  }
+  .AnalyticsOne__dropdownChevron {
+    margin-left: auto;
+  }
+  .AnalyticsOne__menu {
+    left: 0;
+    right: 0;
+    width: 100%;
+    transform-origin: top center;
+  }
+  .AnalyticsOne__cards {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
+
+@media (max-width: 380px) {
+  .AnalyticsOne__cardIcon {
+    width: 54px;
+    height: 54px;
+  }
+  .AnalyticsOne__card--green .AnalyticsOne__cardIcon {
+    width: 48px;
+    height: 48px;
+  }
+  .AnalyticsOne__cardValue {
+    font-size: 19px;
+  }
+}

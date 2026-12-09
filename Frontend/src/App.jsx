@@ -30,6 +30,16 @@ import FoodDetails from "./Pages/FoodDetails/FoodDetails";
 
 // Dashboard Layout
 import MainLayout from "./Layout/MainLayout/MainLayout";
+import Dashboard from "./Pages/Dashboard/Dashboard";
+import CatagoryManagement from "./Components/CatagoryManagement/CatagoryManagement";
+import FoodManagement from "./Components/FoodManagement/FoodManagement";
+import CombopackManagement from "./Components/CombopackManagement/CombopackManagement";
+import AllOrders from "./Components/AllOrders/AllOrders";
+import RefundOrders from "./Components/RefundOrders/RefundOrders";
+import Notifications from "./Components/Notifications/Notifications";
+import Analytics from "./Pages/Analytics/Analytics";
+import Customers from "./Components/Customers/Customers";
+import MyWallet from "./Pages/MyWallet/MyWallet";
 
 // Scroll to top
 const ScrollToTop = () => {
@@ -105,6 +115,24 @@ const AppContent = () => {
           <Route path="/wishlist" element={<Wishlist />} />
 
           <Route path="/account" element={<Account />} />
+
+          {/* MAINLAYOUT ALL SECTION */}
+          <Route path="/dashboard" element={<Dashboard/>} />
+
+          <Route path="/catagory-management" element={<CatagoryManagement/>} />
+          <Route path="/food-management" element={<FoodManagement/>} />
+          <Route path="/combopack-management" element={<CombopackManagement/>} />
+
+          <Route path="/all-orders" element={<AllOrders/>} />
+          <Route path="/refund-orders" element={<RefundOrders/>} />
+
+          <Route path="/notifications" element={<Notifications/>} />
+
+          <Route path="/analytics" element={<Analytics/>} />
+          
+          <Route path="/customers" element={<Customers/>} />
+
+          <Route path="/my-wallet" element={<MyWallet/>} />
 
           <Route
             path="/restaurant-list"

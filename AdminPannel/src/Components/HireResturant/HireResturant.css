@@ -14,6 +14,7 @@
   --rr-orange: #ff7a1a;
   --rr-blue: #1d4ed8;
   --rr-red: #e11d48;
+  --rr-green: #12994f;
   --rr-shadow: 0 10px 30px rgba(31, 45, 120, 0.08);
 
   font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
@@ -62,6 +63,10 @@
   box-shadow: var(--rr-shadow);
 }
 
+.HireResturant-card--wide {
+  grid-column: 1 / -1;
+}
+
 .HireResturant-cardHead {
   display: flex;
   align-items: center;
@@ -82,6 +87,7 @@
 
 .HireResturant-cardIcon--orange { background: linear-gradient(145deg, #ff9a3c, #ff6a00); }
 .HireResturant-cardIcon--green  { background: linear-gradient(145deg, #4ade80, #16a34a); }
+.HireResturant-cardIcon--blue   { background: linear-gradient(145deg, #5b8cff, #1d4ed8); }
 
 .HireResturant-cardTitle {
   margin: 0;
@@ -203,6 +209,19 @@
   animation: HireResturant-slide 0.2s ease;
 }
 
+.HireResturant-hint {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 6px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--rr-muted);
+}
+
+.HireResturant-hint--ok  { color: var(--rr-green); }
+.HireResturant-hint--bad { color: var(--rr-red); }
+
 .HireResturant-phone {
   display: flex;
   gap: 8px;
@@ -211,6 +230,160 @@
 .HireResturant-control--phone {
   flex: 1;
   min-width: 0;
+}
+
+/* ---------------- Login credentials ---------------- */
+.HireResturant-credBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+
+/* show / hide password button inside the input */
+.HireResturant-eye {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  border: none;
+  background: transparent;
+  color: var(--rr-muted);
+  cursor: pointer;
+  transition: color 0.15s, background 0.15s;
+}
+
+.HireResturant-eye:hover {
+  color: #3b52e0;
+  background: #eef1ff;
+}
+
+.HireResturant-eye:focus-visible {
+  outline: 2px solid #6c7bff;
+  outline-offset: -3px;
+  border-radius: 8px;
+}
+
+/* strength + rules panel */
+.HireResturant-pwPanel {
+  padding: 16px;
+  background: linear-gradient(180deg, #f5f7ff, #f0f3fd);
+  border: 1px solid var(--rr-border);
+  border-radius: 16px;
+}
+
+.HireResturant-pwPanelHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.HireResturant-pwPanelTitle {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--rr-navy);
+}
+
+.HireResturant-strengthLabel {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--rr-muted);
+}
+
+.HireResturant-strengthLabel--l1 { color: #e11d48; }
+.HireResturant-strengthLabel--l2 { color: #d97706; }
+.HireResturant-strengthLabel--l3 { color: #1d5fe0; }
+.HireResturant-strengthLabel--l4 { color: var(--rr-green); }
+
+.HireResturant-strengthBars {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.HireResturant-strengthBar {
+  height: 6px;
+  border-radius: 6px;
+  background: #dde3f5;
+  transition: background 0.25s ease;
+}
+
+.HireResturant-strengthBar--l1 { background: #f43f5e; }
+.HireResturant-strengthBar--l2 { background: #ff9a1f; }
+.HireResturant-strengthBar--l3 { background: #3b82f6; }
+.HireResturant-strengthBar--l4 { background: #16a34a; }
+
+.HireResturant-rules {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 9px;
+}
+
+.HireResturant-rule {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--rr-muted);
+  transition: color 0.15s;
+}
+
+.HireResturant-ruleDot {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: #fff;
+  border: 1.5px solid #c3cdea;
+  border-radius: 50%;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.HireResturant-rule--ok {
+  color: var(--rr-green);
+}
+
+.HireResturant-rule--ok .HireResturant-ruleDot {
+  background: var(--rr-green);
+  border-color: var(--rr-green);
+}
+
+.HireResturant-gen {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 42px;
+  margin-top: 16px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--rr-blue);
+  background: #fff;
+  border: 1.5px solid #3b6cf5;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.18s, transform 0.18s, box-shadow 0.18s;
+}
+
+.HireResturant-gen:hover {
+  background: #eef3ff;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 16px rgba(59, 108, 245, 0.16);
+}
+
+.HireResturant-gen:focus-visible {
+  outline: 3px solid rgba(59, 108, 245, 0.35);
+  outline-offset: 2px;
 }
 
 /* ---------------- Premium dropdown ---------------- */
@@ -871,12 +1044,16 @@
 }
 
 .HireResturant-modalRef {
-  margin: 0 0 20px;
+  margin: 0 0 10px;
   padding: 10px 14px;
   font-size: 13px;
   color: var(--rr-muted);
   background: #f1f4fc;
   border-radius: 12px;
+}
+
+.HireResturant-modalRef:last-of-type {
+  margin-bottom: 20px;
 }
 
 .HireResturant-modalRef span {
@@ -895,12 +1072,16 @@
    Responsive
    ===================================================== */
 
-/* Laptops / tablets landscape: stack the two cards */
+/* Laptops / tablets landscape: stack the cards */
 @media (max-width: 1100px) {
   .HireResturant-grid { grid-template-columns: 1fr; }
 }
 
 /* Tablets portrait */
+@media (max-width: 860px) {
+  .HireResturant-credBody { grid-template-columns: 1fr; }
+}
+
 @media (max-width: 767px) {
   .HireResturant { padding: 14px; gap: 16px; }
   .HireResturant-card { padding: 18px 16px; border-radius: 18px; }
@@ -916,6 +1097,8 @@
 
   .HireResturant-cardIcon { width: 48px; height: 48px; border-radius: 14px; }
   .HireResturant-cardSub { font-size: 12px; }
+
+  .HireResturant-input { font-size: 16px; } /* stops iOS zoom on focus */
 
   .HireResturant-dropdown--compact { width: 98px; }
   .HireResturant-dropdown--compact .HireResturant-dropdownMenu { min-width: 220px; max-width: calc(100vw - 64px); }
@@ -937,4 +1120,11 @@
   .HireResturant-label { font-size: 12.5px; }
   .HireResturant-controlIcon { width: 38px; }
   .HireResturant-uploadHint { font-size: 10.5px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .HireResturant *,
+  .HireResturant-overlay,
+  .HireResturant-modal,
+  .HireResturant-toast { animation: none !important; transition: none !important; }
 }

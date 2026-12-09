@@ -26,7 +26,7 @@ import product20 from '../../assets/product-20.avif'
 /* Every card opens this page for now.
    Later, when your details page is ready, change it per item,
    for example: to: `/food/${slug}` */
-const DEFAULT_ROUTE = '/blog'
+const DEFAULT_ROUTE = '/restaurant-list'
 
 /* Order = column by column (top item, then bottom item), like your design */
 const foods = [

@@ -4,6 +4,9 @@ import "./ResturantManage.css";
 /* =====================================================
    Storage – the HireResturant form saves every submission
    here, this page reads / edits / deletes from it.
+   NOTE: passwords are kept in localStorage only for this
+   front-end demo. In a real project the server stores a
+   hash and never sends a password back to the browser.
    ===================================================== */
 const STORAGE_KEY = "hireResturantList";
 const EVENT_NAME = "hireResturant:updated";
@@ -72,6 +75,12 @@ const buildDemo = () =>
       bankDetails: String(123456780000 + n * 111),
       accountHolder: d.owner,
       ifscCode: "HDFC0001234",
+      loginId: d.name
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, ".")
+        .replace(/^\.+|\.+$/g, "")
+        .slice(0, 20),
+      password: "Welcome@123",
       docs: {
         fssaiDoc: pdf(`${slugName}-fssai`, 220 + n * 11),
         gstDoc: pdf(`${slugName}-gst`, 180 + n * 9),
@@ -125,6 +134,7 @@ const ICONS = {
   xCircle: (<><circle cx="12" cy="12" r="9" /><path d="m9 9 6 6M15 9l-6 6" /></>),
   close: (<path d="M18 6 6 18M6 6l12 12" />),
   eye: (<><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></>),
+  eyeOff: (<><path d="M17.9 17.9A10 10 0 0 1 12 20c-7 0-10-8-10-8a18 18 0 0 1 5-5.9M9.9 4.2A9 9 0 0 1 12 4c7 0 10 8 10 8a18 18 0 0 1-2.2 3.2" /><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2M2 2l20 20" /></>),
   edit: (<><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z" /><path d="m13.5 6.5 4 4" /></>),
   trash: (<><path d="M3 6h18M8 6V4h8v2" /><path d="m6 6 1 14h10l1-14M10 11v5M14 11v5" /></>),
   alert: (<><circle cx="12" cy="12" r="9" /><path d="M12 7v6M12 16.5v.01" /></>),
@@ -134,6 +144,9 @@ const ICONS = {
   hash: (<path d="M5 9h14M5 15h14M10 4 8 20M16 4l-2 16" />),
   minus: (<path d="M6 12h12" />),
   refresh: (<><path d="M21 12a9 9 0 1 1-3-6.7" /><path d="M21 3v6h-6" /></>),
+  key: (<><circle cx="8" cy="15" r="4" /><path d="m11 12 9-9M16 7l3 3M14 9l2 2" /></>),
+  lock: (<><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></>),
+  spark: (<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z" />),
 };
 
 const Icon = ({ name, size = 18, className = "" }) => (
@@ -192,6 +205,11 @@ const DOC_LABELS = {
   panDoc: "PAN Card",
   bankDoc: "Bank Statement / Passbook",
 };
+
+/* Same rules as the HireResturant form */
+const LOGIN_ID_RE = /^[a-z][a-z0-9._]{3,19}$/;
+const MIN_PASSWORD = 8;
+const RESERVED_IDS = ["admin", "root", "support", "restaurant", "owner", "superadmin", "test"];
 
 const PAGE_SIZE = 6;
 const AVATAR_TONES = [
@@ -278,7 +296,46 @@ const sanitizeHtml = (html) => {
 
 const countWords = (t) => (t.trim() ? t.trim().split(/\s+/).length : 0);
 
-const validateEdit = (f) => {
+/* ---- Password helpers ---- */
+const getRules = (pw, loginId) => ({
+  length: pw.length >= MIN_PASSWORD,
+  mix: /[A-Za-z]/.test(pw) && /\d/.test(pw),
+  special: /[^A-Za-z0-9]/.test(pw),
+  noId: !(LOGIN_ID_RE.test(loginId) && pw.toLowerCase().includes(loginId)),
+});
+
+const getStrength = (pw, loginId) => {
+  if (!pw) return { score: 0, label: "" };
+  const r = getRules(pw, loginId);
+  let score = 0;
+  if (r.length) score += 1;
+  if (r.mix) score += 1;
+  if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) score += 1;
+  if (r.special || pw.length >= 12) score += 1;
+  if (!r.length) score = Math.min(score, 1);
+  if (!r.noId) score = Math.min(score, 1);
+  return { score, label: ["", "Weak", "Fair", "Good", "Strong"][score] || "Weak" };
+};
+
+const generatePassword = () => {
+  const sets = ["ABCDEFGHJKLMNPQRSTUVWXYZ", "abcdefghijkmnopqrstuvwxyz", "23456789", "@#$%&*!?"];
+  const all = sets.join("");
+  const rnd = (n) => {
+    const a = new Uint32Array(1);
+    window.crypto.getRandomValues(a);
+    return a[0] % n;
+  };
+  const chars = sets.map((s) => s[rnd(s.length)]);
+  while (chars.length < 12) chars.push(all[rnd(all.length)]);
+  for (let i = chars.length - 1; i > 0; i -= 1) {
+    const j = rnd(i + 1);
+    [chars[i], chars[j]] = [chars[j], chars[i]];
+  }
+  return chars.join("");
+};
+
+/* allItems + selfId are used to make sure the Login ID is unique */
+const validateEdit = (f, allItems, selfId) => {
   const e = {};
   if (!f.restaurantName.trim()) e.restaurantName = "Restaurant name is required";
   if (!f.ownerName.trim()) e.ownerName = "Owner name is required";
@@ -299,6 +356,25 @@ const validateEdit = (f) => {
   if (!/^\d{9,18}$/.test(f.bankDetails)) e.bankDetails = "Account number must be 9 to 18 digits";
   if (!f.accountHolder.trim()) e.accountHolder = "Account holder name is required";
   if (!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(f.ifscCode)) e.ifscCode = "Enter a valid IFSC code";
+
+  /* Login ID */
+  if (!f.loginId) e.loginId = "Login ID is required";
+  else if (!LOGIN_ID_RE.test(f.loginId))
+    e.loginId = "Use 4–20 characters: letters, numbers, . or _ (start with a letter)";
+  else if (RESERVED_IDS.includes(f.loginId)) e.loginId = "This Login ID is not available, try another";
+  else if (allItems.some((i) => i.id !== selfId && (i.loginId || "").toLowerCase() === f.loginId))
+    e.loginId = "This Login ID is already taken";
+
+  /* Password – optional, blank keeps the current password */
+  if (f.password || f.confirmPassword) {
+    if (!f.password) e.password = "Enter the new password";
+    else if (f.password.length < MIN_PASSWORD) e.password = `Use at least ${MIN_PASSWORD} characters`;
+    else if (!getRules(f.password, f.loginId).mix) e.password = "Include at least one letter and one number";
+    else if (!getRules(f.password, f.loginId).noId) e.password = "Password must not contain the Login ID";
+
+    if (!f.confirmPassword) e.confirmPassword = "Please confirm the new password";
+    else if (f.password && f.confirmPassword !== f.password) e.confirmPassword = "Passwords do not match";
+  }
   return e;
 };
 
@@ -521,14 +597,16 @@ const StatusBadge = ({ status }) => (
   </span>
 );
 
-const InfoRow = ({ icon, label, value }) => (
+const InfoRow = ({ icon, label, value, mono = false }) => (
   <div className="ResturantManage-info">
     <span className="ResturantManage-infoIcon">
       <Icon name={icon} size={16} />
     </span>
     <div className="ResturantManage-infoText">
       <span className="ResturantManage-infoLabel">{label}</span>
-      <span className="ResturantManage-infoValue">{value || "-"}</span>
+      <span className={`ResturantManage-infoValue ${mono ? "ResturantManage-infoValue--mono" : ""}`}>
+        {value || "-"}
+      </span>
     </div>
   </div>
 );
@@ -574,6 +652,19 @@ const ResturantManageView = ({ item, onClose, onEdit }) => {
             <InfoRow icon="calendar" label="Submitted On" value={formatDate(item.createdAt)} />
             <InfoRow icon="building" label="City" value={item.city} />
           </div>
+        </section>
+
+        <section className="ResturantManage-section">
+          <h4 className="ResturantManage-sectionTitle">
+            <Icon name="lock" size={16} /> Login Credentials
+          </h4>
+          <div className="ResturantManage-infoGrid">
+            <InfoRow icon="key" label="Login ID" value={item.loginId} mono />
+            <InfoRow icon="lock" label="Password" value="••••••••••" />
+          </div>
+          {item.passwordUpdatedAt && (
+            <p className="ResturantManage-note">Password last changed on {formatDate(item.passwordUpdatedAt)}</p>
+          )}
         </section>
 
         <section className="ResturantManage-section">
@@ -648,7 +739,23 @@ const ResturantManageView = ({ item, onClose, onEdit }) => {
 /* =====================================================
    Edit modal
    ===================================================== */
-const EditField = ({ name, label, icon, value, onChange, error, placeholder, full, inputMode }) => (
+const FieldError = ({ message }) =>
+  message ? (
+    <p className="ResturantManage-error" role="alert">
+      <Icon name="alert" size={13} />
+      {message}
+    </p>
+  ) : null;
+
+const FieldHint = ({ hint }) =>
+  hint ? (
+    <p className={`ResturantManage-hint ResturantManage-hint--${hint.tone || "info"}`}>
+      {hint.tone === "ok" && <Icon name="check" size={13} />}
+      {hint.text}
+    </p>
+  ) : null;
+
+const EditField = ({ name, label, icon, value, onChange, error, hint, placeholder, full, inputMode, maxLength }) => (
   <div className={`ResturantManage-field ${full ? "ResturantManage-field--full" : ""}`}>
     <label className="ResturantManage-label" htmlFor={`ResturantManage-${name}`}>
       <Icon name={icon} size={15} />
@@ -663,19 +770,50 @@ const EditField = ({ name, label, icon, value, onChange, error, placeholder, ful
         onChange={onChange}
         placeholder={placeholder}
         inputMode={inputMode}
+        maxLength={maxLength}
         autoComplete="off"
+        spellCheck={name === "loginId" ? false : undefined}
+        autoCapitalize={name === "loginId" ? "off" : undefined}
       />
     </div>
-    {error && (
-      <p className="ResturantManage-error" role="alert">
-        <Icon name="alert" size={13} />
-        {error}
-      </p>
-    )}
+    {error ? <FieldError message={error} /> : <FieldHint hint={hint} />}
   </div>
 );
 
-const ResturantManageEdit = ({ item, onClose, onSave }) => {
+const PasswordField = ({ name, label, value, onChange, error, hint, placeholder, show, onToggle }) => (
+  <div className="ResturantManage-field">
+    <label className="ResturantManage-label" htmlFor={`ResturantManage-${name}`}>
+      <Icon name="lock" size={15} />
+      {label}
+    </label>
+    <div className={`ResturantManage-control ${error ? "ResturantManage-control--error" : ""}`}>
+      <input
+        id={`ResturantManage-${name}`}
+        name={name}
+        type={show ? "text" : "password"}
+        className="ResturantManage-input"
+        value={value}
+        onChange={onChange}
+        placeholder={placeholder}
+        autoComplete="new-password"
+        spellCheck={false}
+        autoCapitalize="off"
+      />
+      <button
+        type="button"
+        className="ResturantManage-eye"
+        onClick={onToggle}
+        aria-label={show ? "Hide password" : "Show password"}
+        aria-pressed={show}
+      >
+        <Icon name={show ? "eyeOff" : "eye"} size={17} />
+      </button>
+    </div>
+    {error ? <FieldError message={error} /> : <FieldHint hint={hint} />}
+  </div>
+);
+
+const ResturantManageEdit = ({ item, allItems, onClose, onSave }) => {
   const originalText = useMemo(() => htmlToText(item.description), [item.description]);
   const [form, setForm] = useState({
     restaurantName: item.restaurantName || "",
@@ -695,19 +833,27 @@ const ResturantManageEdit = ({ item, onClose, onSave }) => {
     bankDetails: item.bankDetails || "",
     accountHolder: item.accountHolder || "",
     ifscCode: item.ifscCode || "",
+    loginId: item.loginId || "",
+    password: "",
+    confirmPassword: "",
   });
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
+  const [showPw, setShowPw] = useState(false);
   const bodyRef = useRef(null);
 
-  const setValue = (name, value) => {
-    setForm((p) => ({ ...p, [name]: value }));
+  const clearError = (name) =>
     setErrors((p) => {
       if (!p[name]) return p;
       const n = { ...p };
       delete n[name];
       return n;
     });
+
+  const setValue = (name, value) => {
+    setForm((p) => ({ ...p, [name]: value }));
+    clearError(name);
+    if (name === "password") clearError("confirmPassword");
   };
 
   const handleChange = (e) => {
@@ -720,31 +866,76 @@ const ResturantManageEdit = ({ item, onClose, onSave }) => {
     if (name === "gstNumber") v = value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 15);
     if (name === "panNumber") v = value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10);
     if (name === "ifscCode") v = value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 11);
+    if (name === "loginId") v = value.toLowerCase().replace(/[^a-z0-9._]/g, "").slice(0, 20);
     setValue(name, v);
+  };
+
+  /* ---- Login ID live hint ---- */
+  const idFormatOk = LOGIN_ID_RE.test(form.loginId);
+  const idReserved = RESERVED_IDS.includes(form.loginId);
+  const idTaken =
+    idFormatOk &&
+    allItems.some((i) => i.id !== item.id && (i.loginId || "").toLowerCase() === form.loginId);
+  let idHint = { tone: "info", text: "Used to sign in to the restaurant panel" };
+  if (form.loginId) {
+    if (idReserved) idHint = { tone: "bad", text: "This Login ID is not available, try another" };
+    else if (idTaken) idHint = { tone: "bad", text: "This Login ID is already taken" };
+    else if (idFormatOk) idHint = { tone: "ok", text: "Login ID is available" };
+    else idHint = { tone: "info", text: "4–20 characters, start with a letter" };
+  }
+
+  /* ---- Password helpers ---- */
+  const rules = getRules(form.password, form.loginId);
+  const strength = getStrength(form.password, form.loginId);
+  const matchOk = form.confirmPassword && form.confirmPassword === form.password;
+  const pwBlank = !form.password && !form.confirmPassword;
+
+  const ruleItems = [
+    { key: "length", text: `At least ${MIN_PASSWORD} characters`, ok: rules.length },
+    { key: "mix", text: "One letter and one number", ok: rules.mix },
+    { key: "noId", text: "Does not contain the Login ID", ok: !!form.password && rules.noId },
+    { key: "special", text: "A symbol like @ # $ (recommended)", ok: rules.special },
+  ];
+
+  const handleGenerate = () => {
+    const pw = generatePassword();
+    setValue("password", pw);
+    setValue("confirmPassword", pw);
+    setShowPw(true);
   };
 
   const submit = (e) => {
     e.preventDefault();
     if (saving) return;
-    const errs = validateEdit(form);
+    const errs = validateEdit(form, allItems, item.id);
     setErrors(errs);
     if (Object.keys(errs).length) {
-      const first = bodyRef.current && bodyRef.current.querySelector(".ResturantManage-control--error, .ResturantManage-dropdown--error, textarea[aria-invalid='true']");
+      const first =
+        bodyRef.current &&
+        bodyRef.current.querySelector(
+          ".ResturantManage-control--error, .ResturantManage-dropdown--error, textarea[aria-invalid='true']"
+        );
       if (first && first.scrollIntoView) first.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
     setSaving(true);
     setTimeout(() => {
-      const { descriptionText, ...rest } = form;
+      // eslint-disable-next-line no-unused-vars
+      const { descriptionText, password, confirmPassword, ...rest } = form;
       const description =
         descriptionText.trim() === originalText ? item.description : textToHtml(descriptionText);
-      onSave({ ...item, ...rest, description, updatedAt: new Date().toISOString() });
+      const updated = { ...item, ...rest, description, updatedAt: new Date().toISOString() };
+      if (password) {
+        updated.password = password; // blank = keep the current password
+        updated.passwordUpdatedAt = new Date().toISOString();
+      }
+      onSave(updated);
     }, 600);
   };
 
   return (
     <ResturantManageModal onClose={onClose} size="lg" labelledBy="ResturantManage-editTitle">
-      <form onSubmit={submit} noValidate className="ResturantManage-modalForm">
+      <form onSubmit={submit} noValidate autoComplete="off" className="ResturantManage-modalForm">
         <header className="ResturantManage-modalHead">
           <span className="ResturantManage-modalIcon ResturantManage-modalIcon--blue">
             <Icon name="edit" size={22} />
@@ -793,12 +984,7 @@ const ResturantManageEdit = ({ item, onClose, onSave }) => {
                   />
                 </div>
               </div>
-              {errors.supportNumber && (
-                <p className="ResturantManage-error" role="alert">
-                  <Icon name="alert" size={13} />
-                  {errors.supportNumber}
-                </p>
-              )}
+              <FieldError message={errors.supportNumber} />
             </div>
 
             <EditField name="email" label="Email Address" icon="mail" value={form.email} onChange={handleChange} error={errors.email} placeholder="Enter email address" />
@@ -817,12 +1003,7 @@ const ResturantManageEdit = ({ item, onClose, onSave }) => {
                 searchable
                 hasError={!!errors.category}
               />
-              {errors.category && (
-                <p className="ResturantManage-error" role="alert">
-                  <Icon name="alert" size={13} />
-                  {errors.category}
-                </p>
-              )}
+              <FieldError message={errors.category} />
             </div>
 
             <div className="ResturantManage-field">
@@ -855,13 +1036,86 @@ const ResturantManageEdit = ({ item, onClose, onSave }) => {
                 onChange={(e) => setValue("descriptionText", e.target.value)}
                 placeholder="Write restaurant description here..."
               />
-              {errors.descriptionText && (
-                <p className="ResturantManage-error" role="alert">
-                  <Icon name="alert" size={13} />
-                  {errors.descriptionText}
-                </p>
-              )}
+              <FieldError message={errors.descriptionText} />
             </div>
+          </div>
+
+          {/* ---------- Login credentials ---------- */}
+          <h4 className="ResturantManage-sectionTitle ResturantManage-sectionTitle--spaced">
+            <Icon name="lock" size={16} /> Login Credentials
+          </h4>
+          <div className="ResturantManage-formGrid">
+            <EditField
+              name="loginId"
+              label="Login ID"
+              icon="key"
+              value={form.loginId}
+              onChange={handleChange}
+              error={errors.loginId}
+              hint={idHint}
+              placeholder="e.g. spice.garden"
+              maxLength={20}
+              full
+            />
+            <PasswordField
+              name="password"
+              label="New Password"
+              value={form.password}
+              onChange={handleChange}
+              error={errors.password}
+              hint={pwBlank ? { tone: "info", text: "Leave blank to keep the current password" } : null}
+              placeholder="Enter new password"
+              show={showPw}
+              onToggle={() => setShowPw((s) => !s)}
+            />
+            <PasswordField
+              name="confirmPassword"
+              label="Confirm New Password"
+              value={form.confirmPassword}
+              onChange={handleChange}
+              error={errors.confirmPassword}
+              hint={matchOk ? { tone: "ok", text: "Passwords match" } : null}
+              placeholder="Re-enter new password"
+              show={showPw}
+              onToggle={() => setShowPw((s) => !s)}
+            />
+
+            <aside className="ResturantManage-pwPanel" aria-label="Password strength and rules">
+              <div className="ResturantManage-pwPanelCol">
+                <div className="ResturantManage-pwPanelHead">
+                  <span className="ResturantManage-pwPanelTitle">Password strength</span>
+                  <span
+                    className={`ResturantManage-strengthLabel ResturantManage-strengthLabel--l${strength.score}`}
+                    aria-live="polite"
+                  >
+                    {strength.label || "Not changed"}
+                  </span>
+                </div>
+                <div className="ResturantManage-strengthBars">
+                  {[1, 2, 3, 4].map((n) => (
+                    <span
+                      key={n}
+                      className={`ResturantManage-strengthBar ${
+                        n <= strength.score ? `ResturantManage-strengthBar--l${strength.score}` : ""
+                      }`}
+                    />
+                  ))}
+                </div>
+                <button type="button" className="ResturantManage-gen" onClick={handleGenerate}>
+                  <Icon name="spark" size={15} />
+                  Generate strong password
+                </button>
+              </div>
+
+              <ul className="ResturantManage-rules">
+                {ruleItems.map((r) => (
+                  <li key={r.key} className={`ResturantManage-rule ${r.ok ? "ResturantManage-rule--ok" : ""}`}>
+                    <span className="ResturantManage-ruleDot">{r.ok && <Icon name="check" size={11} />}</span>
+                    {r.text}
+                  </li>
+                ))}
+              </ul>
+            </aside>
           </div>
 
           <h4 className="ResturantManage-sectionTitle ResturantManage-sectionTitle--spaced">
@@ -919,7 +1173,8 @@ const ResturantManageDelete = ({ item, onClose, onConfirm }) => {
           Delete Restaurant?
         </h3>
         <p className="ResturantManage-confirmText">
-          You are about to delete <strong>{item.restaurantName}</strong> ({item.id}). This action cannot be undone.
+          You are about to delete <strong>{item.restaurantName}</strong> ({item.id}). Its login will stop working.
+          This action cannot be undone.
         </p>
         <div className="ResturantManage-confirmActions">
           <button type="button" className="ResturantManage-btn ResturantManage-btn--ghost" onClick={onClose} disabled={busy}>
@@ -1046,7 +1301,7 @@ const ResturantManage = () => {
       .filter((i) => {
         const mq =
           !q ||
-          [i.restaurantName, i.ownerName, i.email, i.id, i.city]
+          [i.restaurantName, i.ownerName, i.email, i.id, i.city, i.loginId]
             .filter(Boolean)
             .some((v) => String(v).toLowerCase().includes(q));
         const mc = category === "All" || i.category === category;
@@ -1122,7 +1377,12 @@ const ResturantManage = () => {
   const handleSave = (updated) => {
     writeList(items.map((i) => (i.id === updated.id ? updated : i)));
     setModal(null);
-    setToast({ type: "success", text: `${updated.restaurantName} updated successfully` });
+    setToast({
+      type: "success",
+      text: updated.password !== (current && current.password)
+        ? `${updated.restaurantName} updated, password changed`
+        : `${updated.restaurantName} updated successfully`,
+    });
   };
 
   const handleDelete = (id) => {
@@ -1184,7 +1444,7 @@ const ResturantManage = () => {
               <input
                 type="text"
                 className="ResturantManage-searchInput"
-                placeholder="Search by name, owner, email or ID..."
+                placeholder="Search by name, owner, email, Login ID or ID..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
@@ -1278,6 +1538,7 @@ const ResturantManage = () => {
                 <th className="ResturantManage-th">Owner</th>
                 <th className="ResturantManage-th">Category</th>
                 <th className="ResturantManage-th">Contact</th>
+                <th className="ResturantManage-th">Login ID</th>
                 <th className="ResturantManage-th">City</th>
                 <th className="ResturantManage-th">Status</th>
                 <th className="ResturantManage-th">Submitted</th>
@@ -1288,7 +1549,7 @@ const ResturantManage = () => {
             <tbody className="ResturantManage-tbody">
               {pageItems.length === 0 && (
                 <tr className="ResturantManage-row ResturantManage-row--empty">
-                  <td className="ResturantManage-empty" colSpan={10}>
+                  <td className="ResturantManage-empty" colSpan={11}>
                     <div className="ResturantManage-emptyBox">
                       <span className="ResturantManage-emptyIcon">
                         <Icon name={items.length ? "search" : "inbox"} size={34} />
@@ -1358,6 +1619,16 @@ const ResturantManage = () => {
                         <span className="ResturantManage-contactMail">{r.email}</span>
                       </span>
                     </td>
+                    <td className="ResturantManage-td" data-label="Login ID">
+                      {r.loginId ? (
+                        <span className="ResturantManage-login">
+                          <Icon name="key" size={13} />
+                          {r.loginId}
+                        </span>
+                      ) : (
+                        <span className="ResturantManage-loginMissing">Not set</span>
+                      )}
+                    </td>
                     <td className="ResturantManage-td" data-label="City">
                       {r.city}
                     </td>
@@ -1412,7 +1683,7 @@ const ResturantManage = () => {
         <ResturantManageView item={current} onClose={closeModal} onEdit={() => setModal({ type: "edit", id: current.id })} />
       )}
       {modal && current && modal.type === "edit" && (
-        <ResturantManageEdit key={current.id} item={current} onClose={closeModal} onSave={handleSave} />
+        <ResturantManageEdit key={current.id} item={current} allItems={items} onClose={closeModal} onSave={handleSave} />
       )}
       {modal && current && modal.type === "delete" && (
         <ResturantManageDelete item={current} onClose={closeModal} onConfirm={handleDelete} />

@@ -7,52 +7,81 @@ import {
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
-  ReferenceLine,
   ReferenceDot,
   PieChart,
   Pie,
   Cell,
 } from 'recharts'
-import { FiBarChart2, FiPieChart, FiChevronDown, FiPlus } from 'react-icons/fi'
-import DashboardTwoLogo from '../../assets/footer.png'
+import {
+  FiBarChart2,
+  FiPieChart,
+  FiChevronDown,
+  FiArrowUp,
+  FiShoppingCart,
+} from 'react-icons/fi'
+import { FaRupeeSign, FaWallet } from 'react-icons/fa'
 import './DashboardTwo.css'
 
 /* ---------------- DATA ---------------- */
 const DashboardTwoSalesData = {
   '3 Months': [
-    { month: 'Sep', sales: 84000 },
-    { month: 'Oct', sales: 128000 },
-    { month: 'Nov', sales: 138500 },
+    { month: 'Sep', sales: 185000 },
+    { month: 'Oct', sales: 268000 },
+    { month: 'Nov', sales: 312000 },
   ],
   '6 Months': [
-    { month: 'Jun', sales: 40000 },
-    { month: 'Jul', sales: 62000 },
-    { month: 'Aug', sales: 88000 },
-    { month: 'Sep', sales: 84000 },
-    { month: 'Oct', sales: 128000 },
-    { month: 'Nov', sales: 138500 },
+    { month: 'Jun', sales: 68000 },
+    { month: 'Jul', sales: 128000 },
+    { month: 'Aug', sales: 192000 },
+    { month: 'Sep', sales: 180000 },
+    { month: 'Oct', sales: 268000 },
+    { month: 'Nov', sales: 312000 },
   ],
   '12 Months': [
-    { month: 'Dec', sales: 22000 },
-    { month: 'Jan', sales: 31000 },
-    { month: 'Feb', sales: 28000 },
-    { month: 'Mar', sales: 45000 },
-    { month: 'Apr', sales: 38000 },
-    { month: 'May', sales: 52000 },
-    { month: 'Jun', sales: 40000 },
-    { month: 'Jul', sales: 62000 },
-    { month: 'Aug', sales: 88000 },
-    { month: 'Sep', sales: 84000 },
-    { month: 'Oct', sales: 128000 },
-    { month: 'Nov', sales: 138500 },
+    { month: 'Dec', sales: 42000 },
+    { month: 'Jan', sales: 58000 },
+    { month: 'Feb', sales: 51000 },
+    { month: 'Mar', sales: 89000 },
+    { month: 'Apr', sales: 76000 },
+    { month: 'May', sales: 105000 },
+    { month: 'Jun', sales: 68000 },
+    { month: 'Jul', sales: 128000 },
+    { month: 'Aug', sales: 192000 },
+    { month: 'Sep', sales: 180000 },
+    { month: 'Oct', sales: 268000 },
+    { month: 'Nov', sales: 312000 },
   ],
 }
 
 const DashboardTwoOrderData = [
-  { name: 'Delivered', value: 118, color: '#1b3a8f' },
-  { name: 'Processing', value: 42, color: '#ff7a1a' },
-  { name: 'Shipped', value: 18, color: '#3b9cff' },
-  { name: 'Cancelled', value: 8, color: '#ef476f' },
+  {
+    name: 'Delivered',
+    value: 645,
+    percent: '52%',
+    color: '#1d4ed8',
+    rowBg: '#fff7ed',
+  },
+  {
+    name: 'Processing',
+    value: 342,
+    percent: '27%',
+    color: '#ff8a14',
+    rowBg: '#fff2e2',
+  },
+  {
+    name: 'Shipped',
+    value: 186,
+    percent: '15%',
+    color: '#22a052',
+    rowBg: '#fff8ef',
+  },
+  {
+    name: 'Cancelled',
+    value: 72,
+    percent: '6%',
+    color: '#a826c7',
+    rowBg: '#fff3e4',
+  },
 ]
 
 const DashboardTwoRanges = Object.keys(DashboardTwoSalesData)
@@ -62,15 +91,23 @@ const DashboardTwoFormatRupee = (n) => `₹${n.toLocaleString('en-IN')}`
 
 const DashboardTwoFormatAxis = (v) => {
   if (v === 0) return '0'
-  if (v >= 100000) return `${v / 100000}L`
-  return `${v / 1000}K`
+  return `${v / 100000}L`
 }
 
-/* Count-up for the donut total */
-const DashboardTwoCounter = ({ end, duration = 1600 }) => {
+/* Count-up animation for numbers */
+const DashboardTwoCounter = ({ end, duration = 1600, prefix = '' }) => {
   const [value, setValue] = useState(0)
 
   useEffect(() => {
+    const reduceMotion =
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    if (reduceMotion) {
+      setValue(end)
+      return
+    }
+
     let frameId
     let start = null
     const tick = (ts) => {
@@ -84,10 +121,15 @@ const DashboardTwoCounter = ({ end, duration = 1600 }) => {
     return () => cancelAnimationFrame(frameId)
   }, [end, duration])
 
-  return <>{value}</>
+  return (
+    <>
+      {prefix}
+      {value.toLocaleString('en-IN')}
+    </>
+  )
 }
 
-/* Tooltip shown when hovering the line chart */
+/* Tooltip shown when hovering the area chart */
 const DashboardTwoTooltip = ({ active, payload, label }) => {
   if (!active || !payload || !payload.length) return null
   return (
@@ -100,36 +142,85 @@ const DashboardTwoTooltip = ({ active, payload, label }) => {
   )
 }
 
-/* Highlighted latest point with a value bubble */
+/* Pill callout badge above the latest data point */
 const DashboardTwoMarker = ({ cx, cy, value }) => {
   if (cx == null || cy == null) return null
   const text = DashboardTwoFormatRupee(value)
-  const width = 112
+  const width = 104
+  const height = 32
+  const rectX = cx - width + 14
+  const rectY = cy - height - 14
+
   return (
     <g>
       <rect
-        x={cx - width + 18}
-        y={cy - 52}
+        x={rectX}
+        y={rectY}
         width={width}
-        height={34}
-        rx={10}
-        fill="#0f2a6b"
+        height={height}
+        rx={9}
+        fill="#d95f08"
+      />
+      <polygon
+        points={`${cx - 5},${rectY + height} ${cx + 5},${rectY + height} ${cx},${rectY + height + 6}`}
+        fill="#d95f08"
       />
       <text
-        x={cx - width / 2 + 18}
-        y={cy - 30}
+        x={rectX + width / 2}
+        y={rectY + 21}
         textAnchor="middle"
         fill="#ffffff"
-        fontSize="14"
+        fontSize="13.5"
         fontWeight="700"
       >
         {text}
       </text>
-      <circle cx={cx} cy={cy} r={9} fill="#ffd9b8" opacity={0.7} />
-      <circle cx={cx} cy={cy} r={5.5} fill="#ff7a1a" stroke="#ffffff" strokeWidth={2} />
+      <circle
+        cx={cx}
+        cy={cy}
+        r={5.5}
+        fill="#ff8414"
+        stroke="#ffffff"
+        strokeWidth={2}
+      />
     </g>
   )
 }
+
+/* Decorative rising bars + curved arrow inside Revenue Summary */
+const DashboardTwoGrowthGraphic = () => (
+  <svg
+    className="DashboardTwo__growthGraphic"
+    viewBox="0 0 110 74"
+    fill="none"
+    aria-hidden="true"
+  >
+    <defs>
+      <linearGradient id="DashboardTwoBarGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#e59a4c" stopOpacity="0.9" />
+        <stop offset="100%" stopColor="#f6d5b0" stopOpacity="0.45" />
+      </linearGradient>
+    </defs>
+    <rect x="6" y="54" width="14" height="16" rx="2.5" fill="url(#DashboardTwoBarGrad)" />
+    <rect x="27" y="45" width="14" height="25" rx="2.5" fill="url(#DashboardTwoBarGrad)" />
+    <rect x="48" y="36" width="14" height="34" rx="2.5" fill="url(#DashboardTwoBarGrad)" />
+    <rect x="69" y="25" width="14" height="45" rx="2.5" fill="url(#DashboardTwoBarGrad)" />
+    <rect x="90" y="15" width="14" height="55" rx="2.5" fill="url(#DashboardTwoBarGrad)" />
+    <path
+      d="M8 44 Q 54 34, 96 6"
+      stroke="#e6a45c"
+      strokeWidth="3"
+      strokeLinecap="round"
+    />
+    <path
+      d="M86 5 L98 5 L95 16"
+      stroke="#e6a45c"
+      strokeWidth="3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+)
 
 /* ---------------- COMPONENT ---------------- */
 const DashboardTwo = () => {
@@ -143,44 +234,59 @@ const DashboardTwo = () => {
 
   useEffect(() => {
     const handleOutside = (e) => {
-      if (dropRef.current && !dropRef.current.contains(e.target)) setOpen(false)
+      if (dropRef.current && !dropRef.current.contains(e.target)) {
+        setOpen(false)
+      }
+    }
+    const handleEsc = (e) => {
+      if (e.key === 'Escape') setOpen(false)
     }
     document.addEventListener('mousedown', handleOutside)
-    return () => document.removeEventListener('mousedown', handleOutside)
+    document.addEventListener('keydown', handleEsc)
+    return () => {
+      document.removeEventListener('mousedown', handleOutside)
+      document.removeEventListener('keydown', handleEsc)
+    }
   }, [])
 
   return (
     <section className="DashboardTwo">
       <div className="DashboardTwo__grid">
-        {/* ---------- SALES OVERVIEW ---------- */}
+        {/* ---------- 1. SALES ANALYTICS ---------- */}
         <article className="DashboardTwo__card DashboardTwo__sales">
           <header className="DashboardTwo__header">
             <div className="DashboardTwo__headLeft">
-              <span className="DashboardTwo__iconBox DashboardTwo__iconBox--orange">
+              <span className="DashboardTwo__headIcon">
                 <FiBarChart2 />
               </span>
-              <h3 className="DashboardTwo__title">Sales Overview</h3>
+              <h3 className="DashboardTwo__title">Sales Analytics</h3>
             </div>
 
             <div className="DashboardTwo__dropdown" ref={dropRef}>
               <button
                 type="button"
                 className="DashboardTwo__dropBtn"
+                aria-expanded={open}
+                aria-haspopup="listbox"
                 onClick={() => setOpen((o) => !o)}
               >
-                Last {range}
+                <span>Last {range}</span>
                 <FiChevronDown
-                  className={`DashboardTwo__dropIcon ${open ? 'DashboardTwo__dropIcon--open' : ''}`}
+                  className={`DashboardTwo__dropIcon ${
+                    open ? 'DashboardTwo__dropIcon--open' : ''
+                  }`}
                 />
               </button>
 
               {open && (
-                <ul className="DashboardTwo__dropMenu">
+                <ul className="DashboardTwo__dropMenu" role="listbox">
                   {DashboardTwoRanges.map((r) => (
-                    <li key={r}>
+                    <li key={r} role="option" aria-selected={r === range}>
                       <button
                         type="button"
-                        className={`DashboardTwo__dropItem ${r === range ? 'DashboardTwo__dropItem--active' : ''}`}
+                        className={`DashboardTwo__dropItem ${
+                          r === range ? 'DashboardTwo__dropItem--active' : ''
+                        }`}
                         onClick={() => {
                           setRange(r)
                           setOpen(false)
@@ -195,163 +301,205 @@ const DashboardTwo = () => {
             </div>
           </header>
 
-          <div className="DashboardTwo__chart">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart
-                data={data}
-                margin={{ top: 40, right: 22, left: -8, bottom: 0 }}
-                key={range}
-              >
-                <defs>
-                  <linearGradient id="DashboardTwoAreaFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#ff7a1a" stopOpacity={0.32} />
-                    <stop offset="100%" stopColor="#ff7a1a" stopOpacity={0.02} />
-                  </linearGradient>
-                </defs>
+          <div className="DashboardTwo__body DashboardTwo__salesBody">
+            <div className="DashboardTwo__chart">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart
+                  data={data}
+                  margin={{ top: 44, right: 22, left: -12, bottom: 2 }}
+                  key={range}
+                >
+                  <defs>
+                    <linearGradient
+                      id="DashboardTwoAreaFill"
+                      x1="0"
+                      y1="0"
+                      x2="0"
+                      y2="1"
+                    >
+                      <stop offset="0%" stopColor="#ff8a1f" stopOpacity={0.35} />
+                      <stop offset="100%" stopColor="#ff8a1f" stopOpacity={0.02} />
+                    </linearGradient>
+                  </defs>
 
-                <CartesianGrid
-                  strokeDasharray="4 6"
-                  vertical={false}
-                  stroke="#dde4f5"
-                />
-                <XAxis
-                  dataKey="month"
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fill: '#5b6a95', fontSize: 13 }}
-                  dy={8}
-                />
-                <YAxis
-                  domain={[0, 200000]}
-                  ticks={[0, 50000, 100000, 150000, 200000]}
-                  tickFormatter={DashboardTwoFormatAxis}
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fill: '#5b6a95', fontSize: 13 }}
-                  width={52}
-                />
-                <Tooltip
-                  content={<DashboardTwoTooltip />}
-                  cursor={{ stroke: '#ff7a1a', strokeDasharray: '4 4', strokeOpacity: 0.5 }}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="sales"
-                  stroke="#ff7a1a"
-                  strokeWidth={3}
-                  fill="url(#DashboardTwoAreaFill)"
-                  animationDuration={1500}
-                  activeDot={{ r: 6, fill: '#ffffff', stroke: '#ff7a1a', strokeWidth: 3 }}
-                />
-                <ReferenceLine
-                  x={last.month}
-                  stroke="#ff7a1a"
-                  strokeDasharray="3 4"
-                  strokeOpacity={0.6}
-                />
-                <ReferenceDot
-                  x={last.month}
-                  y={last.sales}
-                  shape={<DashboardTwoMarker value={last.sales} />}
-                />
-              </AreaChart>
-            </ResponsiveContainer>
+                  <CartesianGrid
+                    strokeDasharray="3 4"
+                    vertical={false}
+                    stroke="#f5e7d8"
+                  />
+                  <XAxis
+                    dataKey="month"
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fill: '#334155', fontSize: 13, fontWeight: 600 }}
+                    dy={8}
+                  />
+                  <YAxis
+                    domain={[0, 400000]}
+                    ticks={[0, 100000, 200000, 300000, 400000]}
+                    tickFormatter={DashboardTwoFormatAxis}
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fill: '#334155', fontSize: 13, fontWeight: 600 }}
+                    width={46}
+                  />
+                  <Tooltip
+                    content={<DashboardTwoTooltip />}
+                    cursor={{
+                      stroke: '#ff8414',
+                      strokeDasharray: '4 4',
+                      strokeOpacity: 0.45,
+                    }}
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="sales"
+                    stroke="#ff8414"
+                    strokeWidth={3}
+                    fill="url(#DashboardTwoAreaFill)"
+                    animationDuration={1400}
+                    dot={{
+                      r: 4.5,
+                      fill: '#ff8414',
+                      stroke: '#ffffff',
+                      strokeWidth: 2,
+                    }}
+                    activeDot={{
+                      r: 6,
+                      fill: '#ffffff',
+                      stroke: '#ff8414',
+                      strokeWidth: 3,
+                    }}
+                  />
+                  <ReferenceDot
+                    x={last.month}
+                    y={last.sales}
+                    shape={<DashboardTwoMarker value={last.sales} />}
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
           </div>
         </article>
 
-        {/* ---------- ORDER STATUS ---------- */}
+        {/* ---------- 2. ORDER STATUS ---------- */}
         <article className="DashboardTwo__card DashboardTwo__status">
           <header className="DashboardTwo__header">
             <div className="DashboardTwo__headLeft">
-              <span className="DashboardTwo__iconBox DashboardTwo__iconBox--navy">
+              <span className="DashboardTwo__headIcon">
                 <FiPieChart />
               </span>
               <h3 className="DashboardTwo__title">Order Status</h3>
             </div>
           </header>
 
-          <div className="DashboardTwo__donut">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie
-                  data={DashboardTwoOrderData}
-                  dataKey="value"
-                  innerRadius="68%"
-                  outerRadius="100%"
-                  startAngle={90}
-                  endAngle={-270}
-                  paddingAngle={2}
-                  stroke="none"
-                  animationDuration={1500}
-                >
-                  {DashboardTwoOrderData.map((item) => (
-                    <Cell key={item.name} fill={item.color} />
-                  ))}
-                </Pie>
-              </PieChart>
-            </ResponsiveContainer>
+          <div className="DashboardTwo__body DashboardTwo__statusBody">
+            <div className="DashboardTwo__donut">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={DashboardTwoOrderData}
+                    dataKey="value"
+                    innerRadius="64%"
+                    outerRadius="98%"
+                    startAngle={90}
+                    endAngle={-270}
+                    paddingAngle={2}
+                    stroke="#fff9f2"
+                    strokeWidth={2}
+                    animationDuration={1400}
+                  >
+                    {DashboardTwoOrderData.map((item) => (
+                      <Cell key={item.name} fill={item.color} />
+                    ))}
+                  </Pie>
+                </PieChart>
+              </ResponsiveContainer>
 
-            <div className="DashboardTwo__donutCenter">
-              <strong className="DashboardTwo__donutTotal">
-                <DashboardTwoCounter end={total} />
-              </strong>
-              <span className="DashboardTwo__donutText">Total</span>
+              <div className="DashboardTwo__donutCenter">
+                <strong className="DashboardTwo__donutTotal">
+                  <DashboardTwoCounter end={total} />
+                </strong>
+                <span className="DashboardTwo__donutText">Total</span>
+              </div>
             </div>
-          </div>
 
-          <ul className="DashboardTwo__legend">
-            {DashboardTwoOrderData.map((item) => (
-              <li key={item.name} className="DashboardTwo__legendItem">
-                <span className="DashboardTwo__legendLeft">
-                  <i
+            <ul className="DashboardTwo__legend">
+              {DashboardTwoOrderData.map((item) => (
+                <li
+                  key={item.name}
+                  className="DashboardTwo__legendItem"
+                  style={{ backgroundColor: item.rowBg }}
+                >
+                  <span
                     className="DashboardTwo__legendDot"
-                    style={{ background: item.color }}
+                    style={{ backgroundColor: item.color }}
                   />
-                  {item.name}
-                </span>
-                <strong className="DashboardTwo__legendValue">{item.value}</strong>
-              </li>
-            ))}
-          </ul>
+                  <span className="DashboardTwo__legendName">{item.name}</span>
+                  <span className="DashboardTwo__legendRight">
+                    <strong className="DashboardTwo__legendValue">
+                      {item.value}
+                    </strong>{' '}
+                    <span className="DashboardTwo__legendPct">
+                      ({item.percent})
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </article>
 
-        {/* ---------- PROMO BANNER ---------- */}
-        <article className="DashboardTwo__card DashboardTwo__promo">
-          <img
-            src={DashboardTwoLogo}
-            alt="UNT logo"
-            className="DashboardTwo__promoImage"
-          />
-          <div className="DashboardTwo__promoOverlay" />
+        {/* ---------- 3. REVENUE SUMMARY ---------- */}
+        <article className="DashboardTwo__card DashboardTwo__revenue">
+          <header className="DashboardTwo__header">
+            <div className="DashboardTwo__headLeft">
+              <span className="DashboardTwo__headIcon">
+                <FaRupeeSign />
+              </span>
+              <h3 className="DashboardTwo__title">Revenue Summary</h3>
+            </div>
+          </header>
 
-          <div className="DashboardTwo__promoContent">
-            <h2 className="DashboardTwo__promoTitle">
-              Bring Home
-              <span className="DashboardTwo__promoTitleAccent">Delicious Moments</span>
-            </h2>
+          <div className="DashboardTwo__body DashboardTwo__revenueBody">
+            <div className="DashboardTwo__revenueHero">
+              <div className="DashboardTwo__revenueMain">
+                <h2 className="DashboardTwo__revenueAmount">
+                  <DashboardTwoCounter end={648250} prefix="₹" />
+                </h2>
+                <span className="DashboardTwo__revenueBadge">
+                  <FiArrowUp />
+                  +20% from last month
+                </span>
+              </div>
 
-            <div className="DashboardTwo__promoDivider">
-              <span />
-              <i />
-              <span />
+              <DashboardTwoGrowthGraphic />
             </div>
 
-            <p className="DashboardTwo__promoText">
-              Manage your restaurants
-              <br />
-              and orders with ease
-            </p>
+            <div className="DashboardTwo__revenueStats">
+              <div className="DashboardTwo__miniStat">
+                <span className="DashboardTwo__miniIcon">
+                  <FaWallet />
+                </span>
+                <div className="DashboardTwo__miniInfo">
+                  <span className="DashboardTwo__miniLabel">Avg Order Value</span>
+                  <strong className="DashboardTwo__miniValue">₹520</strong>
+                </div>
+              </div>
 
-            <button type="button" className="DashboardTwo__promoBtn">
-              Add Restaurant
-              <FiPlus />
-            </button>
+              <div className="DashboardTwo__miniDivider" />
+
+              <div className="DashboardTwo__miniStat">
+                <span className="DashboardTwo__miniIcon">
+                  <FiShoppingCart />
+                </span>
+                <div className="DashboardTwo__miniInfo">
+                  <span className="DashboardTwo__miniLabel">Total Sales</span>
+                  <strong className="DashboardTwo__miniValue">1,245</strong>
+                </div>
+              </div>
+            </div>
           </div>
-
-          <p className="DashboardTwo__promoBrand">
-            <span>UNT</span>
-            <em>Delivering Deliciousness</em>
-          </p>
         </article>
       </div>
     </section>

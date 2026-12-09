@@ -1,0 +1,275 @@
+@import url('https://fonts.googleapis.com/css2?family=Kurale&family=Poppins:wght@400;500;600;700&display=swap');
+
+.DeliciousDetails {
+  --yellow: #ffc400;
+  --orange: #f26a1b;
+  --dark: #2a1a0c;
+  --grey: #666;
+  --soft: #f6f2ea;
+  --navy: #0f1d4a;
+  --green: #35780a;
+  --line: #eadfcb;
+  width: 100%;
+  min-height: 100vh;
+  background: #fff;
+  font-family: 'Poppins', sans-serif;
+  color: var(--dark);
+}
+
+.DeliciousDetails *,
+.DeliciousDetails *::before,
+.DeliciousDetails *::after { box-sizing: border-box; }
+
+.DeliciousDetails button { font-family: inherit; cursor: pointer; }
+.DeliciousDetails button:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+
+.DeliciousDetails-container {
+  width: 100%;
+  padding: clamp(24px, 4vw, 56px) clamp(16px, 5vw, 80px);
+}
+
+.DeliciousDetails-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: clamp(20px, 3vw, 44px);
+  align-items: center;
+}
+
+.DeliciousDetails-media { position: relative; }
+.DeliciousDetails-frame { overflow: hidden; border-radius: 12px; background: var(--soft); }
+.DeliciousDetails-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  transition: transform 0.4s ease;
+}
+.DeliciousDetails-imageZoomed { transform: scale(1.5); }
+
+.DeliciousDetails-sale {
+  position: absolute;
+  top: -10px;
+  left: 16px;
+  z-index: 2;
+  padding: 8px 12px;
+  background: var(--orange);
+  color: #fff;
+  font-weight: 700;
+  box-shadow: 0 8px 16px rgba(255, 122, 0, 0.35);
+}
+
+.DeliciousDetails-zoom {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: #000;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+}
+
+.DeliciousDetails-title,
+.DeliciousDetails-heading,
+.DeliciousDetails-cardName { font-family: 'Kurale', serif; }
+
+.DeliciousDetails-title { margin: 0 0 14px; font-size: clamp(30px, 4vw, 46px); line-height: 1.15; }
+.DeliciousDetails-prices { display: flex; align-items: baseline; gap: 18px; }
+.DeliciousDetails-price { font-size: 24px; font-weight: 700; color: #000; }
+.DeliciousDetails-oldPrice { font-size: 20px; color: #888; }
+.DeliciousDetails-summary { font-size: 18px; line-height: 1.9; color: #4d4d4d; }
+
+.DeliciousDetails-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.DeliciousDetails-quantity {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--soft);
+}
+.DeliciousDetails-step { width: 40px; height: 48px; border: 0; background: none; font-size: 20px; }
+.DeliciousDetails-count { min-width: 30px; text-align: center; font-weight: 700; }
+
+.DeliciousDetails-cart {
+  min-height: 50px;
+  padding: 0 32px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--yellow);
+  color: #000;
+  font-size: 17px;
+  font-weight: 700;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.DeliciousDetails-cart:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(255, 204, 0, 0.45); }
+
+.DeliciousDetails-message {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 1000;
+  width: max-content;
+  max-width: 90vw;
+  margin: 0;
+  padding: 12px 20px;
+  transform: translateX(-50%);
+  border-radius: 8px;
+  background: var(--dark);
+  color: #fff;
+}
+.DeliciousDetails-message:empty { padding: 0; }
+
+.DeliciousDetails-shipping { font-style: italic; color: #4d4d4d; }
+.DeliciousDetails-ask {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 18px 32px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--soft);
+  color: var(--grey);
+  font-size: 16px;
+}
+.DeliciousDetails-askIcon {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--grey);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+.DeliciousDetails-meta { margin: 12px 0 0; color: var(--grey); }
+.DeliciousDetails-meta strong { color: #000; font-weight: 600; }
+
+.DeliciousDetails-tabs {
+  display: flex;
+  gap: 6px;
+  margin-top: 48px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--line);
+}
+.DeliciousDetails-tab {
+  flex-shrink: 0;
+  padding: 16px 22px;
+  border: 1px solid var(--line);
+  border-bottom: 3px solid transparent;
+  border-radius: 8px 8px 0 0;
+  background: var(--soft);
+  color: var(--dark);
+  font-size: 16px;
+  font-weight: 700;
+}
+.DeliciousDetails-tabActive { background: #fff; border-bottom-color: var(--yellow); }
+.DeliciousDetails .DeliciousDetails-tab:focus-visible { outline-offset: -4px; }
+
+.DeliciousDetails-panel { margin-bottom: 40px; }
+.DeliciousDetails-heading { margin: 28px 0 16px; font-size: clamp(23px, 3vw, 32px); }
+.DeliciousDetails-text { max-width: 80ch; margin: 0; line-height: 1.9; }
+
+.DeliciousDetails-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+.DeliciousDetails-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+.DeliciousDetails-card:hover { transform: translateY(-6px); box-shadow: 0 16px 32px rgba(34, 26, 5, 0.12); }
+.DeliciousDetails-cardCart {
+  position: absolute;
+  top: 30px;
+  right: 30px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--grey);
+}
+.DeliciousDetails-cardCart:hover { background: var(--yellow); color: #000; }
+.DeliciousDetails-cardImage { width: 100%; aspect-ratio: 5 / 4; object-fit: cover; border-radius: 8px; }
+.DeliciousDetails-cardCategory { margin-top: 20px; color: #888; }
+.DeliciousDetails-cardName { margin: 8px 0 12px; font-size: 18px; }
+.DeliciousDetails-cardPrice { margin-top: auto; font-size: 18px; font-weight: 700; color: #000; }
+
+@media (max-width: 1100px) {
+  .DeliciousDetails-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 800px) {
+  .DeliciousDetails-top { grid-template-columns: minmax(0, 1fr); }
+  .DeliciousDetails-tabs { margin-top: 32px; }
+}
+
+@media (max-width: 520px) {
+  .DeliciousDetails-grid { grid-template-columns: minmax(0, 1fr); }
+  .DeliciousDetails-cart { flex: 1; padding: 0 16px; }
+  .DeliciousDetails-ask { width: 100%; justify-content: center; }
+  .DeliciousDetails-summary { font-size: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .DeliciousDetails * { transition: none !important; }
+}
+
+/* Website theme */
+.DeliciousDetails-title { font-style: italic; font-weight: 400; }
+.DeliciousDetails-title::after,
+.DeliciousDetails-heading::after {
+  content: '';
+  display: block;
+  width: 80px;
+  height: 4px;
+  margin-top: 8px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--yellow), var(--green));
+}
+.DeliciousDetails-price { color: var(--green); font-size: 30px; }
+.DeliciousDetails-saving {
+  display: inline-block;
+  margin-bottom: 18px;
+  padding: 6px 14px;
+  border-radius: 8px;
+  background: var(--green);
+  color: #fff;
+  font-weight: 600;
+}
+.DeliciousDetails-sale { background: var(--orange); border-radius: 8px; }
+.DeliciousDetails-cart { background: linear-gradient(135deg, #ff8a3d, #e65300); color: #fff; }
+.DeliciousDetails-cart:hover { box-shadow: 0 10px 22px rgba(242, 106, 27, 0.4); }
+.DeliciousDetails-ask { background: var(--soft); color: var(--navy); }
+.DeliciousDetails-tab { background: var(--soft); color: var(--navy); }
+.DeliciousDetails-tabActive { background: var(--navy); color: #fff; border-bottom-color: var(--yellow); }
+.DeliciousDetails-text + .DeliciousDetails-text { margin-top: 14px; }
+.DeliciousDetails-highlights {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+.DeliciousDetails-highlight { padding: 20px; border-radius: 16px; background: var(--soft); border-top: 4px solid var(--yellow); }
+.DeliciousDetails-highlightTitle { margin: 0 0 8px; font: 400 20px 'Kurale', serif; }
+.DeliciousDetails-highlightText { margin: 0; line-height: 1.7; color: #555; font-size: 14px; }
+.DeliciousDetails-card { background: #fff; border-radius: 20px; text-align: center; }
+.DeliciousDetails-cardName { font-weight: 400; font-size: 20px; }
+.DeliciousDetails-cardPrice {
+  align-self: center;
+  padding: 7px 20px;
+  border-radius: 8px;
+  background: var(--green);
+  color: #fff;
+}
+.DeliciousDetails-cardCart:hover { background: var(--yellow); }

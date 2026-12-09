@@ -24,6 +24,8 @@ import ResturantManage from "./Components/ResturantManage/ResturantManage";
 import Seeting from "./Components/Seeting/Seeting";
 import Profile from "./Components/Profile/Profile";
 import WalletManagement from "./Pages/WalletManagement/WalletManagement";
+import PaymentRequest from "./Components/PaymentRequest/PaymentRequest";
+import FoodRequestSupport from "./Components/FoodRequestSupport/FoodRequestSupport";
 
 const App = () => {
   return (
@@ -62,7 +64,10 @@ const App = () => {
 
             <Route path="/support" element={<SupportSystem/>} />
             <Route path="/restaurants/hire" element={<HireResturant/>} />
+
             <Route path="/restaurants" element={<ResturantManage/>} />
+            <Route path="/restaurants/payment-requests" element={<PaymentRequest/>} />
+            <Route path="/restaurants/food-request-support" element={<FoodRequestSupport/>} />
 
             <Route path="/settings" element={<Seeting/>} />
             <Route path="/profile" element={<Profile/>} />

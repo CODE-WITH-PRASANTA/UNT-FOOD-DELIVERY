@@ -42,6 +42,11 @@ const ICONS = {
   code: (<path d="m8 8-5 4 5 4M16 8l5 4-5 4" />),
   expand: (<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />),
   alert: (<><circle cx="12" cy="12" r="9" /><path d="M12 7v6M12 16.5v.01" /></>),
+  key: (<><circle cx="8" cy="15" r="4" /><path d="m11 12 9-9M16 7l3 3M14 9l2 2" /></>),
+  lock: (<><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></>),
+  eye: (<><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></>),
+  eyeOff: (<><path d="M17.9 17.9A10 10 0 0 1 12 20c-7 0-10-8-10-8a18 18 0 0 1 5-5.9M9.9 4.2A9 9 0 0 1 12 4c7 0 10 8 10 8a18 18 0 0 1-2.2 3.2" /><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2M2 2l20 20" /></>),
+  spark: (<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z" />),
 };
 
 const Icon = ({ name, size = 18, className = "" }) => (
@@ -98,6 +103,12 @@ const FILE_RULES = {
   maxBytes: 2 * 1024 * 1024,
 };
 
+/* Login ID: starts with a letter, 4–20 chars, letters / numbers / . / _ */
+const LOGIN_ID_RE = /^[a-z][a-z0-9._]{3,19}$/;
+const MIN_PASSWORD = 8;
+/* Replace with a real availability check from your server */
+const RESERVED_IDS = ["admin", "root", "support", "restaurant", "owner", "superadmin", "test"];
+
 const INITIAL_FORM = {
   restaurantName: "",
   ownerName: "",
@@ -115,6 +126,9 @@ const INITIAL_FORM = {
   bankDetails: "",
   accountHolder: "",
   ifscCode: "",
+  loginId: "",
+  password: "",
+  confirmPassword: "",
 };
 
 const INITIAL_FILES = {
@@ -156,6 +170,44 @@ const toEmbedUrl = (url) => {
   return null;
 };
 
+/* ---- Password helpers ---- */
+const getRules = (pw, loginId) => ({
+  length: pw.length >= MIN_PASSWORD,
+  mix: /[A-Za-z]/.test(pw) && /\d/.test(pw),
+  special: /[^A-Za-z0-9]/.test(pw),
+  noId: !(LOGIN_ID_RE.test(loginId) && pw.toLowerCase().includes(loginId)),
+});
+
+const getStrength = (pw, loginId) => {
+  if (!pw) return { score: 0, label: "" };
+  const r = getRules(pw, loginId);
+  let score = 0;
+  if (r.length) score += 1;
+  if (r.mix) score += 1;
+  if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) score += 1;
+  if (r.special || pw.length >= 12) score += 1;
+  if (!r.length) score = Math.min(score, 1);
+  if (!r.noId) score = Math.min(score, 1);
+  return { score, label: ["", "Weak", "Fair", "Good", "Strong"][score] || "Weak" };
+};
+
+const generatePassword = () => {
+  const sets = ["ABCDEFGHJKLMNPQRSTUVWXYZ", "abcdefghijkmnopqrstuvwxyz", "23456789", "@#$%&*!?"];
+  const all = sets.join("");
+  const rnd = (n) => {
+    const a = new Uint32Array(1);
+    window.crypto.getRandomValues(a);
+    return a[0] % n;
+  };
+  const chars = sets.map((s) => s[rnd(s.length)]);
+  while (chars.length < 12) chars.push(all[rnd(all.length)]);
+  for (let i = chars.length - 1; i > 0; i -= 1) {
+    const j = rnd(i + 1);
+    [chars[i], chars[j]] = [chars[j], chars[i]];
+  }
+  return chars.join("");
+};
+
 const validate = (f, files) => {
   const e = {};
   if (!f.restaurantName.trim()) e.restaurantName = "Restaurant name is required";
@@ -189,6 +241,21 @@ const validate = (f, files) => {
   UPLOADS.forEach((u) => {
     if (!files[u.name]) e[u.name] = "This document is required";
   });
+
+  /* ---- Login credentials ---- */
+  if (!f.loginId) e.loginId = "Login ID is required";
+  else if (!LOGIN_ID_RE.test(f.loginId))
+    e.loginId = "Use 4–20 characters: letters, numbers, . or _ (start with a letter)";
+  else if (RESERVED_IDS.includes(f.loginId)) e.loginId = "This Login ID is not available, try another";
+
+  if (!f.password) e.password = "Password is required";
+  else if (f.password.length < MIN_PASSWORD) e.password = `Use at least ${MIN_PASSWORD} characters`;
+  else if (!getRules(f.password, f.loginId).mix) e.password = "Include at least one letter and one number";
+  else if (!getRules(f.password, f.loginId).noId) e.password = "Password must not contain the Login ID";
+
+  if (!f.confirmPassword) e.confirmPassword = "Please confirm the password";
+  else if (f.password && f.confirmPassword !== f.password) e.confirmPassword = "Passwords do not match";
+
   return e;
 };
 
@@ -299,7 +366,7 @@ const HireResturantDropdown = ({
         {selected ? (
           <span className="HireResturant-dropdownValue">
             {selected.flag && <span className="HireResturant-dropdownFlag">{selected.flag}</span>}
-            <span>{variant === "compact" ? selected.label : selected.label}</span>
+            <span>{selected.label}</span>
           </span>
         ) : (
           <span className="HireResturant-dropdownPlaceholder">{placeholder}</span>
@@ -375,6 +442,15 @@ const HireResturantError = ({ message }) =>
     </p>
   ) : null;
 
+/* hint = { tone: "info" | "ok" | "bad", text } – shown only when there is no error */
+const HireResturantHint = ({ hint }) =>
+  hint ? (
+    <p className={`HireResturant-hint HireResturant-hint--${hint.tone || "info"}`}>
+      {hint.tone === "ok" && <Icon name="check" size={13} />}
+      {hint.text}
+    </p>
+  ) : null;
+
 const HireResturantText = ({
   name,
   label,
@@ -384,6 +460,7 @@ const HireResturantText = ({
   value,
   onChange,
   error,
+  hint,
   full = false,
   type = "text",
   inputMode,
@@ -409,11 +486,189 @@ const HireResturantText = ({
         inputMode={inputMode}
         maxLength={maxLength}
         autoComplete="off"
+        spellCheck={name === "loginId" ? false : undefined}
+        autoCapitalize={name === "loginId" ? "off" : undefined}
       />
     </div>
-    <HireResturantError message={error} />
+    {error ? <HireResturantError message={error} /> : <HireResturantHint hint={hint} />}
   </div>
 );
+
+/* Password input with show / hide button */
+const HireResturantPassword = ({
+  name,
+  label,
+  placeholder,
+  value,
+  onChange,
+  error,
+  hint,
+  show,
+  onToggle,
+}) => (
+  <div className="HireResturant-field" data-field={name}>
+    <HireResturantLabel icon="lock" text={label} htmlFor={name} />
+    <div className={`HireResturant-control ${error ? "HireResturant-control--error" : ""}`}>
+      <span className="HireResturant-controlIcon">
+        <Icon name="lock" size={16} />
+      </span>
+      <input
+        id={name}
+        name={name}
+        type={show ? "text" : "password"}
+        className="HireResturant-input"
+        placeholder={placeholder}
+        value={value}
+        onChange={onChange}
+        autoComplete="new-password"
+        spellCheck={false}
+        autoCapitalize="off"
+      />
+      <button
+        type="button"
+        className="HireResturant-eye"
+        onClick={onToggle}
+        aria-label={show ? "Hide password" : "Show password"}
+        aria-pressed={show}
+      >
+        <Icon name={show ? "eyeOff" : "eye"} size={18} />
+      </button>
+    </div>
+    {error ? <HireResturantError message={error} /> : <HireResturantHint hint={hint} />}
+  </div>
+);
+
+/* =====================================================
+   Login credentials card
+   ===================================================== */
+const HireResturantCredentials = ({ form, errors, onChange, setValue, resetKey }) => {
+  const [show, setShow] = useState(false);
+
+  useEffect(() => {
+    setShow(false);
+  }, [resetKey]);
+
+  const { loginId, password, confirmPassword } = form;
+  const idOk = LOGIN_ID_RE.test(loginId) && !RESERVED_IDS.includes(loginId);
+  const idHint = !loginId
+    ? { tone: "info", text: "Used to sign in to the restaurant panel" }
+    : idOk
+    ? { tone: "ok", text: "Login ID looks good" }
+    : RESERVED_IDS.includes(loginId)
+    ? { tone: "bad", text: "This Login ID is not available, try another" }
+    : { tone: "info", text: "4–20 characters, start with a letter" };
+
+  const rules = getRules(password, loginId);
+  const strength = getStrength(password, loginId);
+  const matchOk = confirmPassword && confirmPassword === password;
+
+  const handleGenerate = () => {
+    const pw = generatePassword();
+    setValue("password", pw);
+    setValue("confirmPassword", pw);
+    setShow(true);
+  };
+
+  const ruleItems = [
+    { key: "length", text: `At least ${MIN_PASSWORD} characters`, ok: rules.length },
+    { key: "mix", text: "One letter and one number", ok: rules.mix },
+    { key: "noId", text: "Does not contain the Login ID", ok: !!password && rules.noId },
+    { key: "special", text: "A symbol like @ # $ (recommended)", ok: rules.special },
+  ];
+
+  return (
+    <section className="HireResturant-card HireResturant-card--wide">
+      <header className="HireResturant-cardHead">
+        <span className="HireResturant-cardIcon HireResturant-cardIcon--blue">
+          <Icon name="lock" size={26} />
+        </span>
+        <div className="HireResturant-cardHeadText">
+          <h2 className="HireResturant-cardTitle">Login Credentials</h2>
+          <p className="HireResturant-cardSub">Create the Login ID and password for the restaurant panel</p>
+        </div>
+      </header>
+
+      <div className="HireResturant-credBody">
+        <div className="HireResturant-fields HireResturant-credFields">
+          <HireResturantText
+            name="loginId"
+            full
+            label="Login ID"
+            labelIcon="key"
+            inputIcon="key"
+            placeholder="e.g. spice.garden"
+            value={loginId}
+            onChange={onChange}
+            error={errors.loginId}
+            hint={idHint}
+            maxLength={20}
+          />
+          <HireResturantPassword
+            name="password"
+            label="Password"
+            placeholder="Create a password"
+            value={password}
+            onChange={onChange}
+            error={errors.password}
+            show={show}
+            onToggle={() => setShow((s) => !s)}
+          />
+          <HireResturantPassword
+            name="confirmPassword"
+            label="Confirm Password"
+            placeholder="Re-enter password"
+            value={confirmPassword}
+            onChange={onChange}
+            error={errors.confirmPassword}
+            hint={matchOk ? { tone: "ok", text: "Passwords match" } : null}
+            show={show}
+            onToggle={() => setShow((s) => !s)}
+          />
+        </div>
+
+        <aside className="HireResturant-pwPanel" aria-label="Password strength and rules">
+          <div className="HireResturant-pwPanelHead">
+            <span className="HireResturant-pwPanelTitle">Password strength</span>
+            <span
+              className={`HireResturant-strengthLabel HireResturant-strengthLabel--l${strength.score}`}
+              aria-live="polite"
+            >
+              {strength.label || "Not set"}
+            </span>
+          </div>
+
+          <div className="HireResturant-strengthBars">
+            {[1, 2, 3, 4].map((n) => (
+              <span
+                key={n}
+                className={`HireResturant-strengthBar ${
+                  n <= strength.score ? `HireResturant-strengthBar--l${strength.score}` : ""
+                }`}
+              />
+            ))}
+          </div>
+
+          <ul className="HireResturant-rules">
+            {ruleItems.map((r) => (
+              <li
+                key={r.key}
+                className={`HireResturant-rule ${r.ok ? "HireResturant-rule--ok" : ""}`}
+              >
+                <span className="HireResturant-ruleDot">{r.ok && <Icon name="check" size={11} />}</span>
+                {r.text}
+              </li>
+            ))}
+          </ul>
+
+          <button type="button" className="HireResturant-gen" onClick={handleGenerate}>
+            <Icon name="spark" size={15} />
+            Generate strong password
+          </button>
+        </aside>
+      </div>
+    </section>
+  );
+};
 
 /* =====================================================
    File upload box
@@ -732,6 +987,7 @@ const HireResturant = () => {
   const setValue = (name, value) => {
     setForm((p) => ({ ...p, [name]: value }));
     clearError(name);
+    if (name === "password") clearError("confirmPassword");
   };
 
   const handleChange = (e) => {
@@ -744,6 +1000,7 @@ const HireResturant = () => {
     if (name === "gstNumber") v = value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 15);
     if (name === "panNumber") v = value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10);
     if (name === "ifscCode") v = value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 11);
+    if (name === "loginId") v = value.toLowerCase().replace(/[^a-z0-9._]/g, "").slice(0, 20);
     setValue(name, v);
   };
 
@@ -773,7 +1030,7 @@ const HireResturant = () => {
     const order = [
       "restaurantName", "ownerName", "supportNumber", "email", "category", "address", "city", "pinCode",
       "description", "fssaiNumber", "gstNumber", "panNumber", "bankDetails", "accountHolder", "ifscCode",
-      "fssaiDoc", "gstDoc", "panDoc", "bankDoc",
+      "fssaiDoc", "gstDoc", "panDoc", "bankDoc", "loginId", "password", "confirmPassword",
     ];
     const first = order.find((k) => errs[k]);
     if (!first || !rootRef.current) return;
@@ -800,11 +1057,16 @@ const HireResturant = () => {
     setSubmitting(true);
     try {
       const payload = new FormData();
-      Object.entries(form).forEach(([k, v]) => payload.append(k, v));
+      /* confirmPassword is only for the form, it is never sent */
+      Object.entries(form).forEach(([k, v]) => {
+        if (k !== "confirmPassword") payload.append(k, v);
+      });
       payload.set("supportNumber", `${form.countryCode}${form.supportNumber}`);
       Object.entries(files).forEach(([k, f]) => payload.append(k, f));
 
       /* ---- Replace this block with your real API call ----
+         Send over HTTPS only. Your server must hash the password
+         (bcrypt / argon2) and never store or return it in plain text.
       const res = await fetch("/api/restaurants", { method: "POST", body: payload });
       if (!res.ok) throw new Error("Failed to submit");
       const data = await res.json();
@@ -812,7 +1074,7 @@ const HireResturant = () => {
       await new Promise((r) => setTimeout(r, 1600));
 
       const ref = `RST-${Date.now().toString().slice(-6)}`;
-      setSuccess({ ref, name: form.restaurantName });
+      setSuccess({ ref, name: form.restaurantName, loginId: form.loginId });
       handleReset();
     } catch (err) {
       setToast({ type: "error", text: err.message || "Something went wrong. Please try again." });
@@ -827,7 +1089,7 @@ const HireResturant = () => {
   );
 
   return (
-    <form className="HireResturant" onSubmit={handleSubmit} noValidate ref={rootRef}>
+    <form className="HireResturant" onSubmit={handleSubmit} noValidate autoComplete="off" ref={rootRef}>
       <div className="HireResturant-grid">
         {/* ============ Basic details ============ */}
         <section className="HireResturant-card">
@@ -1059,6 +1321,15 @@ const HireResturant = () => {
             ))}
           </div>
         </section>
+
+        {/* ============ Login credentials ============ */}
+        <HireResturantCredentials
+          form={form}
+          errors={errors}
+          onChange={handleChange}
+          setValue={setValue}
+          resetKey={resetKey}
+        />
       </div>
 
       {/* ============ Actions ============ */}
@@ -1117,6 +1388,9 @@ const HireResturant = () => {
             </p>
             <p className="HireResturant-modalRef">
               Reference ID: <span>{success.ref}</span>
+            </p>
+            <p className="HireResturant-modalRef">
+              Login ID: <span>{success.loginId}</span>
             </p>
             <button
               type="button"

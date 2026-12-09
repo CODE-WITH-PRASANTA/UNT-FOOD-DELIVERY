@@ -1,0 +1,169 @@
+@import url('https://fonts.googleapis.com/css2?family=Kurale&family=Poppins:wght@400;500;600;700&display=swap');
+
+.FoodDetailsTwo {
+  --navy: #0f1d4a;
+  --orange: #f26a1b;
+  --yellow: #ffc400;
+  --green: #35780a;
+  --cream: #f8f1e3;
+  --line: #eadfcb;
+  width: 100%;
+  padding: 10px clamp(14px, 4vw, 64px) 80px;
+  background: #fff;
+  color: #2a1a0c;
+  font-family: 'Poppins', sans-serif;
+}
+.FoodDetailsTwo *,
+.FoodDetailsTwo *::before,
+.FoodDetailsTwo *::after { box-sizing: border-box; }
+.FoodDetailsTwo button { font-family: inherit; cursor: pointer; }
+.FoodDetailsTwo button:focus-visible,
+.FoodDetailsTwo a:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+
+.FoodDetailsTwo-wrap { width: 100%; }
+
+.FoodDetailsTwo-heading { margin: 44px 0 20px; font: 400 clamp(24px, 3vw, 32px) 'Kurale', serif; }
+.FoodDetailsTwo-heading::after {
+  content: '';
+  display: block;
+  width: 70px;
+  height: 4px;
+  margin-top: 8px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--yellow), var(--green));
+}
+.FoodDetailsTwo-headingSmall { margin-top: 0; font-size: 24px; }
+
+/* Related restaurants */
+.FoodDetailsTwo-related {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
+  gap: 22px;
+}
+.FoodDetailsTwo-place {
+  padding: 12px 12px 18px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #fff;
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+.FoodDetailsTwo-place:hover { transform: translateY(-5px); box-shadow: 0 16px 32px rgba(42, 26, 12, 0.12); }
+.FoodDetailsTwo-placeImage { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; background: var(--cream); }
+.FoodDetailsTwo-placeName { margin: 14px 4px 6px; font: 400 20px 'Kurale', serif; }
+.FoodDetailsTwo-placeMeta { display: flex; align-items: center; gap: 8px; margin: 0 4px 8px; font-weight: 600; font-size: 14px; }
+.FoodDetailsTwo-rating { padding: 2px 8px; border-radius: 6px; background: var(--green); color: #fff; font-size: 13px; }
+.FoodDetailsTwo-placeText { margin: 0 4px 2px; color: #666; font-size: 13px; }
+
+/* About */
+.FoodDetailsTwo-about {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
+  align-items: center;
+  gap: clamp(18px, 3vw, 40px);
+}
+.FoodDetailsTwo-aboutImage { width: 100%; max-height: 320px; object-fit: contain; }
+.FoodDetailsTwo-about,
+.FoodDetailsTwo-box {
+  padding: clamp(18px, 3vw, 32px);
+  border-radius: 20px;
+  background: var(--cream);
+}
+.FoodDetailsTwo-aboutTitle { margin: 0 0 6px; font: 400 21px 'Kurale', serif; }
+.FoodDetailsTwo-text { margin: 0 0 16px; max-width: 90ch; color: #554638; line-height: 1.8; font-size: 15px; }
+.FoodDetailsTwo-more {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--orange);
+  font-weight: 600;
+  font-size: 15px;
+}
+.FoodDetailsTwo-more:hover { text-decoration: underline; }
+
+/* FAQs */
+.FoodDetailsTwo-faqs { display: grid; gap: 14px; }
+.FoodDetailsTwo-faq {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+  transition: box-shadow 0.25s, border-color 0.25s;
+}
+.FoodDetailsTwo-faqOpen { border-color: var(--yellow); box-shadow: 0 10px 26px rgba(42, 26, 12, 0.08); }
+.FoodDetailsTwo-question {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  padding: 20px 24px;
+  border: 0;
+  border-radius: 16px;
+  background: none;
+  color: var(--navy);
+  font-size: 16px;
+  font-weight: 600;
+  text-align: left;
+}
+.FoodDetailsTwo-chevron {
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  margin-bottom: 4px;
+  border: solid var(--orange);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  transition: transform 0.25s;
+}
+.FoodDetailsTwo-faqOpen .FoodDetailsTwo-chevron { margin-bottom: -4px; transform: rotate(-135deg); }
+.FoodDetailsTwo-answer { margin: 0; padding: 0 24px 22px; color: #554638; line-height: 1.8; font-size: 15px; }
+
+/* Disclaimer and address */
+.FoodDetailsTwo-info { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; margin-top: 44px; }
+.FoodDetailsTwo-box { background: #fff; border: 1px solid var(--line); }
+.FoodDetailsTwo-list { margin: 0; padding: 0; list-style: none; }
+.FoodDetailsTwo-item { position: relative; padding-left: 20px; margin-bottom: 10px; color: #554638; line-height: 1.7; font-size: 14px; }
+.FoodDetailsTwo-item::before { content: ''; position: absolute; left: 0; top: 10px; width: 8px; height: 8px; border-radius: 50%; background: var(--yellow); }
+.FoodDetailsTwo-license {
+  display: inline-block;
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: var(--green);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* Popular searches */
+.FoodDetailsTwo-searches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 40px; }
+.FoodDetailsTwo-groupTitle { margin: 0 0 14px; font-size: 17px; font-weight: 600; color: var(--navy); }
+.FoodDetailsTwo-links { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.FoodDetailsTwo-link {
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: #2a1a0c;
+  font-size: 14px;
+  text-decoration: none;
+  transition: background 0.2s, color 0.2s;
+}
+.FoodDetailsTwo-link:hover { background: var(--navy); border-color: var(--navy); color: #fff; }
+
+@media (max-width: 900px) {
+  .FoodDetailsTwo-about { grid-template-columns: minmax(0, 1fr); }
+  .FoodDetailsTwo-aboutImage { max-height: 240px; }
+  .FoodDetailsTwo-info,
+  .FoodDetailsTwo-searches { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 520px) {
+  .FoodDetailsTwo-related { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .FoodDetailsTwo-placeName { font-size: 17px; }
+  .FoodDetailsTwo-question { padding: 16px; font-size: 15px; }
+  .FoodDetailsTwo-answer { padding: 0 16px 18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .FoodDetailsTwo * { transition: none !important; }
+}

@@ -66,9 +66,32 @@ const BuildingIcon = (p) => (
     <path d="M4 21V8l6-3v16zM11 21V3l9 3v15zM6 10h2v2H6zm0 4h2v2H6zm7-6h2v2h-2zm0 4h2v2h-2zm0 4h2v2h-2zm4-8h1.5v2H17zm0 4h1.5v2H17z" />
   </Svg>
 )
-const ForkIcon = (p) => (
-  <Svg {...p} sw={2.4}>
-    <path d="M7 2v8M4 2v6a3 3 0 0 0 6 0V2M7 10v12M18 22V2c-2.5 1.5-4 4.5-4 8 0 2 1.2 3 4 3" />
+const KeyIcon = (p) => (
+  <Svg {...p} sw={2.2}>
+    <path d="m21 2-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4" />
+  </Svg>
+)
+const LockIcon = (p) => (
+  <Svg {...p} sw={2.2}>
+    <rect x="3.5" y="11" width="17" height="10.5" rx="2.5" />
+    <path d="M7.5 11V7.5a4.5 4.5 0 0 1 9 0V11" />
+  </Svg>
+)
+const ShieldIcon = (p) => (
+  <Svg {...p} sw={2.2}>
+    <path d="M12 2.5 4.5 5.5v6c0 4.8 3.2 8.9 7.5 10 4.3-1.1 7.5-5.2 7.5-10v-6z" />
+    <path d="m9 12 2.2 2.2L15.5 10" />
+  </Svg>
+)
+const EyeOffIcon = (p) => (
+  <Svg {...p}>
+    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+    <path d="m1 1 22 22" />
+  </Svg>
+)
+const SparkIcon = (p) => (
+  <Svg {...p} fill="currentColor" sw={0}>
+    <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z" />
   </Svg>
 )
 const ListIcon = (p) => (
@@ -166,15 +189,23 @@ const SearchIcon = (p) => (
 )
 
 /* ================= Config ================= */
-const RESTAURANTS = [
-  'Spice Garden',
-  'Burger Hub',
-  'Pizza Palace',
-  'Urban Tadka',
-  'Green Bowl Cafe',
-  'Royal Biryani House',
+
+/* Delivery locations (area + city). Replace with your API data. */
+const LOCATION_OPTIONS = [
+  { value: 'Saheed Nagar', label: 'Saheed Nagar', meta: 'Bhubaneswar' },
+  { value: 'Patia', label: 'Patia', meta: 'Bhubaneswar' },
+  { value: 'Jaydev Vihar', label: 'Jaydev Vihar', meta: 'Bhubaneswar' },
+  { value: 'Nayapalli', label: 'Nayapalli', meta: 'Bhubaneswar' },
+  { value: 'Khandagiri', label: 'Khandagiri', meta: 'Bhubaneswar' },
+  { value: 'Chandrasekharpur', label: 'Chandrasekharpur', meta: 'Bhubaneswar' },
+  { value: 'Buxi Bazaar', label: 'Buxi Bazaar', meta: 'Cuttack' },
+  { value: 'CDA Sector 9', label: 'CDA Sector 9', meta: 'Cuttack' },
+  { value: 'Grand Road', label: 'Grand Road', meta: 'Puri' },
+  { value: 'Penthakata', label: 'Penthakata', meta: 'Puri' },
+  { value: 'Gopalpur Road', label: 'Gopalpur Road', meta: 'Berhampur' },
+  { value: 'Civil Township', label: 'Civil Township', meta: 'Rourkela' },
+  { value: 'Ainthapali', label: 'Ainthapali', meta: 'Sambalpur' },
 ]
-const RESTAURANT_OPTIONS = RESTAURANTS.map((r) => ({ value: r, label: r }))
 const CODE_OPTIONS = [
   { value: '+91', label: 'India', short: '+91', meta: '+91' },
   { value: '+1', label: 'United States', short: '+1', meta: '+1' },
@@ -187,6 +218,10 @@ const PAGE_SIZE_OPTIONS = [5, 10, 20, 50].map((n) => ({ value: n, label: String(
 const MAX_SIZE = 2 * 1024 * 1024
 const ALLOWED = ['image/jpeg', 'image/png', 'image/webp']
 
+/* Login ID: starts with a letter, 4–20 chars, letters / numbers / . / _ */
+const LOGIN_ID_RE = /^[a-z][a-z0-9._]{3,19}$/
+const MIN_PASSWORD = 8
+
 const EMPTY_FORM = {
   name: '',
   countryCode: '+91',
@@ -194,27 +229,32 @@ const EMPTY_FORM = {
   email: '',
   address: '',
   city: '',
-  restaurant: '',
+  location: '',
   status: 'Active',
+  loginId: '',
+  password: '',
+  confirmPassword: '',
   image: '',
 }
 
-/* Demo data (replace with your API data) */
+/* Demo data (replace with your API data).
+   NOTE: demo passwords are kept in plain text only for this front-end demo.
+   In a real project, send the password to your server over HTTPS and store only a hash. */
 const SEED = [
-  ['Rahul Sharma', '9876543210', 'Bhubaneswar', 'Spice Garden', 'Active'],
-  ['Amit Kumar', '9123456780', 'Bhubaneswar', 'Burger Hub', 'Inactive'],
-  ['Priya Das', '9437012345', 'Cuttack', 'Pizza Palace', 'Active'],
-  ['Sanjay Nayak', '9861098610', 'Puri', 'Urban Tadka', 'Active'],
-  ['Rohit Mishra', '9040123456', 'Bhubaneswar', 'Green Bowl Cafe', 'Active'],
-  ['Deepak Sahoo', '9348765432', 'Cuttack', 'Royal Biryani House', 'Inactive'],
-  ['Manoj Behera', '9777012345', 'Berhampur', 'Spice Garden', 'Active'],
-  ['Suresh Patra', '9556677889', 'Rourkela', 'Burger Hub', 'Active'],
-  ['Anil Panda', '9658123456', 'Bhubaneswar', 'Pizza Palace', 'Inactive'],
-  ['Vikash Singh', '9090909090', 'Sambalpur', 'Urban Tadka', 'Active'],
-  ['Kiran Jena', '9437654321', 'Puri', 'Green Bowl Cafe', 'Active'],
-  ['Nitin Rout', '9861234567', 'Cuttack', 'Royal Biryani House', 'Active'],
+  ['Rahul Sharma', '9876543210', 'Bhubaneswar', 'Saheed Nagar', 'Active'],
+  ['Amit Kumar', '9123456780', 'Bhubaneswar', 'Patia', 'Inactive'],
+  ['Priya Das', '9437012345', 'Cuttack', 'Buxi Bazaar', 'Active'],
+  ['Sanjay Nayak', '9861098610', 'Puri', 'Grand Road', 'Active'],
+  ['Rohit Mishra', '9040123456', 'Bhubaneswar', 'Jaydev Vihar', 'Active'],
+  ['Deepak Sahoo', '9348765432', 'Cuttack', 'CDA Sector 9', 'Inactive'],
+  ['Manoj Behera', '9777012345', 'Berhampur', 'Gopalpur Road', 'Active'],
+  ['Suresh Patra', '9556677889', 'Rourkela', 'Civil Township', 'Active'],
+  ['Anil Panda', '9658123456', 'Bhubaneswar', 'Nayapalli', 'Inactive'],
+  ['Vikash Singh', '9090909090', 'Sambalpur', 'Ainthapali', 'Active'],
+  ['Kiran Jena', '9437654321', 'Puri', 'Penthakata', 'Active'],
+  ['Nitin Rout', '9861234567', 'Cuttack', 'Buxi Bazaar', 'Active'],
 ]
-const INITIAL_BOYS = SEED.map(([name, phone, city, restaurant, status], i) => ({
+const INITIAL_BOYS = SEED.map(([name, phone, city, location, status], i) => ({
   id: i + 1,
   name,
   countryCode: '+91',
@@ -222,13 +262,52 @@ const INITIAL_BOYS = SEED.map(([name, phone, city, restaurant, status], i) => ({
   email: i % 4 === 1 ? '' : `${name.toLowerCase().replace(/\s+/g, '.')}@example.com`,
   address: `${i + 10}, Station Road, ${city}`,
   city,
-  restaurant,
+  location,
   status,
+  loginId: name.split(' ')[0].toLowerCase() + (101 + i),
+  password: 'Welcome@123',
   image: '',
 }))
 
 /* ================= Helpers ================= */
-const validate = (v) => {
+const getRules = (pw) => ({
+  length: pw.length >= MIN_PASSWORD,
+  mix: /[A-Za-z]/.test(pw) && /\d/.test(pw),
+  special: /[^A-Za-z0-9]/.test(pw),
+})
+
+const getStrength = (pw) => {
+  if (!pw) return { score: 0, label: '' }
+  const r = getRules(pw)
+  let score = 0
+  if (r.length) score += 1
+  if (r.mix) score += 1
+  if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) score += 1
+  if (r.special || pw.length >= 12) score += 1
+  if (!r.length) score = Math.min(score, 1)
+  const label = ['', 'Weak', 'Fair', 'Good', 'Strong'][score] || 'Weak'
+  return { score, label }
+}
+
+const generatePassword = () => {
+  const sets = ['ABCDEFGHJKLMNPQRSTUVWXYZ', 'abcdefghijkmnopqrstuvwxyz', '23456789', '@#$%&*!?']
+  const all = sets.join('')
+  const rnd = (n) => {
+    const a = new Uint32Array(1)
+    window.crypto.getRandomValues(a)
+    return a[0] % n
+  }
+  const chars = sets.map((s) => s[rnd(s.length)])
+  while (chars.length < 12) chars.push(all[rnd(all.length)])
+  for (let i = chars.length - 1; i > 0; i -= 1) {
+    const j = rnd(i + 1)
+    ;[chars[i], chars[j]] = [chars[j], chars[i]]
+  }
+  return chars.join('')
+}
+
+/* opts: { boys, editId, isEdit } */
+const validate = (v, { boys = [], editId = null, isEdit = false } = {}) => {
   const e = {}
   if (!v.name.trim()) e.name = 'Full name is required'
   else if (v.name.trim().length < 2) e.name = 'Enter at least 2 characters'
@@ -237,7 +316,26 @@ const validate = (v) => {
   if (v.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) e.email = 'Enter a valid email address'
   if (!v.address.trim()) e.address = 'Address is required'
   if (!v.city.trim()) e.city = 'City is required'
-  if (!v.restaurant) e.restaurant = 'Please select a restaurant'
+  if (!v.location) e.location = 'Please select a location'
+
+  /* Login ID */
+  const lid = v.loginId.trim().toLowerCase()
+  if (!lid) e.loginId = 'Login ID is required'
+  else if (!LOGIN_ID_RE.test(lid)) e.loginId = 'Use 4–20 characters: letters, numbers, . or _ (start with a letter)'
+  else if (boys.some((b) => b.id !== editId && b.loginId.toLowerCase() === lid)) {
+    e.loginId = 'This Login ID is already taken'
+  }
+
+  /* Password (optional when editing: blank = keep current password) */
+  const needPassword = !isEdit || v.password || v.confirmPassword
+  if (needPassword) {
+    if (!v.password) e.password = 'Password is required'
+    else if (v.password.length < MIN_PASSWORD) e.password = `Use at least ${MIN_PASSWORD} characters`
+    else if (!getRules(v.password).mix) e.password = 'Include at least one letter and one number'
+
+    if (!v.confirmPassword) e.confirmPassword = 'Please confirm the password'
+    else if (v.password && v.confirmPassword !== v.password) e.confirmPassword = 'Passwords do not match'
+  }
   return e
 }
 
@@ -314,7 +412,9 @@ const Dropdown = ({
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
-    return q ? options.filter((o) => o.label.toLowerCase().includes(q)) : options
+    return q
+      ? options.filter((o) => o.label.toLowerCase().includes(q) || (o.meta || '').toLowerCase().includes(q))
+      : options
   }, [options, query])
 
   const openMenu = () => {
@@ -592,7 +692,7 @@ const Avatar = ({ name, image, size = 'md' }) =>
     </span>
   )
 
-const Field = ({ id, label, required, icon, error, full, children }) => (
+const Field = ({ id, label, required, icon, error, hint, full, children }) => (
   <div className={`AddDeliveryBoy__field ${full ? 'AddDeliveryBoy__field--full' : ''}`}>
     <label className="AddDeliveryBoy__label" htmlFor={id}>
       <span className="AddDeliveryBoy__label-icon">{icon}</span>
@@ -600,11 +700,39 @@ const Field = ({ id, label, required, icon, error, full, children }) => (
       {required && <span className="AddDeliveryBoy__required">*</span>}
     </label>
     {children}
-    {error && (
+    {error ? (
       <p className="AddDeliveryBoy__error" role="alert">
         {error}
       </p>
+    ) : (
+      hint && <p className={`AddDeliveryBoy__hint AddDeliveryBoy__hint--${hint.tone || 'info'}`}>{hint.text}</p>
     )}
+  </div>
+)
+
+/* Password input with show / hide button */
+const PasswordInput = ({ id, value, onChange, placeholder, error, show, onToggle, autoComplete }) => (
+  <div className="AddDeliveryBoy__pw">
+    <input
+      id={id}
+      className={`AddDeliveryBoy__input AddDeliveryBoy__input--pw ${error ? 'AddDeliveryBoy__input--error' : ''}`}
+      type={show ? 'text' : 'password'}
+      placeholder={placeholder}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      autoComplete={autoComplete}
+      spellCheck={false}
+      autoCapitalize="off"
+    />
+    <button
+      type="button"
+      className="AddDeliveryBoy__pw-toggle"
+      onClick={onToggle}
+      aria-label={show ? 'Hide password' : 'Show password'}
+      aria-pressed={show}
+    >
+      {show ? <EyeOffIcon size={18} /> : <EyeIcon size={18} />}
+    </button>
   </div>
 )
 
@@ -699,136 +827,298 @@ const ImageUploader = ({ inputId, value, onSelect, onRemove, error }) => {
 }
 
 /* Form body shared by "Add" form and "Edit" popup */
-const DeliveryBoyFields = ({ prefix, values, errors, imageError, setField, onImage, onRemoveImage }) => (
-  <div className="AddDeliveryBoy__form-body">
-    <ImageUploader
-      inputId={`${prefix}-image`}
-      value={values.image}
-      onSelect={onImage}
-      onRemove={onRemoveImage}
-      error={imageError}
-    />
+const DeliveryBoyFields = ({
+  prefix,
+  values,
+  errors,
+  imageError,
+  setField,
+  onImage,
+  onRemoveImage,
+  isEdit = false,
+  isIdTaken,
+}) => {
+  const [reveal, setReveal] = useState(false)
 
-    <div className="AddDeliveryBoy__fields">
-      <Field id={`${prefix}-name`} label="Full Name" required icon={<UserIcon size={17} />} error={errors.name} full>
-        <input
-          id={`${prefix}-name`}
-          className={`AddDeliveryBoy__input ${errors.name ? 'AddDeliveryBoy__input--error' : ''}`}
-          type="text"
-          placeholder="Enter full name"
-          value={values.name}
-          onChange={(e) => setField('name', e.target.value)}
-        />
-      </Field>
+  /* Login ID live status */
+  const lid = values.loginId.trim().toLowerCase()
+  const idFormatOk = LOGIN_ID_RE.test(lid)
+  const idTaken = idFormatOk && isIdTaken(lid)
+  let idHint = null
+  if (!errors.loginId) {
+    if (!lid) idHint = { tone: 'info', text: 'Delivery boy uses this ID to sign in' }
+    else if (idTaken) idHint = { tone: 'bad', text: 'This Login ID is already taken' }
+    else if (idFormatOk) idHint = { tone: 'ok', text: 'Login ID is available' }
+  }
 
-      <Field id={`${prefix}-phone`} label="Phone Number" required icon={<PhoneIcon size={16} />} error={errors.phone}>
-        <div className="AddDeliveryBoy__phone">
-          <Dropdown
-            id={`${prefix}-code`}
-            value={values.countryCode}
-            options={CODE_OPTIONS}
-            onChange={(v) => setField('countryCode', v)}
-            title="Country code"
-            ariaLabel="Country code"
-            menuMinWidth={230}
-            triggerClassName="AddDeliveryBoy__dropdown-trigger--code"
-          />
+  /* Password helpers */
+  const rules = getRules(values.password)
+  const strength = getStrength(values.password)
+  const matchOk = values.confirmPassword && values.confirmPassword === values.password
+  const passwordHint =
+    isEdit && !values.password && !values.confirmPassword
+      ? { tone: 'info', text: 'Leave blank to keep the current password' }
+      : null
+
+  const handleGenerate = () => {
+    const pw = generatePassword()
+    setField('password', pw)
+    setField('confirmPassword', pw)
+    setReveal(true)
+  }
+
+  return (
+    <div className="AddDeliveryBoy__form-body">
+      <ImageUploader
+        inputId={`${prefix}-image`}
+        value={values.image}
+        onSelect={onImage}
+        onRemove={onRemoveImage}
+        error={imageError}
+      />
+
+      <div className="AddDeliveryBoy__fields">
+        <Field id={`${prefix}-name`} label="Full Name" required icon={<UserIcon size={17} />} error={errors.name} full>
           <input
-            id={`${prefix}-phone`}
-            className={`AddDeliveryBoy__input ${errors.phone ? 'AddDeliveryBoy__input--error' : ''}`}
-            type="tel"
-            inputMode="numeric"
-            placeholder="Enter mobile number"
-            value={values.phone}
-            onChange={(e) => setField('phone', e.target.value.replace(/\D/g, '').slice(0, 10))}
+            id={`${prefix}-name`}
+            className={`AddDeliveryBoy__input ${errors.name ? 'AddDeliveryBoy__input--error' : ''}`}
+            type="text"
+            placeholder="Enter full name"
+            value={values.name}
+            onChange={(e) => setField('name', e.target.value)}
           />
+        </Field>
+
+        <Field id={`${prefix}-phone`} label="Phone Number" required icon={<PhoneIcon size={16} />} error={errors.phone}>
+          <div className="AddDeliveryBoy__phone">
+            <Dropdown
+              id={`${prefix}-code`}
+              value={values.countryCode}
+              options={CODE_OPTIONS}
+              onChange={(v) => setField('countryCode', v)}
+              title="Country code"
+              ariaLabel="Country code"
+              menuMinWidth={230}
+              triggerClassName="AddDeliveryBoy__dropdown-trigger--code"
+            />
+            <input
+              id={`${prefix}-phone`}
+              className={`AddDeliveryBoy__input ${errors.phone ? 'AddDeliveryBoy__input--error' : ''}`}
+              type="tel"
+              inputMode="numeric"
+              placeholder="Enter mobile number"
+              value={values.phone}
+              onChange={(e) => setField('phone', e.target.value.replace(/\D/g, '').slice(0, 10))}
+            />
+          </div>
+        </Field>
+
+        <Field id={`${prefix}-email`} label="Email Address" icon={<MailIcon size={17} />} error={errors.email}>
+          <input
+            id={`${prefix}-email`}
+            className={`AddDeliveryBoy__input ${errors.email ? 'AddDeliveryBoy__input--error' : ''}`}
+            type="email"
+            placeholder="Enter email address"
+            value={values.email}
+            onChange={(e) => setField('email', e.target.value)}
+          />
+        </Field>
+
+        <Field id={`${prefix}-address`} label="Address" required icon={<PinIcon size={17} />} error={errors.address}>
+          <input
+            id={`${prefix}-address`}
+            className={`AddDeliveryBoy__input ${errors.address ? 'AddDeliveryBoy__input--error' : ''}`}
+            type="text"
+            placeholder="Enter complete address"
+            value={values.address}
+            onChange={(e) => setField('address', e.target.value)}
+          />
+        </Field>
+
+        <Field id={`${prefix}-city`} label="City" required icon={<BuildingIcon size={17} />} error={errors.city}>
+          <input
+            id={`${prefix}-city`}
+            className={`AddDeliveryBoy__input ${errors.city ? 'AddDeliveryBoy__input--error' : ''}`}
+            type="text"
+            placeholder="Enter city name"
+            value={values.city}
+            onChange={(e) => setField('city', e.target.value)}
+          />
+        </Field>
+
+        <Field
+          id={`${prefix}-location`}
+          label="Assign Location"
+          required
+          icon={<PinIcon size={17} />}
+          error={errors.location}
+        >
+          <Dropdown
+            id={`${prefix}-location`}
+            value={values.location}
+            options={LOCATION_OPTIONS}
+            onChange={(v) => {
+              setField('location', v)
+              /* auto-fill the city when it is still empty */
+              const opt = LOCATION_OPTIONS.find((o) => o.value === v)
+              if (opt && !values.city.trim()) setField('city', opt.meta)
+            }}
+            placeholder="Select Location"
+            title="Assign Location"
+            searchable
+            leadingInitial
+            error={errors.location}
+          />
+        </Field>
+
+        <Field id={`${prefix}-status`} label="Status" required icon={<ListIcon size={17} />}>
+          <div className="AddDeliveryBoy__status-toggle" role="radiogroup" aria-label="Status">
+            <button
+              type="button"
+              role="radio"
+              aria-checked={values.status === 'Active'}
+              className={`AddDeliveryBoy__status-btn ${
+                values.status === 'Active' ? 'AddDeliveryBoy__status-btn--active' : ''
+              }`}
+              onClick={() => setField('status', 'Active')}
+            >
+              <CheckIcon size={18} />
+              Active
+            </button>
+            <button
+              type="button"
+              role="radio"
+              aria-checked={values.status === 'Inactive'}
+              className={`AddDeliveryBoy__status-btn ${
+                values.status === 'Inactive' ? 'AddDeliveryBoy__status-btn--inactive-on' : ''
+              }`}
+              onClick={() => setField('status', 'Inactive')}
+            >
+              <BanIcon size={18} />
+              Inactive
+            </button>
+          </div>
+        </Field>
+
+        {/* ---------- Login credentials ---------- */}
+        <div className="AddDeliveryBoy__section">
+          <span className="AddDeliveryBoy__section-icon">
+            <ShieldIcon size={18} />
+          </span>
+          <div>
+            <h4 className="AddDeliveryBoy__section-title">Login Credentials</h4>
+            <p className="AddDeliveryBoy__section-sub">
+              {isEdit
+                ? 'Change the Login ID or set a new password'
+                : 'Create the ID and password for the delivery app'}
+            </p>
+          </div>
         </div>
-      </Field>
 
-      <Field id={`${prefix}-email`} label="Email Address" icon={<MailIcon size={17} />} error={errors.email}>
-        <input
-          id={`${prefix}-email`}
-          className={`AddDeliveryBoy__input ${errors.email ? 'AddDeliveryBoy__input--error' : ''}`}
-          type="email"
-          placeholder="Enter email address"
-          value={values.email}
-          onChange={(e) => setField('email', e.target.value)}
-        />
-      </Field>
+        <Field
+          id={`${prefix}-loginid`}
+          label="Login ID"
+          required
+          icon={<KeyIcon size={17} />}
+          error={errors.loginId}
+          hint={idHint}
+        >
+          <input
+            id={`${prefix}-loginid`}
+            className={`AddDeliveryBoy__input ${errors.loginId || idTaken ? 'AddDeliveryBoy__input--error' : ''}`}
+            type="text"
+            placeholder="e.g. rahul.sharma"
+            value={values.loginId}
+            maxLength={20}
+            autoComplete="off"
+            spellCheck={false}
+            autoCapitalize="off"
+            onChange={(e) => setField('loginId', e.target.value.toLowerCase().replace(/[^a-z0-9._]/g, ''))}
+          />
+        </Field>
 
-      <Field id={`${prefix}-address`} label="Address" required icon={<PinIcon size={17} />} error={errors.address}>
-        <input
-          id={`${prefix}-address`}
-          className={`AddDeliveryBoy__input ${errors.address ? 'AddDeliveryBoy__input--error' : ''}`}
-          type="text"
-          placeholder="Enter complete address"
-          value={values.address}
-          onChange={(e) => setField('address', e.target.value)}
-        />
-      </Field>
+        <Field
+          id={`${prefix}-password`}
+          label={isEdit ? 'New Password' : 'Password'}
+          required={!isEdit}
+          icon={<LockIcon size={17} />}
+          error={errors.password}
+          hint={passwordHint}
+        >
+          <PasswordInput
+            id={`${prefix}-password`}
+            value={values.password}
+            onChange={(v) => setField('password', v)}
+            placeholder={isEdit ? 'Enter new password' : 'Create a password'}
+            error={errors.password}
+            show={reveal}
+            onToggle={() => setReveal((s) => !s)}
+            autoComplete="new-password"
+          />
+          {values.password && (
+            <div className="AddDeliveryBoy__strength" aria-live="polite">
+              <div className="AddDeliveryBoy__strength-bars">
+                {[1, 2, 3, 4].map((n) => (
+                  <span
+                    key={n}
+                    className={`AddDeliveryBoy__strength-bar ${
+                      n <= strength.score ? `AddDeliveryBoy__strength-bar--l${strength.score}` : ''
+                    }`}
+                  />
+                ))}
+              </div>
+              <span className={`AddDeliveryBoy__strength-label AddDeliveryBoy__strength-label--l${strength.score}`}>
+                {strength.label}
+              </span>
+            </div>
+          )}
+        </Field>
 
-      <Field id={`${prefix}-city`} label="City" required icon={<BuildingIcon size={17} />} error={errors.city}>
-        <input
-          id={`${prefix}-city`}
-          className={`AddDeliveryBoy__input ${errors.city ? 'AddDeliveryBoy__input--error' : ''}`}
-          type="text"
-          placeholder="Enter city name"
-          value={values.city}
-          onChange={(e) => setField('city', e.target.value)}
-        />
-      </Field>
+        <Field
+          id={`${prefix}-confirm`}
+          label="Confirm Password"
+          required={!isEdit}
+          icon={<LockIcon size={17} />}
+          error={errors.confirmPassword}
+          hint={matchOk ? { tone: 'ok', text: 'Passwords match' } : null}
+        >
+          <PasswordInput
+            id={`${prefix}-confirm`}
+            value={values.confirmPassword}
+            onChange={(v) => setField('confirmPassword', v)}
+            placeholder="Re-enter password"
+            error={errors.confirmPassword}
+            show={reveal}
+            onToggle={() => setReveal((s) => !s)}
+            autoComplete="new-password"
+          />
+        </Field>
 
-      <Field
-        id={`${prefix}-restaurant`}
-        label="Assign Restaurant"
-        required
-        icon={<ForkIcon size={17} />}
-        error={errors.restaurant}
-      >
-        <Dropdown
-          id={`${prefix}-restaurant`}
-          value={values.restaurant}
-          options={RESTAURANT_OPTIONS}
-          onChange={(v) => setField('restaurant', v)}
-          placeholder="Select Restaurant"
-          title="Assign Restaurant"
-          searchable
-          leadingInitial
-          error={errors.restaurant}
-        />
-      </Field>
-
-      <Field id={`${prefix}-status`} label="Status" required icon={<ListIcon size={17} />}>
-        <div className="AddDeliveryBoy__status-toggle" role="radiogroup" aria-label="Status">
-          <button
-            type="button"
-            role="radio"
-            aria-checked={values.status === 'Active'}
-            className={`AddDeliveryBoy__status-btn ${
-              values.status === 'Active' ? 'AddDeliveryBoy__status-btn--active' : ''
-            }`}
-            onClick={() => setField('status', 'Active')}
-          >
-            <CheckIcon size={18} />
-            Active
-          </button>
-          <button
-            type="button"
-            role="radio"
-            aria-checked={values.status === 'Inactive'}
-            className={`AddDeliveryBoy__status-btn ${
-              values.status === 'Inactive' ? 'AddDeliveryBoy__status-btn--inactive-on' : ''
-            }`}
-            onClick={() => setField('status', 'Inactive')}
-          >
-            <BanIcon size={18} />
-            Inactive
+        <div className="AddDeliveryBoy__rules">
+          <p className="AddDeliveryBoy__rules-title">Password must have</p>
+          <ul className="AddDeliveryBoy__rules-list">
+            <li className={rules.length ? 'AddDeliveryBoy__rule AddDeliveryBoy__rule--ok' : 'AddDeliveryBoy__rule'}>
+              <span className="AddDeliveryBoy__rule-dot">{rules.length && <CheckIcon size={11} />}</span>
+              At least {MIN_PASSWORD} characters
+            </li>
+            <li className={rules.mix ? 'AddDeliveryBoy__rule AddDeliveryBoy__rule--ok' : 'AddDeliveryBoy__rule'}>
+              <span className="AddDeliveryBoy__rule-dot">{rules.mix && <CheckIcon size={11} />}</span>
+              One letter and one number
+            </li>
+            <li className={rules.special ? 'AddDeliveryBoy__rule AddDeliveryBoy__rule--ok' : 'AddDeliveryBoy__rule'}>
+              <span className="AddDeliveryBoy__rule-dot">{rules.special && <CheckIcon size={11} />}</span>
+              A symbol like @ # $ (recommended)
+            </li>
+          </ul>
+          <button type="button" className="AddDeliveryBoy__gen" onClick={handleGenerate}>
+            <SparkIcon size={15} />
+            Generate strong password
           </button>
         </div>
-      </Field>
+      </div>
     </div>
-  </div>
-)
+  )
+}
 
 /* Generic modal */
 const Modal = ({ title, icon, tone = 'blue', onClose, children, size = 'md' }) => {
@@ -987,6 +1277,10 @@ const AddDeliveryBoy = () => {
     toastTimer.current = setTimeout(() => setToast(''), 2800)
   }
 
+  /* is this Login ID used by someone else? */
+  const isIdTakenBy = (selfId) => (loginId) =>
+    boys.some((b) => b.id !== selfId && b.loginId.toLowerCase() === loginId.toLowerCase())
+
   /* ---- Pagination ---- */
   const total = boys.length
   const totalPages = Math.max(1, Math.ceil(total / pageSize))
@@ -1016,7 +1310,11 @@ const AddDeliveryBoy = () => {
   /* ---- Add form ---- */
   const setField = (key, val) => {
     setForm((f) => ({ ...f, [key]: val }))
-    setErrors((e) => ({ ...e, [key]: undefined }))
+    setErrors((e) => ({
+      ...e,
+      [key]: undefined,
+      ...(key === 'password' ? { confirmPassword: undefined } : {}),
+    }))
   }
   const handleImage = async (file) => {
     try {
@@ -1034,10 +1332,15 @@ const AddDeliveryBoy = () => {
   }
   const handleSubmit = (e) => {
     e.preventDefault()
-    const errs = validate(form)
+    const errs = validate(form, { boys })
     setErrors(errs)
     if (Object.keys(errs).length) return
-    setBoys((list) => [...list, { ...form, id: Date.now(), name: form.name.trim() }]) // added at the bottom
+    // eslint-disable-next-line no-unused-vars
+    const { confirmPassword, ...data } = form
+    setBoys((list) => [
+      ...list,
+      { ...data, id: Date.now(), name: form.name.trim(), loginId: form.loginId.trim().toLowerCase() },
+    ]) // added at the bottom
     setPage(Math.ceil((boys.length + 1) / pageSize)) // jump to the page that shows the new row
     handleReset()
     showToast('Delivery boy added successfully')
@@ -1046,13 +1349,18 @@ const AddDeliveryBoy = () => {
 
   /* ---- Edit popup ---- */
   const openEdit = (boy) => {
-    setEditing({ id: boy.id, values: { ...boy } })
+    // password fields start blank: leaving them blank keeps the current password
+    setEditing({ id: boy.id, values: { ...boy, password: '', confirmPassword: '' } })
     setEditErrors({})
     setEditImageError('')
   }
   const setEditField = (key, val) => {
     setEditing((s) => ({ ...s, values: { ...s.values, [key]: val } }))
-    setEditErrors((e) => ({ ...e, [key]: undefined }))
+    setEditErrors((e) => ({
+      ...e,
+      [key]: undefined,
+      ...(key === 'password' ? { confirmPassword: undefined } : {}),
+    }))
   }
   const handleEditImage = async (file) => {
     try {
@@ -1066,11 +1374,23 @@ const AddDeliveryBoy = () => {
   const closeEdit = useCallback(() => setEditing(null), [])
   const handleEditSave = (e) => {
     e.preventDefault()
-    const errs = validate(editing.values)
+    const errs = validate(editing.values, { boys, editId: editing.id, isEdit: true })
     setEditErrors(errs)
     if (Object.keys(errs).length) return
+    // eslint-disable-next-line no-unused-vars
+    const { confirmPassword, ...data } = editing.values
     setBoys((list) =>
-      list.map((b) => (b.id === editing.id ? { ...editing.values, id: b.id, name: editing.values.name.trim() } : b))
+      list.map((b) =>
+        b.id === editing.id
+          ? {
+              ...data,
+              id: b.id,
+              name: data.name.trim(),
+              loginId: data.loginId.trim().toLowerCase(),
+              password: data.password || b.password, // blank = keep current password
+            }
+          : b
+      )
     )
     setEditing(null)
     showToast('Delivery boy updated successfully')
@@ -1088,7 +1408,7 @@ const AddDeliveryBoy = () => {
   return (
     <div className="AddDeliveryBoy">
       {/* ================= Add form card ================= */}
-      <form className="AddDeliveryBoy__card" onSubmit={handleSubmit} noValidate>
+      <form className="AddDeliveryBoy__card" onSubmit={handleSubmit} noValidate autoComplete="off">
         <DeliveryBoyFields
           prefix="add"
           values={form}
@@ -1097,6 +1417,7 @@ const AddDeliveryBoy = () => {
           setField={setField}
           onImage={handleImage}
           onRemoveImage={() => setField('image', '')}
+          isIdTaken={isIdTakenBy(null)}
         />
 
         <div className="AddDeliveryBoy__footer">
@@ -1134,8 +1455,8 @@ const AddDeliveryBoy = () => {
                 <th>Delivery Boy</th>
                 <th>Phone</th>
                 <th>Email</th>
-                <th>City</th>
-                <th>Restaurant</th>
+                <th>Login ID</th>
+                <th>Location</th>
                 <th>Status</th>
                 <th className="AddDeliveryBoy__th-center">Actions</th>
               </tr>
@@ -1168,11 +1489,17 @@ const AddDeliveryBoy = () => {
                   <td data-label="Email" className="AddDeliveryBoy__td AddDeliveryBoy__td--email">
                     {b.email || '—'}
                   </td>
-                  <td data-label="City" className="AddDeliveryBoy__td">
-                    {b.city}
+                  <td data-label="Login ID" className="AddDeliveryBoy__td">
+                    <span className="AddDeliveryBoy__login">
+                      <KeyIcon size={14} />
+                      {b.loginId}
+                    </span>
                   </td>
-                  <td data-label="Restaurant" className="AddDeliveryBoy__td">
-                    <span className="AddDeliveryBoy__chip">{b.restaurant}</span>
+                  <td data-label="Location" className="AddDeliveryBoy__td">
+                    <div className="AddDeliveryBoy__loc">
+                      <span className="AddDeliveryBoy__chip">{b.location}</span>
+                      <span className="AddDeliveryBoy__loc-city">{b.city}</span>
+                    </div>
                   </td>
                   <td data-label="Status" className="AddDeliveryBoy__td">
                     <span
@@ -1274,9 +1601,21 @@ const AddDeliveryBoy = () => {
               </div>
               <div className="AddDeliveryBoy__detail">
                 <dt>
-                  <ForkIcon size={15} /> Restaurant
+                  <PinIcon size={15} /> Location
                 </dt>
-                <dd>{viewing.restaurant}</dd>
+                <dd>{viewing.location}</dd>
+              </div>
+              <div className="AddDeliveryBoy__detail">
+                <dt>
+                  <KeyIcon size={15} /> Login ID
+                </dt>
+                <dd>{viewing.loginId}</dd>
+              </div>
+              <div className="AddDeliveryBoy__detail">
+                <dt>
+                  <LockIcon size={15} /> Password
+                </dt>
+                <dd className="AddDeliveryBoy__masked">••••••••</dd>
               </div>
               <div className="AddDeliveryBoy__detail AddDeliveryBoy__detail--full">
                 <dt>
@@ -1309,7 +1648,7 @@ const AddDeliveryBoy = () => {
       {/* ================= Edit popup ================= */}
       {editing && (
         <Modal title="Edit Delivery Boy" icon={<EditIcon size={20} />} tone="orange" size="lg" onClose={closeEdit}>
-          <form onSubmit={handleEditSave} noValidate className="AddDeliveryBoy__edit-form">
+          <form onSubmit={handleEditSave} noValidate autoComplete="off" className="AddDeliveryBoy__edit-form">
             <div className="AddDeliveryBoy__modal-body AddDeliveryBoy__modal-body--form">
               <DeliveryBoyFields
                 prefix="edit"
@@ -1319,6 +1658,8 @@ const AddDeliveryBoy = () => {
                 setField={setEditField}
                 onImage={handleEditImage}
                 onRemoveImage={() => setEditField('image', '')}
+                isEdit
+                isIdTaken={isIdTakenBy(editing.id)}
               />
             </div>
             <div className="AddDeliveryBoy__modal-foot">

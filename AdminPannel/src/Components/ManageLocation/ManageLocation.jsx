@@ -63,7 +63,6 @@ const ManageLocationInitial = [
     city: 'Bhubaneswar',
     place: 'Unit-1',
     pincode: '751001',
-    address: 'Unit-1, Bhubaneswar, Odisha',
     popular: true,
     status: 'Active',
   },
@@ -74,7 +73,6 @@ const ManageLocationInitial = [
     city: 'Cuttack',
     place: 'Badambadi',
     pincode: '753001',
-    address: 'Badambadi, Cuttack, Odisha',
     popular: false,
     status: 'Active',
   },
@@ -85,7 +83,6 @@ const ManageLocationInitial = [
     city: 'Puri',
     place: 'Swargadwar',
     pincode: '752001',
-    address: 'Swargadwar, Puri, Odisha',
     popular: true,
     status: 'Active',
   },
@@ -96,7 +93,6 @@ const ManageLocationInitial = [
     city: 'Rourkela',
     place: 'Sector-2',
     pincode: '769002',
-    address: 'Sector-2, Rourkela, Sundargarh, Odisha',
     popular: false,
     status: 'Active',
   },
@@ -107,7 +103,6 @@ const ManageLocationInitial = [
     city: 'Berhampur',
     place: 'Gandhi Nagar',
     pincode: '760001',
-    address: 'Gandhi Nagar, NH-59, Berhampur, Odisha',
     popular: false,
     status: 'Inactive',
   },
@@ -118,7 +113,6 @@ const ManageLocationInitial = [
     city: 'Kolkata',
     place: 'Park Street',
     pincode: '700016',
-    address: 'Park Street, Kolkata, West Bengal',
     popular: false,
     status: 'Active',
   },
@@ -130,7 +124,6 @@ const ManageLocationEmptyForm = {
   city: 'Bhubaneswar',
   place: '',
   pincode: '',
-  address: '',
   status: 'Active',
   popular: false,
 }
@@ -152,10 +145,10 @@ const ManageLocationPageList = (current, total) => {
 
 /* =====================================================
    PREMIUM DROPDOWN
-   - custom trigger + portal menu (never clipped by cards/modals)
-   - opens upward when there is no space below
-   - bottom sheet on phones
-   - full keyboard support
+- custom trigger + portal menu (never clipped by cards/modals)
+- opens upward when there is no space below
+- bottom sheet on phones
+- full keyboard support
    ===================================================== */
 const ManageLocationDropdown = ({
   id,
@@ -498,8 +491,7 @@ const ManageLocation = ({ onAddNew }) => {
         l.place.toLowerCase().includes(q) ||
         l.city.toLowerCase().includes(q) ||
         l.state.toLowerCase().includes(q) ||
-        l.pincode.includes(q) ||
-        l.address.toLowerCase().includes(q)
+        l.pincode.includes(q)
       return matchState && matchCity && matchStatus && matchSearch
     })
   }, [locations, search, stateFilter, cityFilter, statusFilter])
@@ -547,7 +539,6 @@ const ManageLocation = ({ onAddNew }) => {
       city: loc.city,
       place: loc.place,
       pincode: loc.pincode,
-      address: loc.address,
       status: loc.status,
       popular: loc.popular,
     })
@@ -591,7 +582,6 @@ const ManageLocation = ({ onAddNew }) => {
     const next = {}
     const name = form.name.trim()
     const place = form.place.trim()
-    const address = form.address.trim()
 
     if (!name) next.name = 'Location name is required'
     else if (name.length < 2) next.name = 'Enter at least 2 characters'
@@ -612,9 +602,6 @@ const ManageLocation = ({ onAddNew }) => {
     else if (!/^[1-9][0-9]{5}$/.test(form.pincode))
       next.pincode = 'Enter a valid 6-digit pincode'
 
-    if (!address) next.address = 'Address is required'
-    else if (address.length < 5) next.address = 'Enter the full address'
-
     setErrors(next)
     return Object.keys(next).length === 0
   }
@@ -629,7 +616,6 @@ const ManageLocation = ({ onAddNew }) => {
       city: form.city,
       place: form.place.trim(),
       pincode: form.pincode,
-      address: form.address.trim(),
       status: form.status,
       popular: form.popular,
     }
@@ -779,7 +765,6 @@ const ManageLocation = ({ onAddNew }) => {
                 <th>Place</th>
                 <th>City / State</th>
                 <th>Pincode</th>
-                <th>Address</th>
                 <th>Status</th>
                 <th className="ManageLocation__thAction">Action</th>
               </tr>
@@ -787,7 +772,7 @@ const ManageLocation = ({ onAddNew }) => {
             <tbody>
               {pageRows.length === 0 ? (
                 <tr className="ManageLocation__emptyRow">
-                  <td colSpan="8">
+                  <td colSpan="7">
                     <div className="ManageLocation__empty">
                       <FiMapPin />
                       <p>No locations found</p>
@@ -818,9 +803,6 @@ const ManageLocation = ({ onAddNew }) => {
                       {loc.city}, {loc.state}
                     </td>
                     <td data-label="Pincode">{loc.pincode}</td>
-                    <td data-label="Address" className="ManageLocation__addrCell">
-                      {loc.address}
-                    </td>
                     <td data-label="Status">
                       <button
                         type="button"
@@ -985,10 +967,6 @@ const ManageLocation = ({ onAddNew }) => {
                 <dd>{viewTarget.pincode}</dd>
               </div>
               <div className="ManageLocation__detail ManageLocation__detail--full">
-                <dt>Full Address</dt>
-                <dd>{viewTarget.address}</dd>
-              </div>
-              <div className="ManageLocation__detail">
                 <dt>Popular Location</dt>
                 <dd>{viewTarget.popular ? 'Yes' : 'No'}</dd>
               </div>
@@ -1139,24 +1117,6 @@ const ManageLocation = ({ onAddNew }) => {
                   <span className="ManageLocation__error">{errors.pincode}</span>
                 )}
               </div>
-            </div>
-
-            <div className="ManageLocation__field">
-              <label className="ManageLocation__label" htmlFor="ManageLocation-address">
-                Address <span className="ManageLocation__star">*</span>
-              </label>
-              <textarea
-                id="ManageLocation-address"
-                name="address"
-                rows="3"
-                className={`ManageLocation__input ManageLocation__textarea ${errors.address ? 'ManageLocation__input--error' : ''}`}
-                placeholder="Enter full address..."
-                value={form.address}
-                onChange={handleChange}
-              />
-              {errors.address && (
-                <span className="ManageLocation__error">{errors.address}</span>
-              )}
             </div>
 
             <div className="ManageLocation__row2 ManageLocation__row2--center">

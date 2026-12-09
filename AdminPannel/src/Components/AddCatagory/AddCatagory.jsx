@@ -21,19 +21,19 @@ import './AddCatagory.css'
 /* Default categories use an emoji as the picture.
    When you upload an image, it replaces the emoji. */
 const AddCatagoryInitial = [
-  { id: 1, name: 'Burgers', image: null, emoji: '🍔' },
-  { id: 2, name: 'Pizza', image: null, emoji: '🍕' },
-  { id: 3, name: 'Fast Food', image: null, emoji: '🍟' },
-  { id: 4, name: 'Beverages', image: null, emoji: '🧃' },
-  { id: 5, name: 'Cakes', image: null, emoji: '🍰' },
-  { id: 6, name: 'Ice Cream', image: null, emoji: '🍨' },
-  { id: 7, name: 'Noodles', image: null, emoji: '🍜' },
-  { id: 8, name: 'Salads', image: null, emoji: '🥗' },
-  { id: 9, name: 'Biryani', image: null, emoji: '🍛' },
-  { id: 10, name: 'Sandwiches', image: null, emoji: '🥪' },
+  { id: 1, name: 'North Indian', subtitle: 'Curries, tandoor, breads', image: null, emoji: '🍛' },
+  { id: 2, name: 'South Indian', subtitle: 'Dosa, idli, meals', image: null, emoji: '🥞' },
+  { id: 3, name: 'Chinese', subtitle: 'Noodles, manchurian, rice', image: null, emoji: '🥡' },
+  { id: 4, name: 'Fast Food', subtitle: 'Burgers, fries, wraps', image: null, emoji: '🍔' },
+  { id: 5, name: 'Pizza & Italian', subtitle: 'Pizzas, pasta, garlic bread', image: null, emoji: '🍕' },
+  { id: 6, name: 'Beverages', subtitle: 'Juices, shakes, coffee, tea', image: null, emoji: '🧃' },
+  { id: 7, name: 'Desserts & Cakes', subtitle: 'Cakes, pastries, ice cream', image: null, emoji: '🍰' },
+  { id: 8, name: 'Biryani & Rice', subtitle: 'Hyderabadi, dum biryani, pulao', image: null, emoji: '🍲' },
+  { id: 9, name: 'Healthy & Salads', subtitle: 'Fresh bowls, salads, smoothies', image: null, emoji: '🥗' },
+  { id: 10, name: 'Sandwiches & Rolls', subtitle: 'Grilled sandwiches, kathi rolls', image: null, emoji: '🥪' },
 ]
 
-const AddCatagoryEmptyForm = { name: '', image: null, emoji: null }
+const AddCatagoryEmptyForm = { name: '', subtitle: '', image: null, emoji: null }
 
 const AddCatagoryAllowedTypes = ['image/jpeg', 'image/png', 'image/svg+xml']
 const AddCatagoryMaxSize = 2 * 1024 * 1024 // 2 MB
@@ -135,9 +135,15 @@ const AddCatagory = () => {
     setErrors((prev) => ({ ...prev, name: '' }))
   }
 
+  const handleSubtitleChange = (e) => {
+    setForm((prev) => ({ ...prev, subtitle: e.target.value }))
+    setErrors((prev) => ({ ...prev, subtitle: '' }))
+  }
+
   const validate = () => {
     const next = {}
     const name = form.name.trim()
+    const subtitle = form.subtitle.trim()
 
     if (!name) next.name = 'Category name is required'
     else if (name.length < 2) next.name = 'Enter at least 2 characters'
@@ -147,6 +153,9 @@ const AddCatagory = () => {
       )
     )
       next.name = 'This category already exists'
+
+    if (!subtitle) next.subtitle = 'Subtitle / sub-items are required'
+    else if (subtitle.length < 3) next.subtitle = 'Enter at least 3 characters'
 
     if (!form.image && !form.emoji) next.image = 'Category image is required'
 
@@ -166,6 +175,7 @@ const AddCatagory = () => {
 
     const payload = {
       name: form.name.trim(),
+      subtitle: form.subtitle.trim(),
       image: form.image,
       emoji: form.emoji,
     }
@@ -185,7 +195,12 @@ const AddCatagory = () => {
   /* ---------- card actions ---------- */
   const handleEdit = (cat) => {
     setEditingId(cat.id)
-    setForm({ name: cat.name, image: cat.image, emoji: cat.emoji })
+    setForm({
+      name: cat.name,
+      subtitle: cat.subtitle || '',
+      image: cat.image,
+      emoji: cat.emoji,
+    })
     setErrors({})
     if (formRef.current) {
       formRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -203,7 +218,11 @@ const AddCatagory = () => {
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase()
     if (!q) return categories
-    return categories.filter((c) => c.name.toLowerCase().includes(q))
+    return categories.filter(
+      (c) =>
+        c.name.toLowerCase().includes(q) ||
+        (c.subtitle && c.subtitle.toLowerCase().includes(q))
+    )
   }, [categories, search])
 
   const pageSize = view === 'grid' ? PAGE_SIZE_GRID : PAGE_SIZE_LIST
@@ -258,12 +277,28 @@ const AddCatagory = () => {
                 id="AddCatagory-name"
                 type="text"
                 className={`AddCatagory__input ${errors.name ? 'AddCatagory__input--error' : ''}`}
-                placeholder="Enter category name..."
+                placeholder="e.g. North Indian"
                 value={form.name}
                 onChange={handleNameChange}
-                maxLength={30}
+                maxLength={35}
               />
               {errors.name && <span className="AddCatagory__error">{errors.name}</span>}
+            </div>
+
+            <div className="AddCatagory__field">
+              <label className="AddCatagory__label" htmlFor="AddCatagory-subtitle">
+                Category Subtitle <span className="AddCatagory__star">*</span>
+              </label>
+              <input
+                id="AddCatagory-subtitle"
+                type="text"
+                className={`AddCatagory__input ${errors.subtitle ? 'AddCatagory__input--error' : ''}`}
+                placeholder="e.g. Curries, tandoor, breads"
+                value={form.subtitle}
+                onChange={handleSubtitleChange}
+                maxLength={60}
+              />
+              {errors.subtitle && <span className="AddCatagory__error">{errors.subtitle}</span>}
             </div>
 
             <div className="AddCatagory__field">
@@ -371,7 +406,7 @@ const AddCatagory = () => {
                 <input
                   type="text"
                   className="AddCatagory__searchInput"
-                  placeholder="Search category..."
+                  placeholder="Search category or items..."
                   value={search}
                   onChange={(e) => handleSearchChange(e.target.value)}
                 />
@@ -433,7 +468,7 @@ const AddCatagory = () => {
                   <tr>
                     <th>#</th>
                     <th>Preview</th>
-                    <th>Category Name</th>
+                    <th>Category &amp; Subtitle</th>
                     <th className="AddCatagory__thRight">Actions</th>
                   </tr>
                 </thead>
@@ -455,7 +490,12 @@ const AddCatagory = () => {
                             />
                           </div>
                         </td>
-                        <td className="AddCatagory__tdName">{cat.name}</td>
+                        <td className="AddCatagory__tdInfo">
+                          <span className="AddCatagory__tdName">{cat.name}</span>
+                          {cat.subtitle && (
+                            <span className="AddCatagory__tdSub">{cat.subtitle}</span>
+                          )}
+                        </td>
                         <td className="AddCatagory__tdActions">
                           <button
                             type="button"
@@ -494,9 +534,16 @@ const AddCatagory = () => {
                     <AddCatagoryPicture image={cat.image} emoji={cat.emoji} alt={cat.name} />
                   </div>
 
-                  <h4 className="AddCatagory__itemName" title={cat.name}>
-                    {cat.name}
-                  </h4>
+                  <div className="AddCatagory__itemText">
+                    <h4 className="AddCatagory__itemName" title={cat.name}>
+                      {cat.name}
+                    </h4>
+                    {cat.subtitle && (
+                      <p className="AddCatagory__itemSub" title={cat.subtitle}>
+                        {cat.subtitle}
+                      </p>
+                    )}
+                  </div>
 
                   <div className="AddCatagory__itemActions">
                     <button

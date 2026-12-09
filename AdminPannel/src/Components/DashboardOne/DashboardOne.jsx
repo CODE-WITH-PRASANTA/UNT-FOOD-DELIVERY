@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { FiPackage, FiShoppingCart, FiUsers, FiArrowUp } from 'react-icons/fi'
+import { FiShoppingBag, FiUsers, FiBox, FiArrowUp } from 'react-icons/fi'
 import { FaRupeeSign } from 'react-icons/fa'
 import './DashboardOne.css'
 
@@ -46,44 +46,99 @@ const DashboardOneCounter = ({ end, duration = 2000, prefix = '' }) => {
   )
 }
 
+/* Smooth SVG Sparkline matching the card's bottom-right trend chart */
+const SparklineChart = ({ id, points, endDot }) => {
+  const gradientId = `DashboardOne-sparkGrad-${id}`
+  const linePath = `M ${points}`
+  const areaPath = `M ${points} L 112,48 L 4,48 Z`
+
+  return (
+    <svg
+      className="DashboardOne__sparkline"
+      viewBox="0 0 116 48"
+      fill="none"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+          <stop
+            offset="0%"
+            stopColor="var(--DashboardOne-spark)"
+            stopOpacity="0.32"
+          />
+          <stop
+            offset="100%"
+            stopColor="var(--DashboardOne-spark)"
+            stopOpacity="0.0"
+          />
+        </linearGradient>
+      </defs>
+
+      <path d={areaPath} fill={`url(#${gradientId})`} />
+      <path
+        d={linePath}
+        stroke="var(--DashboardOne-spark)"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      {endDot && (
+        <circle
+          cx={endDot.cx}
+          cy={endDot.cy}
+          r="3.2"
+          fill="var(--DashboardOne-spark)"
+        />
+      )}
+    </svg>
+  )
+}
+
 const DashboardOne = () => {
   const stats = [
     {
       id: 1,
-      title: 'Total Products',
-      value: 248,
+      title: 'Total Orders',
+      value: 1245,
       growth: 12,
-      icon: <FiPackage />,
-      watermark: <FiPackage />,
+      icon: <FiShoppingBag />,
       theme: 'orange',
+      sparkPoints:
+        '4,44 C14,42 18,35 26,27 C34,19 42,21 50,24 C58,27 64,29 72,22 C80,15 88,6 96,7 C103,8 108,13 112,17',
     },
     {
       id: 2,
-      title: 'Total Orders',
-      value: 186,
+      title: 'Total Customers',
+      value: 8640,
       growth: 18,
-      icon: <FiShoppingCart />,
-      watermark: <FiShoppingCart />,
-      theme: 'navy',
+      icon: <FiUsers />,
+      theme: 'blue',
+      sparkPoints:
+        '4,44 C12,43 18,41 24,35 C30,29 36,27 42,31 C48,35 54,36 60,29 C66,22 72,18 78,22 C84,26 90,26 96,19 C102,13 107,9 111,6',
+      endDot: { cx: 111, cy: 6 },
     },
     {
       id: 3,
-      title: 'Total Customers',
-      value: 1240,
-      growth: 10,
-      icon: <FiUsers />,
-      watermark: <FiUsers />,
-      theme: 'sky',
+      title: 'Total Revenue',
+      value: 648250,
+      prefix: '₹',
+      growth: 20,
+      icon: <FaRupeeSign />,
+      theme: 'green',
+      sparkPoints:
+        '4,44 C14,43 20,39 26,33 C32,27 38,27 44,31 C50,35 56,34 62,27 C68,20 74,21 80,24 C86,27 92,16 98,10 C104,5 108,9 112,13',
+      endDot: { cx: 112, cy: 13 },
     },
     {
       id: 4,
-      title: 'Total Revenue',
-      value: 248500,
-      prefix: '₹',
-      growth: 8,
-      icon: <FaRupeeSign />,
-      watermark: <FaRupeeSign />,
-      theme: 'indigo',
+      title: 'Total Products',
+      value: 248,
+      growth: 5,
+      icon: <FiBox />,
+      theme: 'purple',
+      sparkPoints:
+        '4,44 C14,43 20,40 26,34 C32,28 38,28 44,32 C50,36 56,34 62,24 C68,14 74,13 80,18 C86,23 92,31 98,25 C104,19 108,11 111,7',
+      endDot: { cx: 111, cy: 7 },
     },
   ]
 
@@ -95,7 +150,10 @@ const DashboardOne = () => {
             key={item.id}
             className={`DashboardOne__card DashboardOne__card--${item.theme}`}
           >
-            <div className="DashboardOne__iconBox">{item.icon}</div>
+            <div className="DashboardOne__iconWrap">
+              <div className="DashboardOne__iconBox">{item.icon}</div>
+              <span className="DashboardOne__iconGlow" aria-hidden="true" />
+            </div>
 
             <div className="DashboardOne__content">
               <p className="DashboardOne__title">{item.title}</p>
@@ -107,7 +165,11 @@ const DashboardOne = () => {
               </span>
             </div>
 
-            <span className="DashboardOne__watermark">{item.watermark}</span>
+            <SparklineChart
+              id={item.id}
+              points={item.sparkPoints}
+              endDot={item.endDot}
+            />
           </article>
         ))}
       </div>

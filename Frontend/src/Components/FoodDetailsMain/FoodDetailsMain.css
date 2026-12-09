@@ -1,0 +1,194 @@
+@import url('https://fonts.googleapis.com/css2?family=Kurale&family=Poppins:wght@400;500;600;700&display=swap');
+
+.FoodDetailsMain {
+  --navy: #0f1d4a;
+  --orange: #f26a1b;
+  --yellow: #ffc400;
+  --green: #35780a;
+  --cream: #f8f1e3;
+  --line: #eadfcb;
+  width: 100%;
+  min-height: 100vh;
+  padding: 24px clamp(14px, 4vw, 64px) 100px;
+  background: #fff;
+  color: #2a1a0c;
+  font-family: 'Poppins', sans-serif;
+}
+.FoodDetailsMain *,
+.FoodDetailsMain *::before,
+.FoodDetailsMain *::after { box-sizing: border-box; }
+.FoodDetailsMain button { font-family: inherit; cursor: pointer; }
+.FoodDetailsMain button:focus-visible,
+.FoodDetailsMain input:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+
+.FoodDetailsMain-breadcrumb { margin-bottom: 18px; font-size: 13px; color: #777; }
+
+.FoodDetailsMain-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--cream);
+}
+.FoodDetailsMain-heroImage {
+  align-self: center;
+  width: 100%;
+  height: auto;
+  max-height: 540px;
+  padding: 24px;
+  object-fit: contain;
+}
+.FoodDetailsMain-heroInfo { align-self: center; padding: clamp(20px, 3vw, 48px); }
+.FoodDetailsMain-title,
+.FoodDetailsMain-heading,
+.FoodDetailsMain-name { font-family: 'Kurale', serif; font-weight: 400; }
+.FoodDetailsMain-title { margin: 0; font-size: clamp(30px, 3.5vw, 52px); font-style: italic; line-height: 1.2; }
+.FoodDetailsMain-cuisine { color: var(--orange); font-weight: 600; }
+.FoodDetailsMain-stats { display: flex; flex-wrap: wrap; gap: 10px; }
+.FoodDetailsMain-rating,
+.FoodDetailsMain-stat { padding: 8px 14px; border-radius: 10px; background: #fff; font-size: 14px; font-weight: 600; }
+.FoodDetailsMain-rating { background: var(--green); color: #fff; }
+.FoodDetailsMain-outlet { margin: 22px 0 4px; font-weight: 500; }
+.FoodDetailsMain-timing { margin: 0; color: var(--green); }
+
+.FoodDetailsMain-toolbar { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 28px; }
+.FoodDetailsMain-search {
+  flex: 1 1 280px;
+  min-width: 0;
+  padding: 15px 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--cream);
+  font: inherit;
+}
+.FoodDetailsMain-filters { display: flex; flex-wrap: wrap; gap: 10px; }
+.FoodDetailsMain-filter {
+  padding: 12px 22px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--navy);
+  font-weight: 500;
+}
+.FoodDetailsMain-filterActive { background: var(--navy); border-color: var(--navy); color: #fff; }
+
+.FoodDetailsMain-heading { margin: 36px 0 20px; font-size: 30px; }
+.FoodDetailsMain-empty { color: #666; }
+
+.FoodDetailsMain-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr));
+  gap: 22px;
+}
+.FoodDetailsMain-card {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 20px 20px 34px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  transition: box-shadow 0.25s;
+}
+.FoodDetailsMain-card:hover { box-shadow: 0 16px 36px rgba(42, 26, 12, 0.12); }
+.FoodDetailsMain-content { flex: 1; min-width: 0; }
+
+.FoodDetailsMain-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 2px solid;
+  border-radius: 4px;
+  vertical-align: middle;
+}
+.FoodDetailsMain-mark::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.FoodDetailsMain-veg { color: var(--green); }
+.FoodDetailsMain-nonveg { color: #c92a2a; }
+.FoodDetailsMain-nonveg::after { border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.FoodDetailsMain-badge {
+  margin-left: 8px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: var(--yellow);
+  font-size: 11px;
+  font-weight: 600;
+}
+.FoodDetailsMain-name { margin: 10px 0 4px; font-size: 22px; }
+.FoodDetailsMain-price { margin: 0 0 8px; font-weight: 700; }
+.FoodDetailsMain-text { margin: 0; color: #666; font-size: 14px; line-height: 1.6; }
+
+.FoodDetailsMain-media { position: relative; flex-shrink: 0; align-self: flex-start; width: clamp(110px, 28vw, 160px); }
+.FoodDetailsMain-image { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 16px; }
+.FoodDetailsMain-add,
+.FoodDetailsMain-counter {
+  position: absolute;
+  left: 50%;
+  bottom: -18px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 82%;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--green);
+  font-weight: 700;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.12);
+}
+.FoodDetailsMain-add:hover { background: var(--green); color: #fff; }
+.FoodDetailsMain-counter { justify-content: space-between; }
+.FoodDetailsMain-step { width: 38px; height: 100%; border: 0; background: none; color: inherit; font-size: 20px; }
+
+.FoodDetailsMain-cartBar {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  z-index: 1000;
+  transform: translateX(-50%);
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  width: min(520px, calc(100% - 28px));
+  padding: 16px 24px;
+  border-radius: 14px;
+  background: var(--orange);
+  color: #fff;
+  box-shadow: 0 14px 30px rgba(242, 106, 27, 0.4);
+}
+
+@media (max-width: 800px) {
+  .FoodDetailsMain-hero { grid-template-columns: minmax(0, 1fr); }
+  .FoodDetailsMain-heroImage { max-height: 300px; padding: 16px; }
+}
+
+@media (max-width: 420px) {
+  .FoodDetailsMain-card { padding: 14px 14px 32px; gap: 12px; }
+  .FoodDetailsMain-name { font-size: 18px; }
+  .FoodDetailsMain-filter { padding: 10px 16px; }
+}
+
+.FoodDetailsMain-about { margin: 18px 0; line-height: 1.8; color: #554638; }
+.FoodDetailsMain-features { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.FoodDetailsMain-feature {
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--yellow);
+  border-radius: 8px;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 500;
+}
+.FoodDetailsMain-viewMore {
+  min-width: 220px;
+  padding: 15px 40px;
+  border: 0;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #ff8a3d, #e65300);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 10px 22px rgba(242, 106, 27, 0.3);
+}
+.FoodDetailsMain-viewMore:hover { filter: brightness(1.08); }
+.FoodDetailsMain-moreWrap { display: flex; justify-content: center; margin-top: 36px; }

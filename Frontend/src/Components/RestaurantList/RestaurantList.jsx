@@ -60,6 +60,7 @@ const COST_OPTIONS = [
 ]
 
 const FIRST_BATCH = 12 // cards shown before the "View All" button
+const DETAILS_PATH = '/food-details'
 
 const defaultFilters = { sort: 'relevance', fast: false, veg: 'all', rating: 0, time: 0, cost: 'any' }
 
@@ -175,7 +176,7 @@ const RestaurantCard = ({ item, index }) => {
   return (
     <li className="RestaurantList-item" style={{ '--RestaurantList-delay': `${(index % FIRST_BATCH) * 50}ms` }}>
       {/* the full restaurant is sent along, so the details page always has it */}
-      <Link to={`/hotel/${item.id}`} state={{ restaurant: item }} className="RestaurantList-card" aria-label={`Open ${item.name}`}>
+      <Link to={DETAILS_PATH} state={{ restaurant: item }} className="RestaurantList-card" aria-label={`Open ${item.name}`}>
         <div className="RestaurantList-media">
           {showImage ? (
             <img

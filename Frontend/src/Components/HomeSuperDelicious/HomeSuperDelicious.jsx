@@ -27,6 +27,7 @@ const AUTO_DELAY = 2000 // a new card moves in every 2 seconds
 const SLIDE_MS = 850 // duration of one slide (must be shorter than AUTO_DELAY)
 const CLONES = 5 // = max cards visible at once (desktop)
 const PAUSE_ON_HOVER = false // true => stop sliding while the mouse is over the cards
+const ROUTE_PATH = '/super-delicious'
 
 const categories = [
   { id: 1, name: 'Chicken', count: 19, slug: 'chicken', image: delicious1 },
@@ -227,7 +228,7 @@ const HomeSuperDelicious = () => {
                 >
                   <a
                     className="HomeSuperDelicious-card"
-                    href={`/product-category/${item.slug}`}
+                    href={`${ROUTE_PATH}?category=${encodeURIComponent(item.slug)}`}
                     tabIndex={isClone ? -1 : 0}
                     draggable="false"
                   >

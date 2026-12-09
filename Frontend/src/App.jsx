@@ -18,7 +18,6 @@ import Home from "./Pages/Home/Home";
 import About from "./Pages/About/About";
 import Contact from "./Pages/Contact/Contact";
 import Blog from "./Pages/Blog/Blog";
-import Restaurantsearch from "./Pages/Restaurantsearch/Restaurantsearch";
 import Partnerwithus from "./Pages/Partnerwithus/Partnerwithus";
 import Privicypolicy from "./Pages/Privicypolicy/Privicypolicy";
 import Termandcondition from "./Pages/Termandcondition/Termandcondition";
@@ -26,7 +25,8 @@ import Cart from "./Pages/Cart/Cart";
 import Wishlist from "./Components/Wishlist/Wishlist";
 import Account from "./Components/Account/Account";
 import RestaurantList from "./Components/RestaurantList/RestaurantList";
-// import ResturantDetails from "./Pages/ResturantDetails/ResturantDetails";
+import DeliciousDetails from "./Components/DeliciousDetails/DeliciousDetails";
+import FoodDetails from "./Pages/FoodDetails/FoodDetails";
 
 // Scroll to top on route change
 const ScrollToTop = () => {
@@ -92,13 +92,13 @@ const AppContent = () => {
 
           <Route path="/restaurant-list" element={<RestaurantList/>} />
 
-          {/* <Route path="/restaurant-details" element={<ResturantDetails/>} /> */}
 
-          <Route
-            path="/restaurant-search"
-            element={<Restaurantsearch />}
-          />
 
+          <Route path="/super-delicious" element={<DeliciousDetails/>} />
+          <Route path="/food-details" element={<FoodDetails/>} />
+
+
+          
           <Route
             path="/partner"
             element={<Partnerwithus />}

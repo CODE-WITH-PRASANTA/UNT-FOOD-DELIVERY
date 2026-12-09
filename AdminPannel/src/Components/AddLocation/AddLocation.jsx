@@ -42,7 +42,6 @@ const AddLocationInitial = [
     city: 'Bhubaneswar',
     place: 'Unit-1',
     pincode: '751001',
-    address: 'Unit-1, Bhubaneswar, Odisha',
     popular: true,
     status: 'Active',
   },
@@ -53,7 +52,6 @@ const AddLocationInitial = [
     city: 'Cuttack',
     place: 'Badambadi',
     pincode: '753001',
-    address: 'Badambadi, Cuttack, Odisha',
     popular: false,
     status: 'Active',
   },
@@ -65,7 +63,6 @@ const AddLocationEmptyForm = {
   city: 'Bhubaneswar',
   place: '',
   pincode: '',
-  address: '',
   popular: false,
 }
 
@@ -140,7 +137,6 @@ const AddLocation = () => {
     const next = {}
     const trimmedName = form.name.trim()
     const trimmedPlace = form.place.trim()
-    const trimmedAddress = form.address.trim()
 
     if (!trimmedName) next.name = 'Location name is required'
     else if (trimmedName.length < 2) next.name = 'Enter at least 2 characters'
@@ -158,9 +154,6 @@ const AddLocation = () => {
     if (!form.pincode) next.pincode = 'Pincode is required'
     else if (!/^[1-9][0-9]{5}$/.test(form.pincode))
       next.pincode = 'Enter a valid 6-digit pincode'
-
-    if (!trimmedAddress) next.address = 'Address is required'
-    else if (trimmedAddress.length < 5) next.address = 'Enter the full address'
 
     setErrors(next)
     return Object.keys(next).length === 0
@@ -184,7 +177,6 @@ const AddLocation = () => {
       city: form.city,
       place: form.place.trim(),
       pincode: form.pincode,
-      address: form.address.trim(),
       popular: form.popular,
     }
 
@@ -339,25 +331,6 @@ const AddLocation = () => {
                   <span className="AddLocation__error">{errors.pincode}</span>
                 )}
               </div>
-            </div>
-
-            {/* Address */}
-            <div className="AddLocation__field">
-              <label className="AddLocation__label" htmlFor="AddLocation-address">
-                Address <span className="AddLocation__star">*</span>
-              </label>
-              <textarea
-                id="AddLocation-address"
-                name="address"
-                rows="3"
-                className={`AddLocation__input AddLocation__textarea ${errors.address ? 'AddLocation__input--error' : ''}`}
-                placeholder="Enter full address..."
-                value={form.address}
-                onChange={handleChange}
-              />
-              {errors.address && (
-                <span className="AddLocation__error">{errors.address}</span>
-              )}
             </div>
 
             <label className="AddLocation__check">

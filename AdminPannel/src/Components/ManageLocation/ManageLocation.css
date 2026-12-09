@@ -463,7 +463,7 @@
 
 .ManageLocation__table {
   width: 100%;
-  min-width: 980px;
+  min-width: 780px;
   border-collapse: separate;
   border-spacing: 0;
   font-size: 14px;
@@ -539,10 +539,6 @@
 
 .ManageLocation__popular svg {
   fill: #ff9a3d;
-}
-
-.ManageLocation__addrCell {
-  min-width: 200px;
 }
 
 /* status */
@@ -1039,12 +1035,6 @@
   background: #fff7f9;
 }
 
-.ManageLocation__textarea {
-  resize: vertical;
-  min-height: 80px;
-  line-height: 1.5;
-}
-
 .ManageLocation__iconInput {
   position: relative;
 }
@@ -1268,10 +1258,6 @@
     text-align: left;
     text-transform: uppercase;
     letter-spacing: 0.5px;
-  }
-
-  .ManageLocation__addrCell {
-    min-width: 0;
   }
 
   .ManageLocation__emptyRow td::before {

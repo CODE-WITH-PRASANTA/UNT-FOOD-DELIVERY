@@ -7,6 +7,7 @@ import React, {
   useState,
 } from 'react'
 import { createPortal } from 'react-dom'
+import { useNavigate } from 'react-router-dom'
 import {
   FiMapPin,
   FiPlus,
@@ -28,95 +29,10 @@ import {
 } from 'react-icons/fi'
 import './ManageLocation.css'
 
-/* ---------------- DATA ---------------- */
-const ManageLocationStates = {
-  Odisha: [
-    'Bhubaneswar',
-    'Cuttack',
-    'Puri',
-    'Berhampur',
-    'Rourkela',
-    'Sambalpur',
-    'Balasore',
-  ],
-  'West Bengal': ['Kolkata'],
-  Jharkhand: ['Ranchi'],
-  Chhattisgarh: ['Raipur'],
-  'Andhra Pradesh': ['Visakhapatnam'],
-}
-
-const ManageLocationStateList = Object.keys(ManageLocationStates)
-const ManageLocationAllCities = [
-  ...new Set(Object.values(ManageLocationStates).flat()),
-]
-
 const ManageLocationStatusDots = {
   Active: '#22c55e',
   Inactive: '#7a85a8',
 }
-
-const ManageLocationInitial = [
-  {
-    id: 1,
-    name: 'Bhubaneswar',
-    state: 'Odisha',
-    city: 'Bhubaneswar',
-    place: 'Unit-1',
-    pincode: '751001',
-    popular: true,
-    status: 'Active',
-  },
-  {
-    id: 2,
-    name: 'Cuttack',
-    state: 'Odisha',
-    city: 'Cuttack',
-    place: 'Badambadi',
-    pincode: '753001',
-    popular: false,
-    status: 'Active',
-  },
-  {
-    id: 3,
-    name: 'Puri',
-    state: 'Odisha',
-    city: 'Puri',
-    place: 'Swargadwar',
-    pincode: '752001',
-    popular: true,
-    status: 'Active',
-  },
-  {
-    id: 4,
-    name: 'Rourkela',
-    state: 'Odisha',
-    city: 'Rourkela',
-    place: 'Sector-2',
-    pincode: '769002',
-    popular: false,
-    status: 'Active',
-  },
-  {
-    id: 5,
-    name: 'Berhampur',
-    state: 'Odisha',
-    city: 'Berhampur',
-    place: 'Gandhi Nagar',
-    pincode: '760001',
-    popular: false,
-    status: 'Inactive',
-  },
-  {
-    id: 6,
-    name: 'Kolkata Central',
-    state: 'West Bengal',
-    city: 'Kolkata',
-    place: 'Park Street',
-    pincode: '700016',
-    popular: false,
-    status: 'Active',
-  },
-]
 
 const ManageLocationEmptyForm = {
   name: '',
@@ -411,7 +327,11 @@ const ManageLocationDropdown = ({
 
 /* ---------------- COMPONENT ---------------- */
 const ManageLocation = ({ onAddNew }) => {
-  const [locations, setLocations] = useState(ManageLocationInitial)
+  const navigate = useNavigate()
+  const [locations, setLocations] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [stateList, setStateList] = useState([])
+  const [cityList, setCityList] = useState([])
 
   /* filters */
   const [search, setSearch] = useState('')
@@ -430,6 +350,44 @@ const ManageLocation = ({ onAddNew }) => {
 
   const [toast, setToast] = useState(null)
   const toastTimer = useRef(null)
+
+  useEffect(() => {
+    const fetchLocations = async () => {
+      try {
+        setLoading(true)
+        const res = await fetch(`${import.meta.env.VITE_API_URL}/locations`)
+        const data = await res.json().catch(() => ({}))
+        if (res.ok && Array.isArray(data.data)) {
+          setLocations(data.data)
+        }
+      } catch {
+        setLocations([])
+      } finally {
+        setLoading(false)
+      }
+    }
+    fetchLocations()
+
+    fetch(`${import.meta.env.VITE_API_URL}/locations/states`)
+      .then((r) => r.json())
+      .then((res) => {
+        if (res.success && Array.isArray(res.data)) setStateList(res.data)
+      })
+      .catch(() => {})
+  }, [])
+
+  useEffect(() => {
+    if (stateFilter === 'All States') {
+      setCityList([...new Set(locations.map((l) => l.city).filter(Boolean))])
+      return
+    }
+    fetch(`${import.meta.env.VITE_API_URL}/locations/cities?state=${encodeURIComponent(stateFilter)}`)
+      .then((r) => r.json())
+      .then((res) => {
+        if (res.success && Array.isArray(res.data)) setCityList(res.data)
+      })
+      .catch(() => setCityList([]))
+  }, [stateFilter, locations])
 
   /* close popups with Escape (skipped while a dropdown is open) */
   useEffect(() => {
@@ -453,13 +411,8 @@ const ManageLocation = ({ onAddNew }) => {
   }
 
   /* ---------- filter option lists ---------- */
-  const stateFilterOptions = ['All States', ...ManageLocationStateList]
-  const cityFilterOptions = [
-    'All Cities',
-    ...(stateFilter === 'All States'
-      ? ManageLocationAllCities
-      : ManageLocationStates[stateFilter] || []),
-  ]
+  const stateFilterOptions = ['All States', ...stateList]
+  const cityFilterOptions = ['All Cities', ...cityList]
   const statusFilterOptions = ['All Status', 'Active', 'Inactive']
 
   const handleStateFilter = (_name, value) => {
@@ -519,32 +472,18 @@ const ManageLocation = ({ onAddNew }) => {
     setPage(1)
   }
 
-  /* ---------- add / edit popup ---------- */
+  /* ---------- add / edit navigation ---------- */
   const openAdd = () => {
     if (typeof onAddNew === 'function') {
       onAddNew()
       return
     }
-    setEditingId(null)
-    setForm(ManageLocationEmptyForm)
-    setErrors({})
-    setFormMode('add')
+    navigate('/locations/add')
   }
 
   const openEdit = (loc) => {
-    setEditingId(loc.id)
-    setForm({
-      name: loc.name,
-      state: loc.state,
-      city: loc.city,
-      place: loc.place,
-      pincode: loc.pincode,
-      status: loc.status,
-      popular: loc.popular,
-    })
-    setErrors({})
     setViewTarget(null)
-    setFormMode('edit')
+    navigate(`/locations/add?id=${loc._id}`, { state: { location: loc } })
   }
 
   const closeForm = () => {
@@ -557,8 +496,7 @@ const ManageLocation = ({ onAddNew }) => {
     const { name, value, type, checked } = e.target
 
     if (name === 'state') {
-      const firstCity = (ManageLocationStates[value] || [])[0] || ''
-      setForm((prev) => ({ ...prev, state: value, city: firstCity }))
+      setForm((prev) => ({ ...prev, state: value, city: '' }))
       setErrors((prev) => ({ ...prev, state: '', city: '' }))
       return
     }
@@ -587,7 +525,9 @@ const ManageLocation = ({ onAddNew }) => {
     else if (name.length < 2) next.name = 'Enter at least 2 characters'
     else if (
       locations.some(
-        (l) => l.id !== editingId && l.name.toLowerCase() === name.toLowerCase()
+        (l) =>
+          l._id !== editingId &&
+          (l.name || '').toLowerCase() === name.toLowerCase()
       )
     )
       next.name = 'This location already exists'
@@ -633,21 +573,36 @@ const ManageLocation = ({ onAddNew }) => {
   }
 
   /* ---------- row actions ---------- */
-  const handleToggleStatus = (id) => {
-    setLocations((prev) =>
-      prev.map((l) =>
-        l.id === id
-          ? { ...l, status: l.status === 'Active' ? 'Inactive' : 'Active' }
-          : l
-      )
-    )
+  const handleToggleStatus = async (id) => {
+    try {
+      const res = await fetch(`${import.meta.env.VITE_API_URL}/locations/${id}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: '{}',
+      })
+      const data = await res.json().catch(() => ({}))
+      if (res.ok && data.data) {
+        setLocations((prev) => prev.map((l) => (l._id === id ? data.data : l)))
+        showToast(`Status updated to ${data.data.status}`)
+      }
+    } catch {
+      showToast('Could not update status', 'danger')
+    }
   }
 
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
     if (!deleteTarget) return
-    setLocations((prev) => prev.filter((l) => l.id !== deleteTarget.id))
-    showToast('Location deleted', 'danger')
-    setDeleteTarget(null)
+    try {
+      const res = await fetch(`${import.meta.env.VITE_API_URL}/locations/${deleteTarget._id}`, {
+        method: 'DELETE',
+      })
+      if (!res.ok) throw new Error('Could not delete location')
+      setLocations((prev) => prev.filter((l) => l._id !== deleteTarget._id))
+      showToast('Location deleted', 'danger')
+      setDeleteTarget(null)
+    } catch (err) {
+      showToast(err.message || 'Could not delete location', 'danger')
+    }
   }
 
   return (
@@ -770,7 +725,16 @@ const ManageLocation = ({ onAddNew }) => {
               </tr>
             </thead>
             <tbody>
-              {pageRows.length === 0 ? (
+              {loading ? (
+                <tr className="ManageLocation__emptyRow">
+                  <td colSpan="7">
+                    <div className="ManageLocation__empty">
+                      <FiMapPin />
+                      <p>Loading locations...</p>
+                    </div>
+                  </td>
+                </tr>
+              ) : pageRows.length === 0 ? (
                 <tr className="ManageLocation__emptyRow">
                   <td colSpan="7">
                     <div className="ManageLocation__empty">
@@ -781,7 +745,7 @@ const ManageLocation = ({ onAddNew }) => {
                 </tr>
               ) : (
                 pageRows.map((loc, index) => (
-                  <tr key={loc.id} className="ManageLocation__row">
+                  <tr key={loc._id} className="ManageLocation__row">
                     <td data-label="#" className="ManageLocation__index">
                       {startIndex + index + 1}
                     </td>
@@ -807,7 +771,7 @@ const ManageLocation = ({ onAddNew }) => {
                       <button
                         type="button"
                         className={`ManageLocation__status ManageLocation__status--${loc.status.toLowerCase()}`}
-                        onClick={() => handleToggleStatus(loc.id)}
+                        onClick={() => handleToggleStatus(loc._id)}
                         title="Click to change status"
                       >
                         <i className="ManageLocation__statusDot" />
@@ -1047,7 +1011,7 @@ const ManageLocation = ({ onAddNew }) => {
                   icon={FiFlag}
                   value={form.state}
                   onChange={handleSelect}
-                  options={ManageLocationStateList}
+                  options={stateList}
                   error={errors.state}
                   placeholder="Select state"
                 />
@@ -1067,7 +1031,7 @@ const ManageLocation = ({ onAddNew }) => {
                   icon={FiMapPin}
                   value={form.city}
                   onChange={handleSelect}
-                  options={ManageLocationStates[form.state] || []}
+                  options={cityList}
                   error={errors.city}
                   placeholder="Select city"
                 />

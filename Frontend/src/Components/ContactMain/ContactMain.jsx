@@ -164,19 +164,35 @@ const ContactMain = () => {
     if (errors[name]) setErrors((p) => ({ ...p, [name]: undefined }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const found = validate(values);
     setErrors(found);
     if (Object.keys(found).length) return;
 
     setStatus("sending");
-    // TODO: replace this timeout with your real API call (fetch / axios)
-    setTimeout(() => {
+    try {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/contacts`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: values.name.trim(),
+          email: values.email.trim(),
+          phone: values.phone?.trim() || "",
+          subject: values.subject?.trim() || "Contact Inquiry",
+          message: values.message.trim(),
+          type: "contact",
+        }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.message || "Failed to send message.");
       setStatus("sent");
       setValues(EMPTY);
       setTimeout(() => setStatus("idle"), 4500);
-    }, 1400);
+    } catch (err) {
+      setErrors({ message: err.message || "Failed to send message. Please try again." });
+      setStatus("idle");
+    }
   };
 
   return (

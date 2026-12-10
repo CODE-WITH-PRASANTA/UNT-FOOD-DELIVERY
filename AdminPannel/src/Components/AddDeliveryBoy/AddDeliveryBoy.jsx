@@ -190,22 +190,6 @@ const SearchIcon = (p) => (
 
 /* ================= Config ================= */
 
-/* Delivery locations (area + city). Replace with your API data. */
-const LOCATION_OPTIONS = [
-  { value: 'Saheed Nagar', label: 'Saheed Nagar', meta: 'Bhubaneswar' },
-  { value: 'Patia', label: 'Patia', meta: 'Bhubaneswar' },
-  { value: 'Jaydev Vihar', label: 'Jaydev Vihar', meta: 'Bhubaneswar' },
-  { value: 'Nayapalli', label: 'Nayapalli', meta: 'Bhubaneswar' },
-  { value: 'Khandagiri', label: 'Khandagiri', meta: 'Bhubaneswar' },
-  { value: 'Chandrasekharpur', label: 'Chandrasekharpur', meta: 'Bhubaneswar' },
-  { value: 'Buxi Bazaar', label: 'Buxi Bazaar', meta: 'Cuttack' },
-  { value: 'CDA Sector 9', label: 'CDA Sector 9', meta: 'Cuttack' },
-  { value: 'Grand Road', label: 'Grand Road', meta: 'Puri' },
-  { value: 'Penthakata', label: 'Penthakata', meta: 'Puri' },
-  { value: 'Gopalpur Road', label: 'Gopalpur Road', meta: 'Berhampur' },
-  { value: 'Civil Township', label: 'Civil Township', meta: 'Rourkela' },
-  { value: 'Ainthapali', label: 'Ainthapali', meta: 'Sambalpur' },
-]
 const CODE_OPTIONS = [
   { value: '+91', label: 'India', short: '+91', meta: '+91' },
   { value: '+1', label: 'United States', short: '+1', meta: '+1' },
@@ -217,6 +201,13 @@ const PAGE_SIZE_OPTIONS = [5, 10, 20, 50].map((n) => ({ value: n, label: String(
 
 const MAX_SIZE = 2 * 1024 * 1024
 const ALLOWED = ['image/jpeg', 'image/png', 'image/webp']
+const API_ORIGIN = import.meta.env.VITE_API_URL.replace(/\/api\/?$/, '')
+
+const resolveImageUrl = (img) => {
+  if (!img) return ''
+  if (img.startsWith('http') || img.startsWith('data:') || img.startsWith('blob:')) return img
+  return `${API_ORIGIN}${img.startsWith('/') ? '' : '/'}${img}`
+}
 
 /* Login ID: starts with a letter, 4–20 chars, letters / numbers / . / _ */
 const LOGIN_ID_RE = /^[a-z][a-z0-9._]{3,19}$/
@@ -235,39 +226,8 @@ const EMPTY_FORM = {
   password: '',
   confirmPassword: '',
   image: '',
+  imageFile: null,
 }
-
-/* Demo data (replace with your API data).
-   NOTE: demo passwords are kept in plain text only for this front-end demo.
-   In a real project, send the password to your server over HTTPS and store only a hash. */
-const SEED = [
-  ['Rahul Sharma', '9876543210', 'Bhubaneswar', 'Saheed Nagar', 'Active'],
-  ['Amit Kumar', '9123456780', 'Bhubaneswar', 'Patia', 'Inactive'],
-  ['Priya Das', '9437012345', 'Cuttack', 'Buxi Bazaar', 'Active'],
-  ['Sanjay Nayak', '9861098610', 'Puri', 'Grand Road', 'Active'],
-  ['Rohit Mishra', '9040123456', 'Bhubaneswar', 'Jaydev Vihar', 'Active'],
-  ['Deepak Sahoo', '9348765432', 'Cuttack', 'CDA Sector 9', 'Inactive'],
-  ['Manoj Behera', '9777012345', 'Berhampur', 'Gopalpur Road', 'Active'],
-  ['Suresh Patra', '9556677889', 'Rourkela', 'Civil Township', 'Active'],
-  ['Anil Panda', '9658123456', 'Bhubaneswar', 'Nayapalli', 'Inactive'],
-  ['Vikash Singh', '9090909090', 'Sambalpur', 'Ainthapali', 'Active'],
-  ['Kiran Jena', '9437654321', 'Puri', 'Penthakata', 'Active'],
-  ['Nitin Rout', '9861234567', 'Cuttack', 'Buxi Bazaar', 'Active'],
-]
-const INITIAL_BOYS = SEED.map(([name, phone, city, location, status], i) => ({
-  id: i + 1,
-  name,
-  countryCode: '+91',
-  phone,
-  email: i % 4 === 1 ? '' : `${name.toLowerCase().replace(/\s+/g, '.')}@example.com`,
-  address: `${i + 10}, Station Road, ${city}`,
-  city,
-  location,
-  status,
-  loginId: name.split(' ')[0].toLowerCase() + (101 + i),
-  password: 'Welcome@123',
-  image: '',
-}))
 
 /* ================= Helpers ================= */
 const getRules = (pw) => ({
@@ -322,7 +282,7 @@ const validate = (v, { boys = [], editId = null, isEdit = false } = {}) => {
   const lid = v.loginId.trim().toLowerCase()
   if (!lid) e.loginId = 'Login ID is required'
   else if (!LOGIN_ID_RE.test(lid)) e.loginId = 'Use 4–20 characters: letters, numbers, . or _ (start with a letter)'
-  else if (boys.some((b) => b.id !== editId && b.loginId.toLowerCase() === lid)) {
+  else if (boys.some((b) => b._id !== editId && (b.loginId || '').toLowerCase() === lid)) {
     e.loginId = 'This Login ID is already taken'
   }
 
@@ -683,14 +643,16 @@ const Dropdown = ({
 }
 
 /* ================= Small shared pieces ================= */
-const Avatar = ({ name, image, size = 'md' }) =>
-  image ? (
-    <img className={`AddDeliveryBoy__avatar AddDeliveryBoy__avatar--${size}`} src={image} alt={name} />
+const Avatar = ({ name, image, size = 'md' }) => {
+  const src = resolveImageUrl(image)
+  return src ? (
+    <img className={`AddDeliveryBoy__avatar AddDeliveryBoy__avatar--${size}`} src={src} alt={name} />
   ) : (
     <span className={`AddDeliveryBoy__avatar AddDeliveryBoy__avatar--${size} AddDeliveryBoy__avatar--text`}>
       {initials(name) || '?'}
     </span>
   )
+}
 
 const Field = ({ id, label, required, icon, error, hint, full, children }) => (
   <div className={`AddDeliveryBoy__field ${full ? 'AddDeliveryBoy__field--full' : ''}`}>
@@ -736,39 +698,31 @@ const PasswordInput = ({ id, value, onChange, placeholder, error, show, onToggle
   </div>
 )
 
-const ImageUploader = ({ inputId, value, onSelect, onRemove, error }) => {
+const ImageUploader = ({ inputId, value, name = '', onSelect, onRemove, error }) => {
   const [dragOver, setDragOver] = useState(false)
   const inputRef = useRef(null)
+  const previewSrc = resolveImageUrl(value)
 
   const handleFiles = (files) => {
     if (files && files[0]) onSelect(files[0])
   }
 
   return (
-    <div className="AddDeliveryBoy__upload-panel">
+    <div className="AddDeliveryBoy__upload-panel AddDeliveryBoy__avatar-card">
       <div className="AddDeliveryBoy__upload-head">
         <div className="AddDeliveryBoy__upload-head-icon">
-          <ImageIcon size={26} />
+          <ImageIcon size={24} />
         </div>
         <div className="AddDeliveryBoy__upload-head-text">
-          <h3 className="AddDeliveryBoy__upload-title">Upload Profile Image</h3>
-          <p className="AddDeliveryBoy__upload-sub">Choose an attractive image for your delivery boy</p>
+          <h3 className="AddDeliveryBoy__upload-title">Rider Profile Photo</h3>
+          <p className="AddDeliveryBoy__upload-sub">Upload or drop a clear headshot</p>
         </div>
       </div>
 
       <div
-        className={`AddDeliveryBoy__dropzone ${dragOver ? 'AddDeliveryBoy__dropzone--over' : ''} ${
-          error ? 'AddDeliveryBoy__dropzone--error' : ''
+        className={`AddDeliveryBoy__avatar-drop ${dragOver ? 'AddDeliveryBoy__avatar-drop--over' : ''} ${
+          error ? 'AddDeliveryBoy__avatar-drop--error' : ''
         }`}
-        role="button"
-        tabIndex={0}
-        onClick={() => inputRef.current && inputRef.current.click()}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault()
-            inputRef.current && inputRef.current.click()
-          }
-        }}
         onDragOver={(e) => {
           e.preventDefault()
           setDragOver(true)
@@ -792,30 +746,51 @@ const ImageUploader = ({ inputId, value, onSelect, onRemove, error }) => {
           }}
         />
 
-        {value ? (
-          <div className="AddDeliveryBoy__preview">
-            <img className="AddDeliveryBoy__preview-img" src={value} alt="Profile preview" />
+        <div
+          className="AddDeliveryBoy__avatar-ring"
+          role="button"
+          tabIndex={0}
+          onClick={() => inputRef.current && inputRef.current.click()}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault()
+              inputRef.current && inputRef.current.click()
+            }
+          }}
+        >
+          {previewSrc ? (
+            <img className="AddDeliveryBoy__avatar-photo" src={previewSrc} alt="Profile preview" />
+          ) : (
+            <div className="AddDeliveryBoy__avatar-placeholder">
+              {initials(name) || <UserIcon size={40} />}
+            </div>
+          )}
+          <span className="AddDeliveryBoy__camera-badge" title="Change photo">
+            <CloudUpload size={16} />
+          </span>
+        </div>
+
+        <div className="AddDeliveryBoy__avatar-meta">
+          <span className="AddDeliveryBoy__avatar-hint">JPG, PNG, WEBP &bull; Max 2MB</span>
+          <div className="AddDeliveryBoy__avatar-btns">
             <button
               type="button"
-              className="AddDeliveryBoy__preview-remove"
-              aria-label="Remove image"
-              onClick={(e) => {
-                e.stopPropagation()
-                onRemove()
-              }}
+              className="AddDeliveryBoy__avatar-choose"
+              onClick={() => inputRef.current && inputRef.current.click()}
             >
-              <CloseIcon size={14} />
+              {previewSrc ? 'Change Photo' : 'Choose Photo'}
             </button>
+            {previewSrc && (
+              <button
+                type="button"
+                className="AddDeliveryBoy__avatar-clear"
+                onClick={onRemove}
+              >
+                Remove
+              </button>
+            )}
           </div>
-        ) : (
-          <>
-            <span className="AddDeliveryBoy__cloud">
-              <CloudUpload size={64} />
-            </span>
-            <p className="AddDeliveryBoy__drop-title">Click to upload or drag and drop</p>
-            <p className="AddDeliveryBoy__drop-note">Supports: JPG, PNG, WEBP | Max Size: 2MB</p>
-          </>
-        )}
+        </div>
       </div>
       {error && (
         <p className="AddDeliveryBoy__error" role="alert">
@@ -837,6 +812,7 @@ const DeliveryBoyFields = ({
   onRemoveImage,
   isEdit = false,
   isIdTaken,
+  locationOptions = [],
 }) => {
   const [reveal, setReveal] = useState(false)
 
@@ -872,6 +848,7 @@ const DeliveryBoyFields = ({
       <ImageUploader
         inputId={`${prefix}-image`}
         value={values.image}
+        name={values.name}
         onSelect={onImage}
         onRemove={onRemoveImage}
         error={imageError}
@@ -956,11 +933,11 @@ const DeliveryBoyFields = ({
           <Dropdown
             id={`${prefix}-location`}
             value={values.location}
-            options={LOCATION_OPTIONS}
+            options={locationOptions}
             onChange={(v) => {
               setField('location', v)
               /* auto-fill the city when it is still empty */
-              const opt = LOCATION_OPTIONS.find((o) => o.value === v)
+              const opt = locationOptions.find((o) => o.value === v)
               if (opt && !values.city.trim()) setField('city', opt.meta)
             }}
             placeholder="Select Location"
@@ -1251,7 +1228,9 @@ const Pagination = ({ page, totalPages, total, from, to, pageSize, onPage, onPag
 
 /* ================= Main component ================= */
 const AddDeliveryBoy = () => {
-  const [boys, setBoys] = useState(INITIAL_BOYS)
+  const [boys, setBoys] = useState([])
+  const [locationOptions, setLocationOptions] = useState([])
+  const [submitting, setSubmitting] = useState(false)
   const [form, setForm] = useState(EMPTY_FORM)
   const [errors, setErrors] = useState({})
   const [imageError, setImageError] = useState('')
@@ -1260,16 +1239,41 @@ const AddDeliveryBoy = () => {
   const [pageSize, setPageSize] = useState(5)
 
   const [viewing, setViewing] = useState(null)
-  const [editing, setEditing] = useState(null) // { id, values }
-  const [editErrors, setEditErrors] = useState({})
-  const [editImageError, setEditImageError] = useState('')
+  const [editingId, setEditingId] = useState(null)
   const [deleting, setDeleting] = useState(null)
 
   const [toast, setToast] = useState('')
+  const formRef = useRef(null)
   const tableRef = useRef(null)
   const toastTimer = useRef(null)
 
   useEffect(() => () => clearTimeout(toastTimer.current), [])
+
+  useEffect(() => {
+    fetch(`${import.meta.env.VITE_API_URL}/delivery-boys`)
+      .then((r) => r.json())
+      .then((res) => {
+        if (res.success && Array.isArray(res.data)) setBoys(res.data)
+      })
+      .catch(() => {})
+
+    fetch(`${import.meta.env.VITE_API_URL}/locations`)
+      .then((r) => r.json())
+      .then((res) => {
+        if (res.success && Array.isArray(res.data)) {
+          setLocationOptions(
+            res.data
+              .filter((l) => l.name)
+              .map((l) => ({
+                value: l.place || l.name,
+                label: l.name,
+                meta: l.city || '',
+              }))
+          )
+        }
+      })
+      .catch(() => {})
+  }, [])
 
   const showToast = (msg) => {
     setToast(msg)
@@ -1279,7 +1283,7 @@ const AddDeliveryBoy = () => {
 
   /* is this Login ID used by someone else? */
   const isIdTakenBy = (selfId) => (loginId) =>
-    boys.some((b) => b.id !== selfId && b.loginId.toLowerCase() === loginId.toLowerCase())
+    boys.some((b) => b._id !== selfId && (b.loginId || '').toLowerCase() === loginId.toLowerCase())
 
   /* ---- Pagination ---- */
   const total = boys.length
@@ -1316,99 +1320,112 @@ const AddDeliveryBoy = () => {
       ...(key === 'password' ? { confirmPassword: undefined } : {}),
     }))
   }
-  const handleImage = async (file) => {
-    try {
-      const data = await readImage(file)
-      setImageError('')
-      setForm((f) => ({ ...f, image: data }))
-    } catch (err) {
-      setImageError(err.message)
+  const handleImage = (file) => {
+    if (!file) return
+    if (!ALLOWED.includes(file.type)) {
+      setImageError('Only JPG, PNG or WEBP images are allowed')
+      return
     }
+    if (file.size > MAX_SIZE) {
+      setImageError('Image must be 2MB or smaller')
+      return
+    }
+    setImageError('')
+    setForm((f) => ({ ...f, image: URL.createObjectURL(file), imageFile: file, removeImage: false }))
   }
   const handleReset = () => {
     setForm(EMPTY_FORM)
+    setEditingId(null)
     setErrors({})
     setImageError('')
   }
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    const errs = validate(form, { boys })
+    if (submitting) return
+    const isEdit = Boolean(editingId)
+    const errs = validate(form, { boys, editId: editingId, isEdit })
     setErrors(errs)
     if (Object.keys(errs).length) return
-    // eslint-disable-next-line no-unused-vars
-    const { confirmPassword, ...data } = form
-    setBoys((list) => [
-      ...list,
-      { ...data, id: Date.now(), name: form.name.trim(), loginId: form.loginId.trim().toLowerCase() },
-    ]) // added at the bottom
-    setPage(Math.ceil((boys.length + 1) / pageSize)) // jump to the page that shows the new row
-    handleReset()
-    showToast('Delivery boy added successfully')
-    setTimeout(() => tableRef.current && tableRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80)
-  }
 
-  /* ---- Edit popup ---- */
-  const openEdit = (boy) => {
-    // password fields start blank: leaving them blank keeps the current password
-    setEditing({ id: boy.id, values: { ...boy, password: '', confirmPassword: '' } })
-    setEditErrors({})
-    setEditImageError('')
-  }
-  const setEditField = (key, val) => {
-    setEditing((s) => ({ ...s, values: { ...s.values, [key]: val } }))
-    setEditErrors((e) => ({
-      ...e,
-      [key]: undefined,
-      ...(key === 'password' ? { confirmPassword: undefined } : {}),
-    }))
-  }
-  const handleEditImage = async (file) => {
+    const fd = new FormData()
+    fd.append('name', form.name.trim())
+    fd.append('countryCode', form.countryCode)
+    fd.append('phone', form.phone.trim())
+    fd.append('email', (form.email || '').trim())
+    fd.append('address', (form.address || '').trim())
+    fd.append('city', (form.city || '').trim())
+    fd.append('location', (form.location || '').trim())
+    fd.append('status', form.status)
+    fd.append('loginId', form.loginId.trim().toLowerCase())
+    if (form.password) fd.append('password', form.password)
+    if (form.imageFile) fd.append('image', form.imageFile)
+    else if (isEdit && form.removeImage) fd.append('removeImage', 'true')
+
     try {
-      const data = await readImage(file)
-      setEditImageError('')
-      setEditField('image', data)
+      setSubmitting(true)
+      const url = isEdit
+        ? `${import.meta.env.VITE_API_URL}/delivery-boys/${editingId}`
+        : `${import.meta.env.VITE_API_URL}/delivery-boys`
+      const method = isEdit ? 'PUT' : 'POST'
+      const res = await fetch(url, { method, body: fd })
+      const json = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(json.message || 'Could not save delivery boy')
+
+      if (isEdit) {
+        setBoys((list) => list.map((b) => (b._id === editingId ? json.data : b)))
+        handleReset()
+        showToast('Delivery boy updated successfully')
+      } else {
+        setBoys((list) => [json.data, ...list])
+        setPage(1)
+        handleReset()
+        showToast('Delivery boy added successfully')
+        setTimeout(() => tableRef.current && tableRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80)
+      }
     } catch (err) {
-      setEditImageError(err.message)
+      showToast(err.message || 'Could not save delivery boy')
+    } finally {
+      setSubmitting(false)
     }
   }
-  const closeEdit = useCallback(() => setEditing(null), [])
-  const handleEditSave = (e) => {
-    e.preventDefault()
-    const errs = validate(editing.values, { boys, editId: editing.id, isEdit: true })
-    setEditErrors(errs)
-    if (Object.keys(errs).length) return
-    // eslint-disable-next-line no-unused-vars
-    const { confirmPassword, ...data } = editing.values
-    setBoys((list) =>
-      list.map((b) =>
-        b.id === editing.id
-          ? {
-              ...data,
-              id: b.id,
-              name: data.name.trim(),
-              loginId: data.loginId.trim().toLowerCase(),
-              password: data.password || b.password, // blank = keep current password
-            }
-          : b
-      )
-    )
-    setEditing(null)
-    showToast('Delivery boy updated successfully')
+
+  /* ---- Edit in top form ---- */
+  const openEdit = (boy) => {
+    setEditingId(boy._id)
+    setForm({
+      ...EMPTY_FORM,
+      ...boy,
+      password: '',
+      confirmPassword: '',
+      imageFile: null,
+      removeImage: false,
+    })
+    setErrors({})
+    setImageError('')
+    setTimeout(() => formRef.current && formRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' }), 40)
   }
 
   /* ---- View / Delete popups ---- */
   const closeView = useCallback(() => setViewing(null), [])
   const closeDelete = useCallback(() => setDeleting(null), [])
-  const confirmDelete = () => {
-    setBoys((list) => list.filter((b) => b.id !== deleting.id))
-    setDeleting(null)
-    showToast('Delivery boy deleted')
+  const confirmDelete = async () => {
+    try {
+      const res = await fetch(`${import.meta.env.VITE_API_URL}/delivery-boys/${deleting._id}`, {
+        method: 'DELETE',
+      })
+      if (!res.ok) throw new Error('Could not delete delivery boy')
+      setBoys((list) => list.filter((b) => b._id !== deleting._id))
+      setDeleting(null)
+      showToast('Delivery boy deleted')
+    } catch (err) {
+      showToast(err.message || 'Could not delete delivery boy')
+    }
   }
 
   return (
     <div className="AddDeliveryBoy">
-      {/* ================= Add form card ================= */}
-      <form className="AddDeliveryBoy__card" onSubmit={handleSubmit} noValidate autoComplete="off">
+      {/* ================= Add / Edit form card ================= */}
+      <form ref={formRef} className="AddDeliveryBoy__card" onSubmit={handleSubmit} noValidate autoComplete="off">
         <DeliveryBoyFields
           prefix="add"
           values={form}
@@ -1416,18 +1433,26 @@ const AddDeliveryBoy = () => {
           imageError={imageError}
           setField={setField}
           onImage={handleImage}
-          onRemoveImage={() => setField('image', '')}
-          isIdTaken={isIdTakenBy(null)}
+          onRemoveImage={() => setForm((f) => ({ ...f, image: '', imageFile: null, removeImage: true }))}
+          isEdit={Boolean(editingId)}
+          isIdTaken={isIdTakenBy(editingId)}
+          locationOptions={locationOptions}
         />
 
         <div className="AddDeliveryBoy__footer">
           <button type="button" className="AddDeliveryBoy__btn AddDeliveryBoy__btn--outline" onClick={handleReset}>
             <ResetIcon size={20} />
-            Reset Form
+            {editingId ? 'Cancel Edit' : 'Reset Form'}
           </button>
-          <button type="submit" className="AddDeliveryBoy__btn AddDeliveryBoy__btn--primary">
+          <button type="submit" className="AddDeliveryBoy__btn AddDeliveryBoy__btn--primary" disabled={submitting}>
             <SendIcon size={20} />
-            Add Delivery Boy
+            {submitting
+              ? editingId
+                ? 'Updating...'
+                : 'Adding...'
+              : editingId
+                ? 'Update Delivery Boy'
+                : 'Add Delivery Boy'}
           </button>
         </div>
       </form>
@@ -1470,7 +1495,7 @@ const AddDeliveryBoy = () => {
                 </tr>
               )}
               {pageRows.map((b, i) => (
-                <tr className="AddDeliveryBoy__tr" key={b.id}>
+                <tr className="AddDeliveryBoy__tr" key={b._id}>
                   <td data-label="#" className="AddDeliveryBoy__td AddDeliveryBoy__td--num">
                     {startIdx + i + 1}
                   </td>
@@ -1642,36 +1667,6 @@ const AddDeliveryBoy = () => {
               Edit
             </button>
           </div>
-        </Modal>
-      )}
-
-      {/* ================= Edit popup ================= */}
-      {editing && (
-        <Modal title="Edit Delivery Boy" icon={<EditIcon size={20} />} tone="orange" size="lg" onClose={closeEdit}>
-          <form onSubmit={handleEditSave} noValidate autoComplete="off" className="AddDeliveryBoy__edit-form">
-            <div className="AddDeliveryBoy__modal-body AddDeliveryBoy__modal-body--form">
-              <DeliveryBoyFields
-                prefix="edit"
-                values={editing.values}
-                errors={editErrors}
-                imageError={editImageError}
-                setField={setEditField}
-                onImage={handleEditImage}
-                onRemoveImage={() => setEditField('image', '')}
-                isEdit
-                isIdTaken={isIdTakenBy(editing.id)}
-              />
-            </div>
-            <div className="AddDeliveryBoy__modal-foot">
-              <button type="button" className="AddDeliveryBoy__btn AddDeliveryBoy__btn--outline" onClick={closeEdit}>
-                Cancel
-              </button>
-              <button type="submit" className="AddDeliveryBoy__btn AddDeliveryBoy__btn--primary">
-                <CheckIcon size={18} />
-                Save Changes
-              </button>
-            </div>
-          </form>
         </Modal>
       )}
 

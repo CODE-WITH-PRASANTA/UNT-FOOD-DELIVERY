@@ -173,22 +173,55 @@ const CartMain = ({ onCheckout }) => {
     return Object.keys(e).length === 0
   }
 
-  const placeOrder = (ev) => {
+  const placeOrder = async (ev) => {
     ev.preventDefault()
     if (!validate()) return
     setStep('processing')
-    const order = {
-      id: `FD${Date.now().toString().slice(-8)}`,
-      items: items.map(({ id, name, qty, price }) => ({ id, name, qty, price })),
-      customer: form,
-      totals,
-      coupon: coupon?.code || null,
-    }
-    timerRef.current = setTimeout(() => {
+    try {
+      const token =
+        localStorage.getItem('unt_user_token') || sessionStorage.getItem('unt_user_token')
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/orders`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          customerName: form.name.trim(),
+          customerPhone: form.phone.trim(),
+          deliveryAddress: form.address.trim(),
+          paymentMethod: form.payment.toUpperCase(),
+          items: items.map(({ id, name, qty, price, img }) => ({
+            foodId: String(id),
+            name,
+            qty,
+            price,
+            image: img || '',
+          })),
+          subtotal: totals.subtotal,
+          discount: totals.discount,
+          deliveryFee: totals.delivery,
+          tax: totals.taxes,
+          totalAmount: totals.total,
+          couponCode: coupon?.code || '',
+        }),
+      })
+      const res = await response.json().catch(() => ({}))
+      if (!response.ok) throw new Error(res.message || 'Could not place order.')
+      const order = {
+        id: res.data?.orderNumber || res.data?._id || `FD${Date.now().toString().slice(-8)}`,
+        items: items.map(({ id, name, qty, price }) => ({ id, name, qty, price })),
+        customer: form,
+        totals,
+        coupon: coupon?.code || null,
+      }
       setOrderInfo(order)
       setStep('success')
       if (typeof onCheckout === 'function') onCheckout(order)
-    }, 1800)
+    } catch (err) {
+      setErrors({ address: err.message || 'Could not place order. Please try again.' })
+      setStep('form')
+    }
   }
 
   const finish = () => {

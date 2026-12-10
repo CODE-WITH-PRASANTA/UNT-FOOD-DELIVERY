@@ -249,54 +249,57 @@ const Account = ({ onAuthSuccess }) => {
     if (!validate()) return
 
     setLoading(true)
-    await wait(700) // simulate network request
     const email = form.email.trim().toLowerCase()
-    const users = readUsers()
-    const existing = users.find((u) => u.email === email)
 
-    if (mode === 'register') {
-      if (existing) {
-        setErrors({ email: 'An account with this email already exists.' })
-      } else {
-        const newUser = {
-          name: form.name.trim(),
-          email,
-          password: fakeHash(form.password),
-          provider: 'email',
-        }
-        writeUsers([...users, newUser])
+    try {
+      if (mode === 'register') {
+        const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: form.name.trim(),
+            email,
+            password: form.password,
+          }),
+        })
+        const res = await response.json().catch(() => ({}))
+        if (!response.ok) throw new Error(res.message || 'Registration failed.')
+        if (res.token) localStorage.setItem('unt_user_token', res.token)
         finishAuth(
-          { name: newUser.name, email, provider: 'email' },
+          { ...res.user, provider: 'email' },
           true,
           'Account created successfully!'
         )
-      }
-    } else if (mode === 'login') {
-      if (!existing || existing.provider === 'google-only') {
-        setErrors({ email: 'No account found with this email.' })
-      } else if (existing.password !== fakeHash(form.password)) {
-        setErrors({ password: 'Incorrect password. Please try again.' })
-      } else {
+      } else if (mode === 'login') {
+        const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password: form.password }),
+        })
+        const res = await response.json().catch(() => ({}))
+        if (!response.ok) throw new Error(res.message || 'Login failed.')
+        if (res.token) {
+          if (remember) localStorage.setItem('unt_user_token', res.token)
+          else sessionStorage.setItem('unt_user_token', res.token)
+        }
         if (remember) localStorage.setItem(REMEMBER_KEY, email)
         else localStorage.removeItem(REMEMBER_KEY)
         finishAuth(
-          { name: existing.name, email, provider: 'email' },
+          { ...res.user, provider: 'email' },
           remember,
-          `Welcome back, ${existing.name}!`
+          `Welcome back, ${res.user.name}!`
         )
-      }
-    } else {
-      // forgot password
-      if (!existing) {
-        setErrors({ email: 'No account found with this email.' })
       } else {
         setAlert({
           type: 'success',
-          text: `A password reset link has been sent to ${email}.`,
+          text: `If an account exists for ${email}, a password reset link has been sent.`,
         })
       }
+    } catch (err) {
+      setAlert({ type: 'error', text: err.message || 'Authentication failed. Please try again.' })
+    } finally {
+      setLoading(false)
     }
-    setLoading(false)
   }
 
   const handleGoogle = async () => {

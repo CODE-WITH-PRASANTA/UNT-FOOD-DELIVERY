@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import "./HireResturant.css";
 
 /* =====================================================
@@ -78,19 +79,6 @@ const COUNTRY_CODES = [
   { value: "+65", label: "+65", sub: "Singapore", flag: "🇸🇬" },
   { value: "+880", label: "+880", sub: "Bangladesh", flag: "🇧🇩" },
   { value: "+977", label: "+977", sub: "Nepal", flag: "🇳🇵" },
-];
-
-const CATEGORIES = [
-  { value: "north-indian", label: "North Indian", sub: "Curries, tandoor, breads", flag: "🍛" },
-  { value: "south-indian", label: "South Indian", sub: "Dosa, idli, meals", flag: "🥞" },
-  { value: "chinese", label: "Chinese", sub: "Noodles, manchurian, rice", flag: "🥡" },
-  { value: "fast-food", label: "Fast Food", sub: "Burgers, fries, wraps", flag: "🍔" },
-  { value: "pizza-italian", label: "Pizza & Italian", sub: "Pizza, pasta, garlic bread", flag: "🍕" },
-  { value: "biryani", label: "Biryani", sub: "Dum biryani & kebabs", flag: "🍚" },
-  { value: "bakery-desserts", label: "Bakery & Desserts", sub: "Cakes, pastries, sweets", flag: "🍰" },
-  { value: "cafe-beverages", label: "Cafe & Beverages", sub: "Coffee, shakes, snacks", flag: "☕" },
-  { value: "street-food", label: "Street Food", sub: "Chaat, rolls, momos", flag: "🌮" },
-  { value: "healthy", label: "Healthy & Salads", sub: "Bowls, salads, juices", flag: "🥗" },
 ];
 
 const FONT_SIZES = [12, 14, 16, 18, 20, 24, 28, 32].map((n) => ({
@@ -208,54 +196,51 @@ const generatePassword = () => {
   return chars.join("");
 };
 
-const validate = (f, files) => {
+const validate = (f) => {
   const e = {};
-  if (!f.restaurantName.trim()) e.restaurantName = "Restaurant name is required";
-  if (!f.ownerName.trim()) e.ownerName = "Owner name is required";
-  if (!f.supportNumber) e.supportNumber = "Support number is required";
-  else if (!/^\d{10}$/.test(f.supportNumber)) e.supportNumber = "Enter a valid 10 digit number";
-  if (!f.email.trim()) e.email = "Email address is required";
-  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email)) e.email = "Enter a valid email address";
-  if (!f.category) e.category = "Please select a category";
-  if (!f.address.trim()) e.address = "Restaurant address is required";
-  else if (f.address.trim().length < 10) e.address = "Please enter the full address";
-  if (!f.city.trim()) e.city = "City is required";
-  if (!f.pinCode) e.pinCode = "Pin code is required";
-  else if (!/^\d{6}$/.test(f.pinCode)) e.pinCode = "Enter a valid 6 digit pin code";
-  if (countWords(f.description) === 0) e.description = "Description is required";
-  else if (countWords(f.description) < 5) e.description = "Write at least 5 words";
-
-  if (!f.fssaiNumber) e.fssaiNumber = "FSSAI licence number is required";
-  else if (!/^\d{14}$/.test(f.fssaiNumber)) e.fssaiNumber = "FSSAI number must be 14 digits";
-  if (!f.gstNumber) e.gstNumber = "GST number is required";
-  else if (!/^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(f.gstNumber))
-    e.gstNumber = "Enter a valid 15 character GST number";
-  if (!f.panNumber) e.panNumber = "PAN is required";
-  else if (!/^[A-Z]{5}\d{4}[A-Z]$/.test(f.panNumber)) e.panNumber = "Enter a valid PAN (ABCDE1234F)";
-  if (!f.bankDetails) e.bankDetails = "Bank account number is required";
-  else if (!/^\d{9,18}$/.test(f.bankDetails)) e.bankDetails = "Account number must be 9 to 18 digits";
-  if (!f.accountHolder.trim()) e.accountHolder = "Account holder name is required";
-  if (!f.ifscCode) e.ifscCode = "IFSC code is required";
-  else if (!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(f.ifscCode)) e.ifscCode = "Enter a valid IFSC (e.g. SBIN0001234)";
-
-  UPLOADS.forEach((u) => {
-    if (!files[u.name]) e[u.name] = "This document is required";
-  });
-
-  /* ---- Login credentials ---- */
-  if (!f.loginId) e.loginId = "Login ID is required";
-  else if (!LOGIN_ID_RE.test(f.loginId))
-    e.loginId = "Use 4–20 characters: letters, numbers, . or _ (start with a letter)";
-  else if (RESERVED_IDS.includes(f.loginId)) e.loginId = "This Login ID is not available, try another";
-
-  if (!f.password) e.password = "Password is required";
-  else if (f.password.length < MIN_PASSWORD) e.password = `Use at least ${MIN_PASSWORD} characters`;
-  else if (!getRules(f.password, f.loginId).mix) e.password = "Include at least one letter and one number";
-  else if (!getRules(f.password, f.loginId).noId) e.password = "Password must not contain the Login ID";
-
-  if (!f.confirmPassword) e.confirmPassword = "Please confirm the password";
-  else if (f.password && f.confirmPassword !== f.password) e.confirmPassword = "Passwords do not match";
-
+  if (f.supportNumber && !/^\d{10}$/.test(f.supportNumber)) {
+    e.supportNumber = "Enter a valid 10 digit number";
+  }
+  if (f.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email)) {
+    e.email = "Enter a valid email address";
+  }
+  if (f.pinCode && !/^\d{6}$/.test(f.pinCode)) {
+    e.pinCode = "Enter a valid 6 digit pin code";
+  }
+  if (f.fssaiNumber && !/^\d{14}$/.test(f.fssaiNumber)) {
+    e.fssaiNumber = "FSSAI number must be 14 digits";
+  }
+  if (f.gstNumber && !/^[A-Z0-9]{15}$/.test(f.gstNumber)) {
+    e.gstNumber = "GST number must be 15 alphanumeric characters";
+  }
+  if (f.panNumber && !/^[A-Z]{5}\d{4}[A-Z]$/.test(f.panNumber)) {
+    e.panNumber = "Enter a valid PAN (ABCDE1234F)";
+  }
+  if (f.bankDetails && !/^\d{9,18}$/.test(f.bankDetails)) {
+    e.bankDetails = "Account number must be 9 to 18 digits";
+  }
+  if (f.ifscCode && !/^[A-Z]{4}0[A-Z0-9]{6}$/.test(f.ifscCode)) {
+    e.ifscCode = "Enter a valid IFSC (e.g. SBIN0001234)";
+  }
+  if (f.loginId) {
+    if (!LOGIN_ID_RE.test(f.loginId)) {
+      e.loginId = "Use 4–20 characters: letters, numbers, . or _ (start with a letter)";
+    } else if (RESERVED_IDS.includes(f.loginId)) {
+      e.loginId = "This Login ID is not available, try another";
+    }
+  }
+  if (f.password || f.confirmPassword) {
+    if (f.password && f.password.length < MIN_PASSWORD) {
+      e.password = `Use at least ${MIN_PASSWORD} characters`;
+    } else if (f.password && !getRules(f.password, f.loginId).mix) {
+      e.password = "Include at least one letter and one number";
+    } else if (f.password && !getRules(f.password, f.loginId).noId) {
+      e.password = "Password must not contain the Login ID";
+    }
+    if (f.password && f.confirmPassword !== f.password) {
+      e.confirmPassword = "Passwords do not match";
+    }
+  }
   return e;
 };
 
@@ -430,7 +415,6 @@ const HireResturantLabel = ({ icon, text, htmlFor }) => (
   <label className="HireResturant-label" htmlFor={htmlFor}>
     <Icon name={icon} size={16} className="HireResturant-labelIcon" />
     <span>{text}</span>
-    <span className="HireResturant-required">*</span>
   </label>
 );
 
@@ -961,14 +945,92 @@ const HireResturantEditor = ({ value, onChange, error, resetKey }) => {
    Main component
    ===================================================== */
 const HireResturant = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+
+  const editFromState = location.state?.restaurant || null;
+  const editIdFromQuery = searchParams.get("id");
+  const editingId = editFromState?._id || editIdFromQuery || null;
+  const isEdit = Boolean(editingId);
+
+  const [categories, setCategories] = useState([]);
   const [form, setForm] = useState(INITIAL_FORM);
   const [files, setFiles] = useState(INITIAL_FILES);
+  const [existingDocs, setExistingDocs] = useState({});
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(null);
   const [toast, setToast] = useState(null);
   const [resetKey, setResetKey] = useState(0);
   const rootRef = useRef(null);
+
+  useEffect(() => {
+    fetch(`${import.meta.env.VITE_API_URL}/categories`)
+      .then((res) => res.json())
+      .then((json) => {
+        if (json.success && Array.isArray(json.data)) {
+          setCategories(
+            json.data
+              .filter((c) => c.status !== "inactive")
+              .map((c) => ({
+                value: c.name,
+                label: c.name,
+                sub: c.subtitle || "",
+                flag: c.emoji || "",
+              }))
+          );
+        }
+      })
+      .catch(() => setCategories([]));
+  }, []);
+
+  useEffect(() => {
+    const populate = (r) => {
+      if (!r) return;
+      setForm({
+        restaurantName: r.restaurantName || "",
+        ownerName: r.ownerName || "",
+        countryCode: r.countryCode || "+91",
+        supportNumber: (r.supportNumber || "").replace(/^\+\d{1,3}/, "").slice(-10),
+        email: r.email || "",
+        category: r.category || "",
+        address: r.address || "",
+        city: r.city || "",
+        pinCode: r.pinCode || "",
+        description: r.description || "",
+        fssaiNumber: r.fssaiNumber || "",
+        gstNumber: r.gstNumber || "",
+        panNumber: r.panNumber || "",
+        bankDetails: r.bankDetails || "",
+        accountHolder: r.accountHolder || "",
+        ifscCode: r.ifscCode || "",
+        loginId: r.loginId || "",
+        password: "",
+        confirmPassword: "",
+      });
+      setExistingDocs({
+        fssaiDoc: r.fssaiDoc || "",
+        gstDoc: r.gstDoc || "",
+        panDoc: r.panDoc || "",
+        bankDoc: r.bankDoc || "",
+      });
+      setResetKey((k) => k + 1);
+    };
+
+    if (editFromState) {
+      populate(editFromState);
+      return;
+    }
+    if (editIdFromQuery) {
+      fetch(`${import.meta.env.VITE_API_URL}/restaurants/${editIdFromQuery}`)
+        .then((res) => res.json())
+        .then((json) => {
+          if (json.success && json.data) populate(json.data);
+        })
+        .catch(() => {});
+    }
+  }, [editFromState, editIdFromQuery]);
 
   useEffect(() => {
     if (!toast) return undefined;
@@ -1046,7 +1108,7 @@ const HireResturant = () => {
     e.preventDefault();
     if (submitting) return;
 
-    const errs = validate(form, files);
+    const errs = validate(form);
     setErrors(errs);
     if (Object.keys(errs).length) {
       setToast({ type: "error", text: "Please fix the highlighted fields and try again." });
@@ -1057,25 +1119,31 @@ const HireResturant = () => {
     setSubmitting(true);
     try {
       const payload = new FormData();
-      /* confirmPassword is only for the form, it is never sent */
       Object.entries(form).forEach(([k, v]) => {
-        if (k !== "confirmPassword") payload.append(k, v);
+        if (k === "confirmPassword") return;
+        if (k === "password" && !v && isEdit) return;
+        payload.append(k, v);
       });
-      payload.set("supportNumber", `${form.countryCode}${form.supportNumber}`);
-      Object.entries(files).forEach(([k, f]) => payload.append(k, f));
+      Object.entries(files).forEach(([k, f]) => {
+        if (f) payload.append(k, f);
+      });
 
-      /* ---- Replace this block with your real API call ----
-         Send over HTTPS only. Your server must hash the password
-         (bcrypt / argon2) and never store or return it in plain text.
-      const res = await fetch("/api/restaurants", { method: "POST", body: payload });
-      if (!res.ok) throw new Error("Failed to submit");
-      const data = await res.json();
-      ---------------------------------------------------- */
-      await new Promise((r) => setTimeout(r, 1600));
+      const url = isEdit
+        ? `${import.meta.env.VITE_API_URL}/restaurants/${editingId}`
+        : `${import.meta.env.VITE_API_URL}/restaurants`;
+      const method = isEdit ? "PUT" : "POST";
 
-      const ref = `RST-${Date.now().toString().slice(-6)}`;
-      setSuccess({ ref, name: form.restaurantName, loginId: form.loginId });
-      handleReset();
+      const res = await fetch(url, { method, body: payload });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || "Failed to save restaurant");
+
+      setSuccess({
+        ref: data.data?.restaurantRef || data.data?._id || "",
+        name: data.data?.restaurantName || form.restaurantName,
+        loginId: data.data?.loginId || form.loginId,
+        isEdit,
+      });
+      if (!isEdit) handleReset();
     } catch (err) {
       setToast({ type: "error", text: err.message || "Something went wrong. Please try again." });
     } finally {
@@ -1084,8 +1152,8 @@ const HireResturant = () => {
   };
 
   const categoryLabel = useMemo(
-    () => (CATEGORIES.find((c) => c.value === form.category) || {}).label,
-    [form.category]
+    () => (categories.find((c) => c.value === form.category) || {}).label,
+    [categories, form.category]
   );
 
   return (
@@ -1175,7 +1243,7 @@ const HireResturant = () => {
                 id="category"
                 variant="field"
                 value={form.category}
-                options={CATEGORIES}
+                options={categories}
                 onChange={(v) => setValue("category", v)}
                 placeholder="Select Category"
                 searchable
@@ -1352,12 +1420,12 @@ const HireResturant = () => {
           {submitting ? (
             <>
               <span className="HireResturant-spinner" />
-              Submitting...
+              {isEdit ? "Updating..." : "Submitting..."}
             </>
           ) : (
             <>
               <Icon name="send" size={18} />
-              Submit Restaurant
+              {isEdit ? "Update Restaurant" : "Submit Restaurant"}
             </>
           )}
         </button>
@@ -1381,10 +1449,11 @@ const HireResturant = () => {
             <span className="HireResturant-modalIcon">
               <Icon name="check" size={38} />
             </span>
-            <h3 className="HireResturant-modalTitle">Restaurant Submitted!</h3>
+            <h3 className="HireResturant-modalTitle">
+              {success.isEdit ? "Restaurant Updated!" : "Restaurant Submitted!"}
+            </h3>
             <p className="HireResturant-modalText">
-              <strong>{success.name}</strong> has been submitted for verification. Our team will review your
-              documents within 24 to 48 hours.
+              <strong>{success.name}</strong> has been {success.isEdit ? "updated successfully" : "submitted for verification. Our team will review your documents within 24 to 48 hours."}
             </p>
             <p className="HireResturant-modalRef">
               Reference ID: <span>{success.ref}</span>
@@ -1395,9 +1464,13 @@ const HireResturant = () => {
             <button
               type="button"
               className="HireResturant-btn HireResturant-btn--submit HireResturant-btn--block"
-              onClick={() => setSuccess(null)}
+              onClick={() => {
+                const wasEdit = success.isEdit;
+                setSuccess(null);
+                if (wasEdit) navigate("/restaurants");
+              }}
             >
-              Done
+              {success.isEdit ? "Back to Manage Restaurants" : "Done"}
             </button>
           </div>
         </div>

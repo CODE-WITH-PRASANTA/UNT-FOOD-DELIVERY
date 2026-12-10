@@ -1,4 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import L from 'leaflet'
+import 'leaflet/dist/leaflet.css'
 import {
   FiMapPin,
   FiHome,
@@ -14,88 +17,213 @@ import {
 import { MdAddLocationAlt } from 'react-icons/md'
 import './AddLocation.css'
 
-/* ---------------- DATA ---------------- */
-const AddLocationStates = {
-  Odisha: [
-    { name: 'Bhubaneswar', lat: 20.2961, lng: 85.8245 },
-    { name: 'Cuttack', lat: 20.4625, lng: 85.883 },
-    { name: 'Puri', lat: 19.8135, lng: 85.8312 },
-    { name: 'Berhampur', lat: 19.315, lng: 84.7941 },
-    { name: 'Rourkela', lat: 22.2604, lng: 84.8536 },
-    { name: 'Sambalpur', lat: 21.4669, lng: 83.9812 },
-    { name: 'Balasore', lat: 21.4934, lng: 86.9135 },
-  ],
-  'West Bengal': [{ name: 'Kolkata', lat: 22.5726, lng: 88.3639 }],
-  Jharkhand: [{ name: 'Ranchi', lat: 23.3441, lng: 85.3096 }],
-  Chhattisgarh: [{ name: 'Raipur', lat: 21.2514, lng: 81.6296 }],
-  'Andhra Pradesh': [{ name: 'Visakhapatnam', lat: 17.6868, lng: 83.2185 }],
-}
-
-const AddLocationStateList = Object.keys(AddLocationStates)
-const AddLocationAllCities = Object.values(AddLocationStates).flat()
-
-const AddLocationInitial = [
-  {
-    id: 1,
-    name: 'Bhubaneswar',
-    state: 'Odisha',
-    city: 'Bhubaneswar',
-    place: 'Unit-1',
-    pincode: '751001',
-    popular: true,
-    status: 'Active',
-  },
-  {
-    id: 2,
-    name: 'Cuttack',
-    state: 'Odisha',
-    city: 'Cuttack',
-    place: 'Badambadi',
-    pincode: '753001',
-    popular: false,
-    status: 'Active',
-  },
-]
-
 const AddLocationEmptyForm = {
   name: '',
-  state: 'Odisha',
-  city: 'Bhubaneswar',
+  state: '',
+  city: '',
   place: '',
   pincode: '',
   popular: false,
 }
 
-/* Free OpenStreetMap embed url (no API key needed) */
-const AddLocationMapUrl = (cityName) => {
-  const city =
-    AddLocationAllCities.find((c) => c.name === cityName) ||
-    AddLocationAllCities[0]
-  const dLng = 0.09
-  const dLat = 0.05
-  const bbox = [
-    city.lng - dLng,
-    city.lat - dLat,
-    city.lng + dLng,
-    city.lat + dLat,
-  ].join('%2C')
-  return `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${city.lat}%2C${city.lng}`
-}
+const PIN_ICON = L.divIcon({
+  className: 'AddLocation__leafletPin',
+  html: '<div style="width:28px;height:28px;border-radius:50% 50% 50% 0;background:#f26a0c;border:3px solid #fff;transform:rotate(-45deg);box-shadow:0 4px 12px rgba(0,0,0,0.35);"></div>',
+  iconSize: [28, 28],
+  iconAnchor: [14, 28],
+})
 
 /* ---------------- COMPONENT ---------------- */
 const AddLocation = () => {
-  // kept only for duplicate-name checking (replace with your API data)
-  const [locations, setLocations] = useState(AddLocationInitial)
+  const location = useLocation()
+  const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+
+  const editFromState = location.state?.location || null
+  const editIdFromQuery = searchParams.get('id')
+  const editingId = editFromState?._id || editIdFromQuery || null
+
+  const [locations, setLocations] = useState([])
+  const [stateList, setStateList] = useState([])
+  const [cityOptions, setCityOptions] = useState([])
   const [form, setForm] = useState(AddLocationEmptyForm)
   const [errors, setErrors] = useState({})
-  const [mapCity, setMapCity] = useState('Bhubaneswar')
+  const [mapCity, setMapCity] = useState('India')
+  const [mapCoords, setMapCoords] = useState({ lat: 20.5937, lng: 78.9629 })
+  const [submitting, setSubmitting] = useState(false)
   const [toast, setToast] = useState(null)
 
   const toastTimer = useRef(null)
+  const mapContainerRef = useRef(null)
+  const mapInstanceRef = useRef(null)
+  const markerRef = useRef(null)
+  const pendingCityRef = useRef('')
+  const stateListRef = useRef([])
+  stateListRef.current = stateList
 
   useEffect(() => {
     return () => clearTimeout(toastTimer.current)
   }, [])
+
+  useEffect(() => {
+    fetch(`${import.meta.env.VITE_API_URL}/locations`)
+      .then((r) => r.json())
+      .then((res) => {
+        if (res.success && Array.isArray(res.data)) setLocations(res.data)
+      })
+      .catch(() => {})
+
+    fetch(`${import.meta.env.VITE_API_URL}/locations/states`)
+      .then((r) => r.json())
+      .then((res) => {
+        if (res.success && Array.isArray(res.data)) setStateList(res.data)
+      })
+      .catch(() => {})
+  }, [])
+
+  useEffect(() => {
+    if (!form.state) {
+      setCityOptions([])
+      return
+    }
+    let cancelled = false
+    fetch(`${import.meta.env.VITE_API_URL}/locations/cities?state=${encodeURIComponent(form.state)}`)
+      .then((r) => r.json())
+      .then((res) => {
+        if (cancelled) return
+        const cities = res.success && Array.isArray(res.data) ? res.data : []
+        setCityOptions(cities)
+        if (pendingCityRef.current) {
+          const target = pendingCityRef.current.toLowerCase()
+          const matched = cities.find(
+            (c) => c.toLowerCase() === target || c.toLowerCase().includes(target) || target.includes(c.toLowerCase())
+          )
+          if (matched) {
+            setForm((prev) => ({ ...prev, city: matched }))
+            setMapCity(matched)
+          }
+          pendingCityRef.current = ''
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setCityOptions([])
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [form.state])
+
+  useEffect(() => {
+    if (!form.city || !form.state) return
+    let cancelled = false
+    fetch(
+      `${import.meta.env.VITE_API_URL}/locations/geocode?city=${encodeURIComponent(form.city)}&state=${encodeURIComponent(form.state)}`
+    )
+      .then((r) => r.json())
+      .then((res) => {
+        if (!cancelled && res.success && res.data) {
+          setMapCoords(res.data)
+          if (mapInstanceRef.current && markerRef.current) {
+            mapInstanceRef.current.setView([res.data.lat, res.data.lng], 12)
+            markerRef.current.setLatLng([res.data.lat, res.data.lng])
+          }
+        }
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [form.city, form.state])
+
+  useEffect(() => {
+    if (!mapContainerRef.current || mapInstanceRef.current) return
+
+    const map = L.map(mapContainerRef.current).setView([mapCoords.lat, mapCoords.lng], 5)
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors',
+    }).addTo(map)
+
+    const marker = L.marker([mapCoords.lat, mapCoords.lng], {
+      draggable: true,
+      icon: PIN_ICON,
+    }).addTo(map)
+
+    const handleMapPick = async (lat, lng) => {
+      setMapCoords({ lat, lng })
+      try {
+        const res = await fetch(
+          `${import.meta.env.VITE_API_URL}/locations/reverse-geocode?lat=${lat}&lng=${lng}`
+        ).then((r) => r.json())
+
+        if (res.success && res.data) {
+          const rev = res.data
+          const matchedState = stateListRef.current.find(
+            (s) => s.toLowerCase() === (rev.state || '').toLowerCase()
+          )
+          if (rev.city) pendingCityRef.current = rev.city
+          setForm((prev) => ({
+            ...prev,
+            state: matchedState || prev.state,
+            place: rev.place || prev.place,
+            pincode: rev.pincode || prev.pincode,
+            name: prev.name || rev.place || rev.city || '',
+          }))
+          setErrors((prev) => ({ ...prev, state: '', city: '', place: '', pincode: '' }))
+          setMapCity(rev.place || rev.city || `${lat.toFixed(4)}, ${lng.toFixed(4)}`)
+          showToast('Location selected from map')
+        }
+      } catch {
+        setMapCity(`${lat.toFixed(4)}, ${lng.toFixed(4)}`)
+      }
+    }
+
+    marker.on('dragend', () => {
+      const pos = marker.getLatLng()
+      handleMapPick(pos.lat, pos.lng)
+    })
+
+    map.on('click', (e) => {
+      marker.setLatLng(e.latlng)
+      handleMapPick(e.latlng.lat, e.latlng.lng)
+    })
+
+    mapInstanceRef.current = map
+    markerRef.current = marker
+
+    return () => {
+      map.remove()
+      mapInstanceRef.current = null
+      markerRef.current = null
+    }
+  }, [])
+
+  useEffect(() => {
+    const populate = (loc) => {
+      if (!loc) return
+      setForm({
+        name: loc.name || '',
+        state: loc.state || 'Odisha',
+        city: loc.city || 'Bhubaneswar',
+        place: loc.place || '',
+        pincode: loc.pincode || '',
+        popular: Boolean(loc.popular),
+      })
+      setMapCity(loc.city || 'Bhubaneswar')
+    }
+
+    if (editFromState) {
+      populate(editFromState)
+      return
+    }
+    if (editIdFromQuery) {
+      fetch(`${import.meta.env.VITE_API_URL}/locations/${editIdFromQuery}`)
+        .then((r) => r.json())
+        .then((res) => {
+          if (res.success && res.data) populate(res.data)
+        })
+        .catch(() => {})
+    }
+  }, [editFromState, editIdFromQuery])
 
   const showToast = (message) => {
     clearTimeout(toastTimer.current)
@@ -103,21 +231,17 @@ const AddLocation = () => {
     toastTimer.current = setTimeout(() => setToast(null), 2800)
   }
 
-  const cityOptions = AddLocationStates[form.state] || []
-
   /* ---------- form handlers ---------- */
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target
 
     if (name === 'state') {
-      const firstCity = (AddLocationStates[value] || [])[0]
       setForm((prev) => ({
         ...prev,
         state: value,
-        city: firstCity ? firstCity.name : '',
+        city: '',
       }))
       setErrors((prev) => ({ ...prev, state: '', city: '' }))
-      if (firstCity) setMapCity(firstCity.name)
       return
     }
 
@@ -141,7 +265,11 @@ const AddLocation = () => {
     if (!trimmedName) next.name = 'Location name is required'
     else if (trimmedName.length < 2) next.name = 'Enter at least 2 characters'
     else if (
-      locations.some((l) => l.name.toLowerCase() === trimmedName.toLowerCase())
+      locations.some(
+        (l) =>
+          l._id !== editingId &&
+          (l.name || '').toLowerCase() === trimmedName.toLowerCase()
+      )
     )
       next.name = 'This location already exists'
 
@@ -162,16 +290,14 @@ const AddLocation = () => {
   const resetForm = () => {
     setForm(AddLocationEmptyForm)
     setErrors({})
-    setMapCity(AddLocationEmptyForm.city)
+    setMapCity('India')
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    if (!validate()) return
+    if (submitting || !validate()) return
 
     const payload = {
-      id: Date.now(),
-      status: 'Active',
       name: form.name.trim(),
       state: form.state,
       city: form.city,
@@ -180,10 +306,36 @@ const AddLocation = () => {
       popular: form.popular,
     }
 
-    // TODO: send `payload` to your API here
-    setLocations((prev) => [...prev, payload])
-    showToast('Location added successfully')
-    resetForm()
+    try {
+      setSubmitting(true)
+      const url = editingId
+        ? `${import.meta.env.VITE_API_URL}/locations/${editingId}`
+        : `${import.meta.env.VITE_API_URL}/locations`
+      const method = editingId ? 'PUT' : 'POST'
+
+      const response = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      })
+      const res = await response.json().catch(() => ({}))
+      if (!response.ok) throw new Error(res.message || 'Could not save location')
+
+      if (editingId) {
+        showToast('Location updated successfully')
+        setTimeout(() => navigate('/locations'), 800)
+      } else {
+        setLocations((prev) => [res.data, ...prev])
+        showToast('Location added successfully')
+        resetForm()
+      }
+    } catch (err) {
+      const msg = err.message || 'Could not save location'
+      setErrors((prev) => ({ ...prev, name: msg }))
+      showToast(msg)
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -204,7 +356,7 @@ const AddLocation = () => {
           <FiHome className="AddLocation__crumbHome" />
           <span>Location Management</span>
           <FiChevronRight className="AddLocation__crumbArrow" />
-          <strong>Add Location</strong>
+          <strong>{editingId ? 'Edit Location' : 'Add Location'}</strong>
         </nav>
       </header>
 
@@ -216,7 +368,7 @@ const AddLocation = () => {
             <span className="AddLocation__cardIcon AddLocation__cardIcon--navy">
               <FiMapPin />
             </span>
-            Add New Location
+            {editingId ? 'Edit Location' : 'Add New Location'}
           </h3>
 
           <form className="AddLocation__form" onSubmit={handleSubmit} noValidate>
@@ -252,7 +404,8 @@ const AddLocation = () => {
                     value={form.state}
                     onChange={handleChange}
                   >
-                    {AddLocationStateList.map((s) => (
+                    <option value="">Select State</option>
+                    {stateList.map((s) => (
                       <option key={s} value={s}>
                         {s}
                       </option>
@@ -276,9 +429,16 @@ const AddLocation = () => {
                     value={form.city}
                     onChange={handleChange}
                   >
+                    <option value="">
+                      {!form.state
+                        ? 'Select State First'
+                        : cityOptions.length
+                          ? 'Select City'
+                          : 'Loading cities...'}
+                    </option>
                     {cityOptions.map((c) => (
-                      <option key={c.name} value={c.name}>
-                        {c.name}
+                      <option key={c} value={c}>
+                        {c}
                       </option>
                     ))}
                   </select>
@@ -348,9 +508,15 @@ const AddLocation = () => {
             </label>
 
             <div className="AddLocation__btnRow">
-              <button type="submit" className="AddLocation__submit">
+              <button type="submit" className="AddLocation__submit" disabled={submitting}>
                 <MdAddLocationAlt />
-                Add Location
+                {submitting
+                  ? editingId
+                    ? 'Updating...'
+                    : 'Adding...'
+                  : editingId
+                    ? 'Update Location'
+                    : 'Add Location'}
               </button>
             </div>
           </form>
@@ -376,14 +542,12 @@ const AddLocation = () => {
           </header>
 
           <div className="AddLocation__map">
-            <iframe
-              key={mapCity}
-              title={`Map of ${mapCity}`}
-              src={AddLocationMapUrl(mapCity)}
+            <div
+              ref={mapContainerRef}
               className="AddLocation__mapFrame"
-              loading="lazy"
+              style={{ width: '100%', height: '100%', minHeight: '360px', zIndex: 1 }}
             />
-            <span className="AddLocation__mapChip">
+            <span className="AddLocation__mapChip" style={{ zIndex: 500 }}>
               <FiMapPin />
               {mapCity}
             </span>

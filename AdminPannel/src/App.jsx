@@ -18,6 +18,7 @@ import AddCatagory from "./Components/AddCatagory/AddCatagory";
 import AddDeliveryBoy from "./Components/AddDeliveryBoy/AddDeliveryBoy";
 import BlogAdd from "./Components/BlogAdd/BlogAdd";
 import ManageBlog from "./Components/ManageBlog/ManageBlog";
+import BlogCategory from "./Components/BlogCategory/BlogCategory";
 import SupportSystem from "./Components/SupportSystem/SupportSystem";
 import HireResturant from "./Components/HireResturant/HireResturant";
 import ResturantManage from "./Components/ResturantManage/ResturantManage";
@@ -59,6 +60,7 @@ const App = () => {
 
             <Route path="/wallets" element={<WalletManagement/>} />
 
+            <Route path="/blogs/categories" element={<BlogCategory/>} />
             <Route path="/blogs/add" element={<BlogAdd/>} />
             <Route path="/blogs" element={<ManageBlog/>} />
 

@@ -15,18 +15,24 @@ import "./Login.css";
 import brandLogo from "../../assets/footer.png";
 
 const AUTH_KEY = "isAdminAuthenticated";
-const DEMO_USER = "Admin";
-const DEMO_PASS = "12345";
+const ADMIN_TOKEN_KEY = "unt_admin_token";
 const BRAND_NAME = "UNT";
 const BRAND_TAGLINE = "Delivering Deliciousness";
 
-// Demo authentication — replace with a real API call later
 const authenticate = async (identifier, password) => {
-  await new Promise((resolve) => setTimeout(resolve, 600));
-  return (
-    identifier.trim().toLowerCase() === DEMO_USER.toLowerCase() &&
-    password === DEMO_PASS
-  );
+  const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ identifier: identifier.trim(), password }),
+  });
+  const res = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(res.message || "Incorrect username or password.");
+  }
+  if (!res.user || res.user.role !== "admin") {
+    throw new Error("Admin access required.");
+  }
+  return res;
 };
 
 const Login = () => {
@@ -86,18 +92,16 @@ const Login = () => {
     setInfoMessage("");
 
     try {
-      const ok = await authenticate(formData.identifier, formData.password);
-
-      if (!ok) {
-        setErrorMessage("Incorrect username or password. Please try again.");
-        return;
-      }
+      const res = await authenticate(formData.identifier, formData.password);
 
       sessionStorage.setItem(AUTH_KEY, "true");
+      sessionStorage.setItem(ADMIN_TOKEN_KEY, res.token);
       if (formData.rememberMe) {
         localStorage.setItem(AUTH_KEY, "true");
+        localStorage.setItem(ADMIN_TOKEN_KEY, res.token);
       } else {
         localStorage.removeItem(AUTH_KEY);
+        localStorage.removeItem(ADMIN_TOKEN_KEY);
       }
 
       setIsSuccess(true);
@@ -105,7 +109,7 @@ const Login = () => {
         navigate(destination, { replace: true });
       }, 1200);
     } catch (err) {
-      setErrorMessage("Something went wrong. Check your connection and try again.");
+      setErrorMessage(err.message || "Incorrect username or password. Please try again.");
     } finally {
       setIsLoading(false);
     }

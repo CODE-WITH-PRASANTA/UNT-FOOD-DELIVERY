@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import './ManageBlog.css'
 
 /* ---------- Inline icons (no extra package needed) ---------- */
@@ -134,80 +135,65 @@ const STATUS_MAP = {
   Scheduled: { cls: 'scheduled', Icon: ClockIcon },
 }
 
-const STATS = [
-  { key: 'total', label: 'Total Blogs', value: '24', change: '+12%', Icon: FileIcon },
-  { key: 'views', label: 'Total Views', value: '48.5K', change: '+18%', Icon: EyeIcon },
-  { key: 'published', label: 'Published', value: '20', change: '+8%', Icon: CalendarIcon },
-  { key: 'pending', label: 'Pending', value: '4', change: '+0%', Icon: ClockIcon },
-]
-
 const TABS = ['All Blogs', 'Published', 'Draft', 'Scheduled']
+const PAGE_SIZE = 8
+const API_ORIGIN = import.meta.env.VITE_API_URL.replace(/\/api\/?$/, '')
 
-const BASE_BLOGS = [
-  {
-    title: 'Delicious Food, Happy Life',
-    description: 'Discover the best food experience with our restaurant services.',
-    image: 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&w=300&q=60',
-    category: 'Food Tips',
-    status: 'Published',
-    date: 'Dec 05, 2026',
-    time: '11:30 AM',
-  },
-  {
-    title: 'Top 5 Burger Recipes',
-    description: 'Try these easy and tasty burger recipes at home.',
-    image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=300&q=60',
-    category: 'Recipes',
-    status: 'Published',
-    date: 'Dec 03, 2026',
-    time: '02:20 PM',
-  },
-  {
-    title: 'Our Restaurant Offers',
-    description: 'Enjoy the best dining experience with us.',
-    image: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=300&q=60',
-    category: 'Offers',
-    status: 'Published',
-    date: 'Dec 01, 2026',
-    time: '10:15 AM',
-  },
-  {
-    title: 'Healthy Food Choices',
-    description: 'Eat healthy, stay healthy, live better.',
-    image: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=300&q=60',
-    category: 'Health',
-    status: 'Draft',
-    date: 'Nov 28, 2026',
-    time: '05:45 PM',
-  },
-]
+const resolveImageUrl = (img) => {
+  if (!img) return 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&w=300&q=60'
+  if (img.startsWith('http') || img.startsWith('data:') || img.startsWith('blob:')) return img
+  return `${API_ORIGIN}${img.startsWith('/') ? '' : '/'}${img}`
+}
 
-// 24 demo blogs (replace with your API data)
-const ALL_BLOGS = Array.from({ length: 24 }, (_, i) => {
-  const base = BASE_BLOGS[i % BASE_BLOGS.length]
-  if (i < BASE_BLOGS.length) return { id: i + 1, ...base }
-  return {
-    id: i + 1,
-    ...base,
-    status: i % 6 === 0 ? 'Scheduled' : i % 5 === 0 ? 'Draft' : 'Published',
-    date: `Nov ${String(Math.max(1, 28 - i)).padStart(2, '0')}, 2026`,
-  }
-})
-
-const PAGE_SIZE = 4
+const formatStatus = (status = 'published') =>
+  status.charAt(0).toUpperCase() + status.slice(1).toLowerCase()
 
 /* ---------- Component ---------- */
 const ManageBlog = () => {
+  const navigate = useNavigate()
   const [activeTab, setActiveTab] = useState('All Blogs')
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
-  const [blogs, setBlogs] = useState(ALL_BLOGS)
+  const [blogs, setBlogs] = useState([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    const fetchBlogs = async () => {
+      try {
+        setLoading(true)
+        const res = await fetch(`${import.meta.env.VITE_API_URL}/blogs`)
+        const data = await res.json().catch(() => ({}))
+        if (res.ok && Array.isArray(data.data)) {
+          setBlogs(data.data)
+        }
+      } catch {
+        setBlogs([])
+      } finally {
+        setLoading(false)
+      }
+    }
+    fetchBlogs()
+  }, [])
+
+  const stats = useMemo(() => {
+    const publishedCount = blogs.filter((b) => (b.status || '').toLowerCase() === 'published').length
+    const draftCount = blogs.filter((b) => (b.status || '').toLowerCase() === 'draft').length
+    const scheduledCount = blogs.filter((b) => (b.status || '').toLowerCase() === 'scheduled').length
+    return [
+      { key: 'total', label: 'Total Blogs', value: String(blogs.length), change: 'Live', Icon: FileIcon },
+      { key: 'published', label: 'Published', value: String(publishedCount), change: 'Live', Icon: CalendarIcon },
+      { key: 'views', label: 'Drafts', value: String(draftCount), change: 'Saved', Icon: EyeIcon },
+      { key: 'pending', label: 'Scheduled', value: String(scheduledCount), change: 'Queue', Icon: ClockIcon },
+    ]
+  }, [blogs])
 
   const filtered = useMemo(() => {
     return blogs.filter((b) => {
-      const tabOk = activeTab === 'All Blogs' || b.status === activeTab
+      const statusLabel = formatStatus(b.status)
+      const tabOk = activeTab === 'All Blogs' || statusLabel === activeTab
       const q = search.trim().toLowerCase()
-      const searchOk = !q || b.title.toLowerCase().includes(q) || b.description.toLowerCase().includes(q)
+      const desc = (b.excerpt || b.metaDescription || '').toLowerCase()
+      const searchOk = !q || (b.title || '').toLowerCase().includes(q) || desc.includes(q) || (b.category || '').toLowerCase().includes(q)
       return tabOk && searchOk
     })
   }, [blogs, activeTab, search])
@@ -229,8 +215,39 @@ const ManageBlog = () => {
     setSearch(e.target.value)
     setPage(1)
   }
-  const handleDelete = (id) => {
-    if (window.confirm('Delete this blog?')) setBlogs((prev) => prev.filter((b) => b.id !== id))
+  const handleToggleStatus = async (blog) => {
+    const nextStatus = (blog.status || '').toLowerCase() === 'published' ? 'draft' : 'published'
+    try {
+      const res = await fetch(`${import.meta.env.VITE_API_URL}/blogs/${blog._id}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: nextStatus }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (res.ok && data.data) {
+        setBlogs((prev) => prev.map((b) => (b._id === blog._id ? data.data : b)))
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  const handleDelete = async (id) => {
+    if (!window.confirm('Delete this blog?')) return
+    try {
+      const res = await fetch(`${import.meta.env.VITE_API_URL}/blogs/${id}`, {
+        method: 'DELETE',
+      })
+      if (res.ok) {
+        setBlogs((prev) => prev.filter((b) => b._id !== id))
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  const handleEdit = (blog) => {
+    navigate(`/blogs/add?id=${blog._id}`, { state: { blog } })
   }
 
   return (
@@ -246,7 +263,7 @@ const ManageBlog = () => {
             <p className="ManageBlog__subtitle">Create and manage blog posts for your platform</p>
           </div>
         </div>
-        <button type="button" className="ManageBlog__add-btn">
+        <button type="button" className="ManageBlog__add-btn" onClick={() => navigate('/blogs/add')}>
           <PlusIcon size={18} />
           <span>Add Blog</span>
         </button>
@@ -254,7 +271,7 @@ const ManageBlog = () => {
 
       {/* Stats */}
       <section className="ManageBlog__stats">
-        {STATS.map(({ key, label, value, change, Icon: StatIcon }) => (
+        {stats.map(({ key, label, value, change, Icon: StatIcon }) => (
           <div key={key} className={`ManageBlog__stat ManageBlog__stat--${key}`}>
             <div className="ManageBlog__stat-icon">
               <StatIcon size={26} />
@@ -313,24 +330,29 @@ const ManageBlog = () => {
           </div>
 
           <div className="ManageBlog__tbody">
-            {visible.length === 0 && <div className="ManageBlog__empty">No blogs found.</div>}
+            {loading && <div className="ManageBlog__empty">Loading blogs...</div>}
+            {!loading && visible.length === 0 && <div className="ManageBlog__empty">No blogs found.</div>}
 
-            {visible.map((blog, idx) => {
-              const cat = CATEGORY_MAP[blog.category]
-              const st = STATUS_MAP[blog.status]
+            {!loading && visible.map((blog, idx) => {
+              const statusLabel = formatStatus(blog.status)
+              const cat = CATEGORY_MAP[blog.category] || { cls: 'tips', Icon: TagIcon }
+              const st = STATUS_MAP[statusLabel] || STATUS_MAP.Published
               const CatIcon = cat.Icon
               const StIcon = st.Icon
+              const created = blog.createdAt ? new Date(blog.createdAt) : new Date()
+              const dateStr = created.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })
+              const timeStr = created.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
               return (
-                <div className="ManageBlog__row" key={blog.id}>
+                <div className="ManageBlog__row" key={blog._id}>
                   <div className="ManageBlog__cell ManageBlog__col-num ManageBlog__num">{start + idx + 1}</div>
 
                   <div className="ManageBlog__cell ManageBlog__col-image">
-                    <img className="ManageBlog__thumb" src={blog.image} alt={blog.title} loading="lazy" />
+                    <img className="ManageBlog__thumb" src={resolveImageUrl(blog.image)} alt={blog.title} loading="lazy" />
                   </div>
 
                   <div className="ManageBlog__cell ManageBlog__col-title">
                     <h3 className="ManageBlog__blog-title">{blog.title}</h3>
-                    <p className="ManageBlog__blog-desc">{blog.description}</p>
+                    <p className="ManageBlog__blog-desc">{blog.excerpt || blog.metaDescription || ''}</p>
                   </div>
 
                   <div className="ManageBlog__cell ManageBlog__col-category">
@@ -341,10 +363,17 @@ const ManageBlog = () => {
                   </div>
 
                   <div className="ManageBlog__cell ManageBlog__col-status">
-                    <span className={`ManageBlog__status ManageBlog__status--${st.cls}`}>
-                      <StIcon size={17} />
-                      {blog.status}
-                    </span>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={statusLabel === 'Published'}
+                      className={`ManageBlog__toggle ${statusLabel === 'Published' ? 'ManageBlog__toggle--on' : ''}`}
+                      onClick={() => handleToggleStatus(blog)}
+                      title={`Click to switch to ${statusLabel === 'Published' ? 'Draft' : 'Published'}`}
+                    >
+                      <span className="ManageBlog__toggleThumb" />
+                      <span>{statusLabel}</span>
+                    </button>
                   </div>
 
                   <div className="ManageBlog__cell ManageBlog__col-date">
@@ -352,23 +381,25 @@ const ManageBlog = () => {
                       <CalendarIcon size={16} />
                     </span>
                     <div className="ManageBlog__date">
-                      <span className="ManageBlog__date-day">{blog.date}</span>
-                      <span className="ManageBlog__date-time">{blog.time}</span>
+                      <span className="ManageBlog__date-day">{dateStr}</span>
+                      <span className="ManageBlog__date-time">{timeStr}</span>
                     </div>
                   </div>
 
                   <div className="ManageBlog__cell ManageBlog__col-actions">
-                    <button type="button" className="ManageBlog__action ManageBlog__action--view" aria-label="View blog">
-                      <EyeIcon size={18} />
-                    </button>
-                    <button type="button" className="ManageBlog__action ManageBlog__action--edit" aria-label="Edit blog">
+                    <button
+                      type="button"
+                      className="ManageBlog__action ManageBlog__action--edit"
+                      aria-label="Edit blog"
+                      onClick={() => handleEdit(blog)}
+                    >
                       <EditIcon size={18} />
                     </button>
                     <button
                       type="button"
                       className="ManageBlog__action ManageBlog__action--delete"
                       aria-label="Delete blog"
-                      onClick={() => handleDelete(blog.id)}
+                      onClick={() => handleDelete(blog._id)}
                     >
                       <TrashIcon size={18} />
                     </button>

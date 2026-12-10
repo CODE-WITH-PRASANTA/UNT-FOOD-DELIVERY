@@ -17,38 +17,34 @@ import {
 } from 'react-icons/fi'
 import './AddCatagory.css'
 
-/* ---------------- DATA ---------------- */
-/* Default categories use an emoji as the picture.
-   When you upload an image, it replaces the emoji. */
-const AddCatagoryInitial = [
-  { id: 1, name: 'North Indian', subtitle: 'Curries, tandoor, breads', image: null, emoji: '🍛' },
-  { id: 2, name: 'South Indian', subtitle: 'Dosa, idli, meals', image: null, emoji: '🥞' },
-  { id: 3, name: 'Chinese', subtitle: 'Noodles, manchurian, rice', image: null, emoji: '🥡' },
-  { id: 4, name: 'Fast Food', subtitle: 'Burgers, fries, wraps', image: null, emoji: '🍔' },
-  { id: 5, name: 'Pizza & Italian', subtitle: 'Pizzas, pasta, garlic bread', image: null, emoji: '🍕' },
-  { id: 6, name: 'Beverages', subtitle: 'Juices, shakes, coffee, tea', image: null, emoji: '🧃' },
-  { id: 7, name: 'Desserts & Cakes', subtitle: 'Cakes, pastries, ice cream', image: null, emoji: '🍰' },
-  { id: 8, name: 'Biryani & Rice', subtitle: 'Hyderabadi, dum biryani, pulao', image: null, emoji: '🍲' },
-  { id: 9, name: 'Healthy & Salads', subtitle: 'Fresh bowls, salads, smoothies', image: null, emoji: '🥗' },
-  { id: 10, name: 'Sandwiches & Rolls', subtitle: 'Grilled sandwiches, kathi rolls', image: null, emoji: '🥪' },
-]
+const AddCatagoryEmptyForm = { name: '', subtitle: '', image: null, imageFile: null, emoji: null }
 
-const AddCatagoryEmptyForm = { name: '', subtitle: '', image: null, emoji: null }
-
-const AddCatagoryAllowedTypes = ['image/jpeg', 'image/png', 'image/svg+xml']
+const AddCatagoryAllowedTypes = ['image/jpeg', 'image/png', 'image/svg+xml', 'image/webp']
 const AddCatagoryMaxSize = 2 * 1024 * 1024 // 2 MB
 const PAGE_SIZE_GRID = 8
 const PAGE_SIZE_LIST = 6
+const API_ORIGIN = import.meta.env.VITE_API_URL.replace(/\/api\/?$/, '')
+
+const resolveImageUrl = (image) => {
+  if (!image) return null
+  if (image.startsWith('http') || image.startsWith('data:') || image.startsWith('blob:')) {
+    return image
+  }
+  return `${API_ORIGIN}${image.startsWith('/') ? '' : '/'}${image}`
+}
 
 /* Small helper: renders the uploaded image or the emoji */
 const AddCatagoryPicture = ({ image, emoji, alt }) => {
-  if (image) return <img src={image} alt={alt} className="AddCatagory__pictureImg" />
+  const src = resolveImageUrl(image)
+  if (src) return <img src={src} alt={alt} className="AddCatagory__pictureImg" />
   return <span className="AddCatagory__pictureEmoji">{emoji || '🍽️'}</span>
 }
 
 /* ---------------- COMPONENT ---------------- */
 const AddCatagory = () => {
-  const [categories, setCategories] = useState(AddCatagoryInitial)
+  const [categories, setCategories] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [submitting, setSubmitting] = useState(false)
   const [form, setForm] = useState(AddCatagoryEmptyForm)
   const [errors, setErrors] = useState({})
   const [editingId, setEditingId] = useState(null)
@@ -64,6 +60,23 @@ const AddCatagory = () => {
   const toastTimer = useRef(null)
 
   useEffect(() => () => clearTimeout(toastTimer.current), [])
+
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        setLoading(true)
+        const response = await fetch(`${import.meta.env.VITE_API_URL}/categories`)
+        const res = await response.json().catch(() => ({}))
+        if (!response.ok) throw new Error(res.message || 'Failed to load categories')
+        setCategories(Array.isArray(res.data) ? res.data : [])
+      } catch (err) {
+        showToast(err.message || 'Failed to load categories', 'danger')
+      } finally {
+        setLoading(false)
+      }
+    }
+    fetchCategories()
+  }, [])
 
   /* close delete popup with Escape */
   useEffect(() => {
@@ -85,7 +98,7 @@ const AddCatagory = () => {
     if (!file) return
 
     if (!AddCatagoryAllowedTypes.includes(file.type)) {
-      setErrors((prev) => ({ ...prev, image: 'Only JPG, PNG or SVG files are allowed' }))
+      setErrors((prev) => ({ ...prev, image: 'Only JPG, PNG, SVG or WebP files are allowed' }))
       return
     }
     if (file.size > AddCatagoryMaxSize) {
@@ -93,15 +106,9 @@ const AddCatagory = () => {
       return
     }
 
-    const reader = new FileReader()
-    reader.onload = () => {
-      setForm((prev) => ({ ...prev, image: reader.result, emoji: null }))
-      setErrors((prev) => ({ ...prev, image: '' }))
-    }
-    reader.onerror = () => {
-      setErrors((prev) => ({ ...prev, image: 'Could not read this file, try again' }))
-    }
-    reader.readAsDataURL(file)
+    const previewUrl = URL.createObjectURL(file)
+    setForm((prev) => ({ ...prev, image: previewUrl, imageFile: file, emoji: null }))
+    setErrors((prev) => ({ ...prev, image: '' }))
   }
 
   const handleFileChange = (e) => {
@@ -126,7 +133,7 @@ const AddCatagory = () => {
   }
 
   const removeImage = () => {
-    setForm((prev) => ({ ...prev, image: null, emoji: null }))
+    setForm((prev) => ({ ...prev, image: null, imageFile: null, emoji: null }))
   }
 
   /* ---------- form ---------- */
@@ -149,7 +156,7 @@ const AddCatagory = () => {
     else if (name.length < 2) next.name = 'Enter at least 2 characters'
     else if (
       categories.some(
-        (c) => c.id !== editingId && c.name.toLowerCase() === name.toLowerCase()
+        (c) => c._id !== editingId && c.name.toLowerCase() === name.toLowerCase()
       )
     )
       next.name = 'This category already exists'
@@ -169,36 +176,61 @@ const AddCatagory = () => {
     setEditingId(null)
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    if (!validate()) return
+    if (submitting || !validate()) return
 
-    const payload = {
-      name: form.name.trim(),
-      subtitle: form.subtitle.trim(),
-      image: form.image,
-      emoji: form.emoji,
+    const formData = new FormData()
+    formData.append('name', form.name.trim())
+    formData.append('subtitle', form.subtitle.trim())
+    if (form.imageFile) {
+      formData.append('image', form.imageFile)
+    } else if (editingId && !form.image) {
+      formData.append('removeImage', 'true')
+    }
+    if (form.emoji) {
+      formData.append('emoji', form.emoji)
     }
 
-    if (editingId) {
-      setCategories((prev) =>
-        prev.map((c) => (c.id === editingId ? { ...c, ...payload } : c))
-      )
-      showToast('Category updated successfully')
-    } else {
-      setCategories((prev) => [...prev, { id: Date.now(), ...payload }])
-      showToast('Category added successfully')
+    try {
+      setSubmitting(true)
+      if (editingId) {
+        const response = await fetch(`${import.meta.env.VITE_API_URL}/categories/${editingId}`, {
+          method: 'PUT',
+          body: formData,
+        })
+        const res = await response.json().catch(() => ({}))
+        if (!response.ok) throw new Error(res.message || 'Failed to update category')
+        setCategories((prev) =>
+          prev.map((c) => (c._id === editingId ? res.data : c))
+        )
+        showToast('Category updated successfully')
+      } else {
+        const response = await fetch(`${import.meta.env.VITE_API_URL}/categories`, {
+          method: 'POST',
+          body: formData,
+        })
+        const res = await response.json().catch(() => ({}))
+        if (!response.ok) throw new Error(res.message || 'Failed to add category')
+        setCategories((prev) => [res.data, ...prev])
+        showToast('Category added successfully')
+      }
+      resetForm()
+    } catch (err) {
+      showToast(err.message || 'Could not save category', 'danger')
+    } finally {
+      setSubmitting(false)
     }
-    resetForm()
   }
 
   /* ---------- card actions ---------- */
   const handleEdit = (cat) => {
-    setEditingId(cat.id)
+    setEditingId(cat._id)
     setForm({
       name: cat.name,
       subtitle: cat.subtitle || '',
       image: cat.image,
+      imageFile: null,
       emoji: cat.emoji,
     })
     setErrors({})
@@ -207,12 +239,21 @@ const AddCatagory = () => {
     }
   }
 
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
     if (!deleteTarget) return
-    setCategories((prev) => prev.filter((c) => c.id !== deleteTarget.id))
-    if (editingId === deleteTarget.id) resetForm()
-    showToast('Category deleted', 'danger')
-    setDeleteTarget(null)
+    try {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/categories/${deleteTarget._id}`, {
+        method: 'DELETE',
+      })
+      const res = await response.json().catch(() => ({}))
+      if (!response.ok) throw new Error(res.message || 'Failed to delete category')
+      setCategories((prev) => prev.filter((c) => c._id !== deleteTarget._id))
+      if (editingId === deleteTarget._id) resetForm()
+      showToast('Category deleted', 'danger')
+      setDeleteTarget(null)
+    } catch (err) {
+      showToast(err.message || 'Could not delete category', 'danger')
+    }
   }
 
   const filtered = useMemo(() => {
@@ -477,8 +518,8 @@ const AddCatagory = () => {
                     const rowNumber = (safePage - 1) * pageSize + index + 1
                     return (
                       <tr
-                        key={cat.id}
-                        className={editingId === cat.id ? 'AddCatagory__tr--editing' : ''}
+                        key={cat._id}
+                        className={editingId === cat._id ? 'AddCatagory__tr--editing' : ''}
                       >
                         <td className="AddCatagory__tdNum">{rowNumber}</td>
                         <td>
@@ -526,8 +567,8 @@ const AddCatagory = () => {
             <ul className="AddCatagory__items AddCatagory__items--grid">
               {paginatedItems.map((cat, index) => (
                 <li
-                  key={cat.id}
-                  className={`AddCatagory__item ${editingId === cat.id ? 'AddCatagory__item--editing' : ''}`}
+                  key={cat._id}
+                  className={`AddCatagory__item ${editingId === cat._id ? 'AddCatagory__item--editing' : ''}`}
                   style={{ animationDelay: `${Math.min(index, 10) * 0.04}s` }}
                 >
                   <div className="AddCatagory__itemPic">

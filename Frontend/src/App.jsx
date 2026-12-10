@@ -18,6 +18,7 @@ import Home from "./Pages/Home/Home";
 import About from "./Pages/About/About";
 import Contact from "./Pages/Contact/Contact";
 import Blog from "./Pages/Blog/Blog";
+import BlogDetails from "./Pages/BlogDetails/BlogDetails";
 import Partnerwithus from "./Pages/Partnerwithus/Partnerwithus";
 import Privicypolicy from "./Pages/Privicypolicy/Privicypolicy";
 import Termandcondition from "./Pages/Termandcondition/Termandcondition";
@@ -111,6 +112,7 @@ const AppContent = () => {
           <Route path="/contact" element={<Contact />} />
 
           <Route path="/blog" element={<Blog />} />
+          <Route path="/blogs/:slug" element={<BlogDetails />} />
 
           <Route path="/wishlist" element={<Wishlist />} />
 

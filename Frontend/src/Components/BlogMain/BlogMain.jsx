@@ -1,126 +1,19 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import "./BlogMain.css";
 
-/* ---------- ASSETS (swap any file name here if an image doesn't match) ---------- */
-import b1 from "../../assets/pexels-abhinav-goswami-291528.jpg";
-import b2 from "../../assets/post-2-1.jpg";
-import b3 from "../../assets/post-3.jpg";
-import b4 from "../../assets/post-4.jpg";
-import b5 from "../../assets/post-5.jpg";
-import b6 from "../../assets/post-7.jpg";
-import b7 from "../../assets/post-8.jpg";
-import b8 from "../../assets/post-9.jpg";
-import b9 from "../../assets/mexican.jpg";
-import b10 from "../../assets/stick.jpg";
-import b11 from "../../assets/sushi.jpg";
-import b12 from "../../assets/pasta.jpg";
+import fallbackBlogImg from "../../assets/pexels-abhinav-goswami-291528.jpg";
 import adImg from "../../assets/sd.png"; // advertisement image (shown as it is, nothing on top)
 import sideDonut from "../../assets/side-donut-1.png";
 
-/* =====================================================
-   DATA  (edit / add your real blog posts here)
-===================================================== */
-const POSTS = [
-  {
-    id: "p1",
-    cat: "Appetizers",
-    title: "Amazing Decadent Pecan PIE Best Cake",
-    text: "Pie is a rich chewy, nutty, sweet holiday staple. For many the holidays aren’t the holidays without it, so we explain all this and why pleasure and pain was born and…",
-    date: "November 18, 2026",
-    img: b1,
-  },
-  {
-    id: "p2",
-    cat: "Appetizers",
-    title: "Vegetable & Chicken Wrap For Lunch",
-    text: "I love a good salad for lunch and dinner. And I have them often. But I also love my carbs. So a little while back, I tried a wrap that changed my lunch routine…",
-    date: "November 16, 2026",
-    img: b2,
-  },
-  {
-    id: "p3",
-    cat: "Sushi",
-    title: "Black Special Hot Sushi With Salad Serving",
-    text: "I always love a little sweet and creamy salty taste at parties and this Brie has just that! Baked brie is an appetizer that will wow the entire party. Sed ut perspiciatis…",
-    date: "November 14, 2026",
-    img: b3,
-  },
-  {
-    id: "p4",
-    cat: "Appetizers",
-    title: "Best Ever Healthy Breakfast Everyday",
-    text: "Impress your family with this beautiful cut of meat! When making this prime rib add healthy ingredients in your breakfast and stay active. Hope you’ll enjoy this cooked breakfast…",
-    date: "November 12, 2026",
-    img: b4,
-  },
-  {
-    id: "p5",
-    cat: "Cuisine",
-    title: "Grilled Chicken & Kabab With Tomato Sauce",
-    text: "If you have been to any Asian restaurant or any Indian’s home you have probably tried some version of this dish. You’ll surely enjoy this meal. Topped with an asian slaw and…",
-    date: "November 10, 2026",
-    img: b5,
-  },
-  {
-    id: "p6",
-    cat: "Cuisine",
-    title: "Hot & Air Fryer Creamy Chicken Bowls",
-    text: "Air Frying has turned the culinary world on its head with it is healthy, quick, and easy cooking methods. From Steak, Salmon to Grilled Cheese, air frying is so much better…",
-    date: "November 8, 2026",
-    img: b6,
-  },
-  {
-    id: "p7",
-    cat: "Italian",
-    title: "Deep Dish Zucchini Special Crust Pizza",
-    text: "A healthier and delicious low carb option that the entire family will go crazy for. Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque…",
-    date: "November 6, 2026",
-    img: b7,
-  },
-  {
-    id: "p8",
-    cat: "Appetizers",
-    title: "Stuffed Bite Sweet Appetizers",
-    text: "These are always the crescent roll first to go at all-beef hot a party, and for good reason. Whole all-beef hot dogs are wrapped in crescent roll dough, stuffed with…",
-    date: "November 4, 2026",
-    img: b8,
-  },
-  {
-    id: "p9",
-    cat: "Mexican",
-    title: "Spicy Mexican Street Tacos You Must Try",
-    text: "Soft tortillas, smoky grilled meat, fresh lime and a handful of coriander: street-style tacos are the fastest way to bring a little fiesta to your weekday dinner table…",
-    date: "November 2, 2026",
-    img: b9,
-  },
-  {
-    id: "p10",
-    cat: "SteakHouse",
-    title: "Perfectly Seared Steakhouse Classics",
-    text: "The secret to a steakhouse crust is a very hot pan, a dry surface and patience. Here is how to get that restaurant-style sear at home without any fancy equipment…",
-    date: "October 30, 2026",
-    img: b10,
-  },
-  {
-    id: "p11",
-    cat: "Sushi",
-    title: "Fresh Salmon Sushi Rolls Made Easy",
-    text: "Rolling sushi at home is easier than it looks. With the right rice, a sharp knife and a few fresh ingredients you can serve beautiful rolls in under thirty minutes…",
-    date: "October 28, 2026",
-    img: b11,
-  },
-  {
-    id: "p12",
-    cat: "Italian",
-    title: "Creamy Italian Pasta Night At Home",
-    text: "A silky sauce, al dente pasta and plenty of parmesan. This one-pan pasta comes together fast and tastes like it came straight from a little Italian kitchen…",
-    date: "October 26, 2026",
-    img: b12,
-  },
-];
-
-const CATEGORIES = ["Appetizers", "Cuisine", "Italian", "Mexican", "SteakHouse", "Sushi"];
 const PAGE_SIZE = 8;
+const API_ORIGIN = import.meta.env.VITE_API_URL.replace(/\/api\/?$/, "");
+
+const resolveBlogImage = (img) => {
+  if (!img) return fallbackBlogImg;
+  if (img.startsWith("http") || img.startsWith("data:") || img.startsWith("blob:")) return img;
+  return `${API_ORIGIN}${img.startsWith("/") ? "" : "/"}${img}`;
+};
 
 /* =====================================================
    HOOKS
@@ -197,43 +90,27 @@ const Chevron = () => (
   </svg>
 );
 
-const Avatar = () => (
-  <span className="blog-avatar" aria-hidden="true">
-    <svg viewBox="0 0 48 48">
-      <circle cx="24" cy="18" r="9" />
-      <path d="M6 48c0-10 8-16 18-16s18 6 18 16z" />
-    </svg>
-  </span>
-);
-
 // one blog card – reveals itself when it scrolls into view
 const BlogCard = ({ post, index }) => {
   const [ref, inView] = useInView(0.12);
+  const slugPath = `/blogs/${post.slug || post._id}`;
   return (
     <article
       ref={ref}
-      id={post.id}
+      id={post._id}
       className={`blog-card ${inView ? "is-visible" : ""}`}
       style={{ "--i": index % 2 }}
     >
-      <a href={`#${post.id}`} className="blog-card-media" aria-label={post.title}>
-        <img src={post.img} alt={post.title} loading="lazy" />
-      </a>
+      <Link to={slugPath} className="blog-card-media" aria-label={post.title}>
+        <img src={resolveBlogImage(post.image)} alt={post.title} loading="lazy" />
+      </Link>
 
       <div className="blog-card-body">
-        <span className="blog-card-cat">{post.cat}</span>
+        <span className="blog-card-cat">{post.category}</span>
         <h3>
-          <a href={`#${post.id}`}>{post.title}</a>
+          <Link to={slugPath}>{post.title}</Link>
         </h3>
-        <p>{post.text}</p>
-
-        <div className="blog-card-author">
-          <Avatar />
-          <div>
-            <strong>Admin</strong>
-            <span>{post.date}</span>
-          </div>
-        </div>
+        <p>{post.excerpt || post.metaDescription || ""}</p>
       </div>
     </article>
   );
@@ -248,11 +125,44 @@ const BlogMain = () => {
   const listTopRef = useRef(null);
   const [sideRef, sideIn] = useInView(0.1);
 
+  const [posts, setPosts] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
   const [page, setPage] = useState(1);
 
   useScrollProgress(mainRef);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+        const [blogsRes, catsRes] = await Promise.all([
+          fetch(`${import.meta.env.VITE_API_URL}/blogs?status=published`),
+          fetch(`${import.meta.env.VITE_API_URL}/blog-categories`),
+        ]);
+        const blogsJson = await blogsRes.json().catch(() => ({}));
+        const catsJson = await catsRes.json().catch(() => ({}));
+
+        if (blogsRes.ok && Array.isArray(blogsJson.data)) {
+          setPosts(blogsJson.data);
+        }
+        if (catsRes.ok && Array.isArray(catsJson.data)) {
+          setCategories(
+            catsJson.data
+              .filter((c) => c.status !== "inactive")
+              .map((c) => c.name)
+          );
+        }
+      } catch {
+        setPosts([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
 
   // open page at the top + smooth scrolling while on this page
   useEffect(() => {
@@ -267,12 +177,14 @@ const BlogMain = () => {
   /* ----- filter + paginate ----- */
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return POSTS.filter(
-      (p) =>
-        (!category || p.cat === category) &&
-        (!q || p.title.toLowerCase().includes(q) || p.text.toLowerCase().includes(q))
-    );
-  }, [query, category]);
+    return posts.filter((p) => {
+      const text = (p.excerpt || p.metaDescription || "").toLowerCase();
+      return (
+        (!category || p.category === category) &&
+        (!q || (p.title || "").toLowerCase().includes(q) || text.includes(q))
+      );
+    });
+  }, [posts, query, category]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const current = Math.min(page, totalPages);
@@ -300,7 +212,7 @@ const BlogMain = () => {
     setPage(1);
   };
 
-  const recent = POSTS.slice(0, 5);
+  const recent = posts.slice(0, 5);
   const hasFilter = query.trim() || category;
 
   return (
@@ -334,10 +246,15 @@ const BlogMain = () => {
               </div>
             )}
 
-            {visible.length ? (
+            {loading ? (
+              <div className="blog-empty">
+                <h3>Loading blogs...</h3>
+                <p>Fetching the latest stories for you.</p>
+              </div>
+            ) : visible.length ? (
               <div className="blog-grid" key={`${current}-${category}-${query}`}>
                 {visible.map((p, i) => (
-                  <BlogCard key={p.id} post={p} index={i} />
+                  <BlogCard key={p._id} post={p} index={i} />
                 ))}
               </div>
             ) : (
@@ -390,9 +307,9 @@ const BlogMain = () => {
 
             {/* categories */}
             <div className="blog-widget" style={{ "--w": 1 }}>
-              <h4 className="blog-widget-title">Food Categories</h4>
+              <h4 className="blog-widget-title">Blog Categories</h4>
               <ul className="blog-links">
-                {CATEGORIES.map((c) => (
+                {categories.map((c) => (
                   <li key={c}>
                     <button
                       type="button"
@@ -419,10 +336,10 @@ const BlogMain = () => {
               <h4 className="blog-widget-title">Recent Posts</h4>
               <ul className="blog-links">
                 {recent.map((p) => (
-                  <li key={p.id}>
-                    <a href={`#${p.id}`}>
+                  <li key={p._id}>
+                    <Link to={`/blogs/${p.slug || p._id}`}>
                       <Chevron /> {p.title}
-                    </a>
+                    </Link>
                   </li>
                 ))}
               </ul>

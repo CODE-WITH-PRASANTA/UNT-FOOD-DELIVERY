@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import "./BlogAdd.css";
 import {
   FiEdit2,
@@ -30,12 +31,16 @@ import {
 } from "react-icons/fi";
 import { AiOutlineStrikethrough, AiOutlineOrderedList } from "react-icons/ai";
 
-const CATEGORIES = ["Food & Recipes", "Travel", "Lifestyle", "Health", "Technology", "News"].map(
-  (c) => ({ value: c, label: c })
-);
 const FONT_SIZES = [12, 14, 16, 18, 20, 24, 28, 32].map((f) => ({ value: f, label: String(f) }));
 const MAX_SIZE = 5 * 1024 * 1024;
 const CONFETTI = Array.from({ length: 16 }, (_, i) => i);
+const API_ORIGIN = import.meta.env.VITE_API_URL.replace(/\/api\/?$/, "");
+
+const resolveImageUrl = (img) => {
+  if (!img) return "";
+  if (img.startsWith("http") || img.startsWith("data:") || img.startsWith("blob:")) return img;
+  return `${API_ORIGIN}${img.startsWith("/") ? "" : "/"}${img}`;
+};
 
 const SUCCESS_TEXT = {
   published: "Your blog is now live and visible to your readers.",
@@ -166,12 +171,24 @@ const BlogAddDropdown = ({ id, options, value, onChange, placeholder = "Select",
 const BlogAdd = () => {
   const editorRef = useRef(null);
   const fileRef = useRef(null);
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
+  const editBlogFromState = location.state?.blog || null;
+  const editIdFromQuery = searchParams.get("id");
+  const editingId = editBlogFromState?._id || editIdFromQuery || null;
+
+  const [categoryOptions, setCategoryOptions] = useState([]);
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState("");
   const [status, setStatus] = useState("published");
   const [image, setImage] = useState(null);
   const [preview, setPreview] = useState("");
+  const [removedExistingImage, setRemovedExistingImage] = useState(false);
+  const [metaTitle, setMetaTitle] = useState("");
+  const [metaDescription, setMetaDescription] = useState("");
+  const [metaKeywords, setMetaKeywords] = useState("");
   const [dragging, setDragging] = useState(false);
   const [error, setError] = useState("");
   const [wordCount, setWordCount] = useState(0);
@@ -180,6 +197,59 @@ const BlogAdd = () => {
   const [fullscreen, setFullscreen] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const res = await fetch(`${import.meta.env.VITE_API_URL}/blog-categories`);
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && Array.isArray(data.data)) {
+          setCategoryOptions(
+            data.data
+              .filter((c) => c.status !== "inactive")
+              .map((c) => ({ value: c.name, label: c.name }))
+          );
+        }
+      } catch {
+        setCategoryOptions([]);
+      }
+    };
+    fetchCategories();
+  }, []);
+
+  useEffect(() => {
+    const populateBlog = (blog) => {
+      if (!blog) return;
+      setTitle(blog.title || "");
+      setCategory(blog.category || "");
+      setStatus((blog.status || "published").toLowerCase());
+      setMetaTitle(blog.metaTitle || "");
+      setMetaDescription(blog.metaDescription || "");
+      setMetaKeywords(blog.metaKeywords || "");
+      setImage(null);
+      setRemovedExistingImage(false);
+      setPreview(resolveImageUrl(blog.image));
+      if (editorRef.current) {
+        editorRef.current.innerHTML = blog.content || "";
+        const text = editorRef.current.innerText.trim();
+        setWordCount(text ? text.split(/\s+/).filter(Boolean).length : 0);
+      }
+    };
+
+    if (editBlogFromState) {
+      populateBlog(editBlogFromState);
+      return;
+    }
+
+    if (editIdFromQuery) {
+      fetch(`${import.meta.env.VITE_API_URL}/blogs/${editIdFromQuery}`)
+        .then((r) => r.json())
+        .then((res) => {
+          if (res.success && res.data) populateBlog(res.data);
+        })
+        .catch(() => {});
+    }
+  }, [editBlogFromState, editIdFromQuery]);
 
   /* ---------- Image upload ---------- */
   const handleFile = (file) => {
@@ -195,6 +265,7 @@ const BlogAdd = () => {
     }
     setError("");
     setImage(file);
+    setRemovedExistingImage(false);
     setPreview(URL.createObjectURL(file));
   };
 
@@ -207,6 +278,7 @@ const BlogAdd = () => {
   const removeImage = () => {
     setImage(null);
     setPreview("");
+    setRemovedExistingImage(true);
     if (fileRef.current) fileRef.current.value = "";
   };
 
@@ -257,6 +329,9 @@ const BlogAdd = () => {
     setTitle("");
     setCategory("");
     setStatus("published");
+    setMetaTitle("");
+    setMetaDescription("");
+    setMetaKeywords("");
     removeImage();
     setError("");
     setFontSize(16);
@@ -277,18 +352,34 @@ const BlogAdd = () => {
 
     try {
       const formData = new FormData();
-      formData.append("title", title);
+      formData.append("title", title.trim());
       formData.append("category", category);
       formData.append("status", status);
-      formData.append("description", content);
-      if (image) formData.append("image", image);
+      formData.append("content", content);
+      formData.append("metaTitle", metaTitle.trim());
+      formData.append("metaDescription", metaDescription.trim());
+      formData.append("metaKeywords", metaKeywords.trim());
+      if (image) {
+        formData.append("image", image);
+      } else if (editingId && removedExistingImage) {
+        formData.append("removeImage", "true");
+      }
 
-      // TODO: call your API here, e.g. await axios.post("/api/blogs", formData);
-      await new Promise((res) => setTimeout(res, 900)); // remove when API is added
+      const url = editingId
+        ? `${import.meta.env.VITE_API_URL}/blogs/${editingId}`
+        : `${import.meta.env.VITE_API_URL}/blogs`;
+      const method = editingId ? "PUT" : "POST";
+
+      const response = await fetch(url, {
+        method,
+        body: formData,
+      });
+      const res = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(res.message || "Failed to save blog.");
 
       setShowSuccess(true);
     } catch (err) {
-      setError("Something went wrong. Please try again.");
+      setError(err.message || "Something went wrong. Please try again.");
     } finally {
       setSubmitting(false);
     }
@@ -298,12 +389,6 @@ const BlogAdd = () => {
     setShowSuccess(false);
     handleReset();
   };
-
-  const statusOptions = [
-    { key: "published", label: "Published", icon: <FiCheck /> },
-    { key: "draft", label: "Draft", icon: <FiClock /> },
-    { key: "scheduled", label: "Scheduled", icon: <FiCalendar /> },
-  ];
 
   return (
     <div className="BlogAdd">
@@ -400,46 +485,20 @@ const BlogAdd = () => {
               />
             </div>
 
-            <div className="BlogAdd-row">
-              <div className="BlogAdd-field BlogAdd-field-category">
-                <label className="BlogAdd-label" htmlFor="BlogAdd-category-select">
-                  <FiFolder className="BlogAdd-label-icon" />
-                  <span>
-                    Category <b className="BlogAdd-required">*</b>
-                  </span>
-                </label>
-                <BlogAddDropdown
-                  id="BlogAdd-category-select"
-                  options={CATEGORIES}
-                  value={category}
-                  onChange={setCategory}
-                  placeholder="Select Category"
-                />
-              </div>
-
-              <div className="BlogAdd-field BlogAdd-field-status">
-                <div className="BlogAdd-label">
-                  <FiSliders className="BlogAdd-label-icon" />
-                  <span>
-                    Status <b className="BlogAdd-required">*</b>
-                  </span>
-                </div>
-                <div className="BlogAdd-status-group">
-                  {statusOptions.map((s) => (
-                    <button
-                      key={s.key}
-                      type="button"
-                      className={`BlogAdd-status-btn ${
-                        status === s.key ? "BlogAdd-status-btn-active" : ""
-                      }`}
-                      onClick={() => setStatus(s.key)}
-                    >
-                      {s.icon}
-                      <span>{s.label}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
+            <div className="BlogAdd-field BlogAdd-field-category">
+              <label className="BlogAdd-label" htmlFor="BlogAdd-category-select">
+                <FiFolder className="BlogAdd-label-icon" />
+                <span>
+                  Category <b className="BlogAdd-required">*</b>
+                </span>
+              </label>
+              <BlogAddDropdown
+                id="BlogAdd-category-select"
+                options={categoryOptions}
+                value={category}
+                onChange={setCategory}
+                placeholder={categoryOptions.length ? "Select Category" : "No categories found"}
+              />
             </div>
 
             <div className="BlogAdd-field BlogAdd-field-editor">
@@ -548,6 +607,51 @@ const BlogAdd = () => {
               </div>
             </div>
 
+            <div className="BlogAdd-field">
+              <label className="BlogAdd-label" htmlFor="BlogAdd-meta-title">
+                <FiFileText className="BlogAdd-label-icon" />
+                <span>Meta Title</span>
+              </label>
+              <input
+                id="BlogAdd-meta-title"
+                type="text"
+                className="BlogAdd-input"
+                placeholder="Enter SEO meta title..."
+                value={metaTitle}
+                onChange={(e) => setMetaTitle(e.target.value)}
+              />
+            </div>
+
+            <div className="BlogAdd-field">
+              <label className="BlogAdd-label" htmlFor="BlogAdd-meta-keywords">
+                <FiFolder className="BlogAdd-label-icon" />
+                <span>Meta Keywords</span>
+              </label>
+              <input
+                id="BlogAdd-meta-keywords"
+                type="text"
+                className="BlogAdd-input"
+                placeholder="e.g. food delivery, recipes, biryani"
+                value={metaKeywords}
+                onChange={(e) => setMetaKeywords(e.target.value)}
+              />
+            </div>
+
+            <div className="BlogAdd-field">
+              <label className="BlogAdd-label" htmlFor="BlogAdd-meta-desc">
+                <FiFileText className="BlogAdd-label-icon" />
+                <span>Meta Description</span>
+              </label>
+              <textarea
+                id="BlogAdd-meta-desc"
+                rows={3}
+                className="BlogAdd-input"
+                placeholder="Enter SEO meta description..."
+                value={metaDescription}
+                onChange={(e) => setMetaDescription(e.target.value)}
+              />
+            </div>
+
             {error && <p className="BlogAdd-error">{error}</p>}
           </div>
         </div>
@@ -560,7 +664,15 @@ const BlogAdd = () => {
           </button>
           <button type="submit" className="BlogAdd-submit-btn" disabled={submitting}>
             {submitting ? <span className="BlogAdd-spinner" /> : <FiSend />}
-            <span>{submitting ? "Publishing..." : "Publish Blog"}</span>
+            <span>
+              {submitting
+                ? editingId
+                  ? "Updating..."
+                  : "Publishing..."
+                : editingId
+                  ? "Update Blog"
+                  : "Publish Blog"}
+            </span>
           </button>
         </div>
       </form>
@@ -601,7 +713,9 @@ const BlogAdd = () => {
               </svg>
             </div>
 
-            <h2 className="BlogAdd-modal-title">Successfully Submitted!</h2>
+            <h2 className="BlogAdd-modal-title">
+              {editingId ? "Blog Updated!" : "Successfully Submitted!"}
+            </h2>
             <p className="BlogAdd-modal-text">{SUCCESS_TEXT[status]}</p>
 
             <div className="BlogAdd-modal-summary">
@@ -627,9 +741,13 @@ const BlogAdd = () => {
               >
                 Close
               </button>
-              <button type="button" className="BlogAdd-modal-btn-primary" onClick={handleAddAnother}>
+              <button
+                type="button"
+                className="BlogAdd-modal-btn-primary"
+                onClick={() => (editingId ? navigate("/blogs") : handleAddAnother())}
+              >
                 <FiEdit2 />
-                <span>Add Another Blog</span>
+                <span>{editingId ? "Manage Blogs" : "Add Another Blog"}</span>
               </button>
             </div>
           </div>

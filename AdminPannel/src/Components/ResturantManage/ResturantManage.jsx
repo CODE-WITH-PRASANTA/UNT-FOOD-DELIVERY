@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import "./ResturantManage.css";
 
 /* =====================================================
@@ -180,19 +181,6 @@ const COUNTRY_CODES = [
   { value: "+977", label: "+977", sub: "Nepal", flag: "🇳🇵" },
 ];
 
-const CATEGORIES = [
-  { value: "north-indian", label: "North Indian", sub: "Curries, tandoor, breads", flag: "🍛" },
-  { value: "south-indian", label: "South Indian", sub: "Dosa, idli, meals", flag: "🥞" },
-  { value: "chinese", label: "Chinese", sub: "Noodles, manchurian, rice", flag: "🥡" },
-  { value: "fast-food", label: "Fast Food", sub: "Burgers, fries, wraps", flag: "🍔" },
-  { value: "pizza-italian", label: "Pizza & Italian", sub: "Pizza, pasta, garlic bread", flag: "🍕" },
-  { value: "biryani", label: "Biryani", sub: "Dum biryani & kebabs", flag: "🍚" },
-  { value: "bakery-desserts", label: "Bakery & Desserts", sub: "Cakes, pastries, sweets", flag: "🍰" },
-  { value: "cafe-beverages", label: "Cafe & Beverages", sub: "Coffee, shakes, snacks", flag: "☕" },
-  { value: "street-food", label: "Street Food", sub: "Chaat, rolls, momos", flag: "🌮" },
-  { value: "healthy", label: "Healthy & Salads", sub: "Bowls, salads, juices", flag: "🥗" },
-];
-
 const STATUS_OPTIONS = [
   { value: "Pending", label: "Pending", dot: true },
   { value: "Approved", label: "Approved", dot: true },
@@ -223,7 +211,7 @@ const AVATAR_TONES = [
 
 const slug = (s) => String(s).toLowerCase().replace(/\s+/g, "-");
 
-const categoryOf = (value) => CATEGORIES.find((c) => c.value === value) || null;
+const categoryOf = (value, list = []) => list.find((c) => c.value === value) || null;
 
 const formatDate = (iso) => {
   const d = new Date(iso);
@@ -1245,7 +1233,9 @@ const ResturantManageBulkDelete = ({ count, onClose, onConfirm }) => {
    Main component
    ===================================================== */
 const ResturantManage = () => {
-  const [items, setItems] = useState(initialList);
+  const navigate = useNavigate();
+  const [items, setItems] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [selected, setSelected] = useState([]);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
@@ -1254,15 +1244,38 @@ const ResturantManage = () => {
   const [modal, setModal] = useState(null); // { type: 'view' | 'edit' | 'delete', id }
   const [toast, setToast] = useState(null);
 
-  /* keep in sync with the form page (same tab + other tabs) */
   useEffect(() => {
-    const sync = () => setItems(readList());
-    window.addEventListener(EVENT_NAME, sync);
-    window.addEventListener("storage", sync);
-    return () => {
-      window.removeEventListener(EVENT_NAME, sync);
-      window.removeEventListener("storage", sync);
-    };
+    fetch(`${import.meta.env.VITE_API_URL}/restaurants`)
+      .then((res) => res.json())
+      .then((json) => {
+        if (json.success && Array.isArray(json.data)) {
+          setItems(
+            json.data.map((r) => ({
+              ...r,
+              id: r._id,
+            }))
+          );
+        }
+      })
+      .catch(() => setItems([]));
+
+    fetch(`${import.meta.env.VITE_API_URL}/categories`)
+      .then((res) => res.json())
+      .then((json) => {
+        if (json.success && Array.isArray(json.data)) {
+          setCategories(
+            json.data
+              .filter((c) => c.status !== "inactive")
+              .map((c) => ({
+                value: c.name,
+                label: c.name,
+                sub: c.subtitle || "",
+                flag: c.emoji || "",
+              }))
+          );
+        }
+      })
+      .catch(() => setCategories([]));
   }, []);
 
   useEffect(() => {
@@ -1340,56 +1353,72 @@ const ResturantManage = () => {
   const selectAllFiltered = () => setSelected(filtered.map((r) => r.id));
   const clearSelection = () => setSelected([]);
 
-  const bulkStatus = (newStatus) => {
-    const ids = new Set(selected);
-    writeList(
-      items.map((i) =>
-        ids.has(i.id) ? { ...i, status: newStatus, updatedAt: new Date().toISOString() } : i
-      )
-    );
-    setToast({
-      type: "success",
-      text: `${selected.length} ${selected.length === 1 ? "restaurant" : "restaurants"} marked as ${newStatus}`,
-    });
-    setSelected([]);
-  };
-
-  const handleBulkDelete = () => {
-    const ids = new Set(selected);
-    writeList(items.filter((i) => !ids.has(i.id)));
-    setModal(null);
-    setToast({ type: "danger", text: `${ids.size} ${ids.size === 1 ? "restaurant" : "restaurants"} deleted` });
-    setSelected([]);
-  };
-
-  const loadDemo = () => {
+  const bulkStatus = async (newStatus) => {
+    const ids = [...selected];
     try {
-      localStorage.setItem(SEED_FLAG, "1");
-    } catch (e) {
-      /* ignore */
+      await Promise.all(
+        ids.map((id) =>
+          fetch(`${import.meta.env.VITE_API_URL}/restaurants/${id}/status`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ status: newStatus }),
+          })
+        )
+      );
+      const idSet = new Set(ids);
+      setItems((prev) =>
+        prev.map((i) => (idSet.has(i.id) ? { ...i, status: newStatus } : i))
+      );
+      setToast({
+        type: "success",
+        text: `${ids.length} ${ids.length === 1 ? "restaurant" : "restaurants"} marked as ${newStatus}`,
+      });
+      setSelected([]);
+    } catch {
+      setToast({ type: "danger", text: "Failed to update status" });
     }
-    writeList(buildDemo());
-    setToast({ type: "success", text: "Demo data loaded" });
+  };
+
+  const handleBulkDelete = async () => {
+    const ids = [...selected];
+    try {
+      await Promise.all(
+        ids.map((id) =>
+          fetch(`${import.meta.env.VITE_API_URL}/restaurants/${id}`, { method: "DELETE" })
+        )
+      );
+      const idSet = new Set(ids);
+      setItems((prev) => prev.filter((i) => !idSet.has(i.id)));
+      setModal(null);
+      setToast({ type: "danger", text: `${ids.length} ${ids.length === 1 ? "restaurant" : "restaurants"} deleted` });
+      setSelected([]);
+    } catch {
+      setToast({ type: "danger", text: "Failed to delete restaurants" });
+    }
   };
 
   const closeModal = () => setModal(null);
 
-  const handleSave = (updated) => {
-    writeList(items.map((i) => (i.id === updated.id ? updated : i)));
+  const openEditPage = (restaurant) => {
     setModal(null);
-    setToast({
-      type: "success",
-      text: updated.password !== (current && current.password)
-        ? `${updated.restaurantName} updated, password changed`
-        : `${updated.restaurantName} updated successfully`,
+    navigate(`/restaurants/hire?id=${restaurant._id || restaurant.id}`, {
+      state: { restaurant },
     });
   };
 
-  const handleDelete = (id) => {
+  const handleDelete = async (id) => {
     const target = items.find((i) => i.id === id);
-    writeList(items.filter((i) => i.id !== id));
-    setModal(null);
-    setToast({ type: "danger", text: `${target ? target.restaurantName : "Restaurant"} deleted` });
+    try {
+      const res = await fetch(`${import.meta.env.VITE_API_URL}/restaurants/${id}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) throw new Error("Failed to delete");
+      setItems((prev) => prev.filter((i) => i.id !== id));
+      setModal(null);
+      setToast({ type: "danger", text: `${target ? target.restaurantName : "Restaurant"} deleted` });
+    } catch {
+      setToast({ type: "danger", text: "Could not delete restaurant" });
+    }
   };
 
   const clearFilters = () => {
@@ -1398,7 +1427,7 @@ const ResturantManage = () => {
     setStatus("All");
   };
 
-  const categoryOptions = [{ value: "All", label: "All Categories" }, ...CATEGORIES];
+  const categoryOptions = [{ value: "All", label: "All Categories" }, ...categories];
   const statusFilterOptions = [{ value: "All", label: "All Status" }, ...STATUS_OPTIONS];
 
   const STAT_CARDS = [
@@ -1567,8 +1596,8 @@ const ResturantManage = () => {
                           Clear filters
                         </button>
                       ) : (
-                        <button type="button" className="ResturantManage-btn ResturantManage-btn--primary ResturantManage-btn--sm" onClick={loadDemo}>
-                          <Icon name="refresh" size={15} /> Load demo data
+                        <button type="button" className="ResturantManage-btn ResturantManage-btn--primary ResturantManage-btn--sm" onClick={() => navigate("/restaurants/hire")}>
+                          Hire Restaurant
                         </button>
                       )}
                     </div>
@@ -1577,7 +1606,7 @@ const ResturantManage = () => {
               )}
 
               {pageItems.map((r, i) => {
-                const cat = categoryOf(r.category);
+                const cat = categoryOf(r.category, categories);
                 return (
                   <tr
                     className={`ResturantManage-row ${selectedSet.has(r.id) ? "ResturantManage-row--selected" : ""}`}
@@ -1643,7 +1672,7 @@ const ResturantManage = () => {
                         <button type="button" className="ResturantManage-actionBtn ResturantManage-actionBtn--view" onClick={() => setModal({ type: "view", id: r.id })} aria-label={`View ${r.restaurantName}`} title="View">
                           <Icon name="eye" size={16} />
                         </button>
-                        <button type="button" className="ResturantManage-actionBtn ResturantManage-actionBtn--edit" onClick={() => setModal({ type: "edit", id: r.id })} aria-label={`Edit ${r.restaurantName}`} title="Edit">
+                        <button type="button" className="ResturantManage-actionBtn ResturantManage-actionBtn--edit" onClick={() => openEditPage(r)} aria-label={`Edit ${r.restaurantName}`} title="Edit">
                           <Icon name="edit" size={16} />
                         </button>
                         <button type="button" className="ResturantManage-actionBtn ResturantManage-actionBtn--delete" onClick={() => setModal({ type: "delete", id: r.id })} aria-label={`Delete ${r.restaurantName}`} title="Delete">
@@ -1680,10 +1709,7 @@ const ResturantManage = () => {
 
       {/* ---------- Modals ---------- */}
       {modal && current && modal.type === "view" && (
-        <ResturantManageView item={current} onClose={closeModal} onEdit={() => setModal({ type: "edit", id: current.id })} />
-      )}
-      {modal && current && modal.type === "edit" && (
-        <ResturantManageEdit key={current.id} item={current} allItems={items} onClose={closeModal} onSave={handleSave} />
+        <ResturantManageView item={current} onClose={closeModal} onEdit={() => openEditPage(current)} />
       )}
       {modal && current && modal.type === "delete" && (
         <ResturantManageDelete item={current} onClose={closeModal} onConfirm={handleDelete} />

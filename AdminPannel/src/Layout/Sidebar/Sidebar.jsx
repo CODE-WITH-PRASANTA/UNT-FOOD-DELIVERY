@@ -74,6 +74,7 @@ const menuItems = [
     text: "Blog Management",
     icon: <FiBookOpen size={19} />,
     children: [
+      { text: "Blog Category", path: "/blogs/categories", icon: <FiTag size={15} /> },
       { text: "Add Blog", path: "/blogs/add", icon: <FiEdit3 size={15} /> },
       { text: "Manage Blog", path: "/blogs", icon: <FiFileText size={15} /> },
     ],

@@ -17,28 +17,12 @@ const GOOGLE_CLIENT_ID =
 // Set to false if your leftimage.jpg already contains the "Welcome Back" text
 const SHOW_WELCOME_TEXT = true
 
-const USERS_KEY = 'account_users'
 const SESSION_KEY = 'account_session'
 const REMEMBER_KEY = 'account_remember_email'
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 /* ---------------------------- helpers ---------------------------- */
-const readUsers = () => {
-  try {
-    return JSON.parse(localStorage.getItem(USERS_KEY)) || []
-  } catch {
-    return []
-  }
-}
-
-const writeUsers = (users) => localStorage.setItem(USERS_KEY, JSON.stringify(users))
-
-const wait = (ms) => new Promise((res) => setTimeout(res, ms))
-
-/* Demo-only hash. Replace this whole auth layer with your real backend API. */
-const fakeHash = (text) => btoa(unescape(encodeURIComponent(text)))
-
 const saveSession = (user, remember) => {
   const data = JSON.stringify(user)
   if (remember) {
@@ -168,18 +152,29 @@ const Account = ({ onAuthSuccess }) => {
                 headers: { Authorization: `Bearer ${response.access_token}` },
               })
               const profile = await res.json()
-              finishAuth(
-                {
+              const authRes = await fetch(`${import.meta.env.VITE_API_URL}/auth/google`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
                   name: profile.name,
                   email: profile.email,
+                  picture: profile.picture,
+                }),
+              })
+              const authJson = await authRes.json().catch(() => ({}))
+              if (!authRes.ok) throw new Error(authJson.message || 'Google sign in failed.')
+              if (authJson.token) localStorage.setItem('unt_user_token', authJson.token)
+              finishAuth(
+                {
+                  ...(authJson.user || {}),
                   picture: profile.picture,
                   provider: 'google',
                 },
                 true,
                 `Welcome, ${profile.given_name || profile.name}!`
               )
-            } catch {
-              setAlert({ type: 'error', text: 'Could not read your Google profile. Try again.' })
+            } catch (err) {
+              setAlert({ type: 'error', text: err.message || 'Could not read your Google profile. Try again.' })
             } finally {
               setGoogleLoading(false)
             }
@@ -290,9 +285,16 @@ const Account = ({ onAuthSuccess }) => {
           `Welcome back, ${res.user.name}!`
         )
       } else {
+        const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/forgot-password`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email }),
+        })
+        const res = await response.json().catch(() => ({}))
+        if (!response.ok) throw new Error(res.message || 'No account found with this email.')
         setAlert({
           type: 'success',
-          text: `If an account exists for ${email}, a password reset link has been sent.`,
+          text: res.message || `A password reset link has been sent to ${email}.`,
         })
       }
     } catch (err) {
@@ -328,6 +330,8 @@ const Account = ({ onAuthSuccess }) => {
   const handleLogout = () => {
     localStorage.removeItem(SESSION_KEY)
     sessionStorage.removeItem(SESSION_KEY)
+    localStorage.removeItem('unt_user_token')
+    sessionStorage.removeItem('unt_user_token')
     setUser(null)
     setAlert(null)
     setForm((f) => ({ ...f, password: '', confirm: '' }))

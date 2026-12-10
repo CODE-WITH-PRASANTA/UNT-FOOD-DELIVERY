@@ -1,71 +1,18 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react'
 import './Testimonial.css'
 
-/* ---------- customer photos ---------- */
-import testimonial1 from '../../assets/testimonial-1.png'
-import testimonial2 from '../../assets/testimonial-2.png'
-import testimonial3 from '../../assets/testimonial-1.png'
-import testimonial4 from '../../assets/testimonial-2.png'
-import testimonial5 from '../../assets/testimonial-1.png'
-import testimonial6 from '../../assets/testimonial-2.png'
-
 const AUTO_DELAY = 2000 // one card every 2 seconds
 const CLONES = 3 // = max cards visible at once (desktop)
-const STORAGE_KEY = 'testimonial_user_reviews'
 const MIN_REVIEW = 20 // minimum characters in the review
 const MAX_REVIEW = 400 // maximum characters in the review
 const MAX_DOTS = 10 // above this the dots turn into a "3 / 12" counter
+const API_ORIGIN = import.meta.env.VITE_API_URL.replace(/\/api\/?$/, '')
 
-const testimonials = [
-  {
-    id: 1,
-    name: 'Rahul Sharma',
-    role: 'Burger Lover',
-    image: testimonial1,
-    rating: 5,
-    text: '"The burger was an explosion of flavor—juicy, cheesy, and perfectly grilled. Delivery was quick, packaging neat, and honestly, Ordered out of curiosity, but wow! Every bite was fresh and delicious. "',
-  },
-  {
-    id: 2,
-    name: 'Priya Das',
-    role: 'Pizza Fan',
-    image: testimonial2,
-    rating: 5,
-    text: '"Pizza crust was crisp yet airy, toppings generously loaded, and the blend of herbs felt like magic. Didn’t expect much, but I’m low-key obsessed after the first slice.Next level! Honestly felt "',
-  },
-  {
-    id: 3,
-    name: 'Amit Patra',
-    role: 'Pasta Addict',
-    image: testimonial3,
-    rating: 5,
-    text: '"Didn’t expect the pasta to arrive this hot and fresh—sauce was creamy, herbs vibrant, and the garlic bread? Toasted perfection. I cleaned the plate before I even blinked."',
-  },
-  {
-    id: 4,
-    name: 'Sneha Mohanty',
-    role: 'Regular Customer',
-    image: testimonial4,
-    rating: 5,
-    text: '"I order every weekend now. The food always arrives piping hot, the portions are generous and the taste is consistent every single time. Easily my favorite delivery app."',
-  },
-  {
-    id: 5,
-    name: 'Arjun Nayak',
-    role: 'Foodie Blogger',
-    image: testimonial5,
-    rating: 5,
-    text: '"As a food blogger I’ve tried them all, and this one stands out. Fresh ingredients, beautiful packaging and delivery well within the promised time. Highly recommended!"',
-  },
-  {
-    id: 6,
-    name: 'Ananya Rath',
-    role: 'Weekend Diner',
-    image: testimonial6,
-    rating: 5,
-    text: '"Ordered for a family get-together and everyone loved it. Hot, fresh and so easy to track from kitchen to doorstep. Customer support was lovely too."',
-  },
-]
+const resolveImageUrl = (img) => {
+  if (!img) return ''
+  if (img.startsWith('http') || img.startsWith('data:') || img.startsWith('blob:')) return img
+  return `${API_ORIGIN}${img.startsWith('/') ? '' : '/'}${img}`
+}
 
 /* ---------- rich text: keep only safe formatting tags ---------- */
 const ALLOWED_TAGS = ['B', 'STRONG', 'I', 'EM', 'U', 'UL', 'OL', 'LI', 'P', 'BR', 'DIV']
@@ -267,17 +214,40 @@ const ChiliDoodle = () => (
   </svg>
 )
 
-const emptyForm = { name: '', location: '', rating: 5, image: '' }
+const emptyForm = { name: '', location: '', rating: 5, image: '', imageFile: null }
 
 const Testimonial = () => {
   /* ======================= reviews data ======================= */
-  const [userReviews, setUserReviews] = useState(loadUserReviews)
-  const reviews = [...userReviews, ...testimonials] // newest first
+  const [reviews, setReviews] = useState([])
+  const [loadingReviews, setLoadingReviews] = useState(true)
   const total = reviews.length
 
+  useEffect(() => {
+    const fetchTestimonials = async () => {
+      try {
+        setLoadingReviews(true)
+        const res = await fetch(`${import.meta.env.VITE_API_URL}/testimonials?status=published`)
+        const json = await res.json().catch(() => ({}))
+        if (res.ok && Array.isArray(json.data)) {
+          setReviews(
+            json.data.map((r) => ({
+              ...r,
+              id: r._id,
+              html: sanitizeHtml(r.html),
+            }))
+          )
+        }
+      } catch {
+        setReviews([])
+      } finally {
+        setLoadingReviews(false)
+      }
+    }
+    fetchTestimonials()
+  }, [])
+
   /* ======================= slider state ======================= */
-  // a copy of the first cards is added at the end => endless loop
-  const items = [...reviews, ...reviews.slice(0, CLONES)]
+  const items = total > 1 ? [...reviews, ...reviews.slice(0, Math.min(CLONES, total))] : reviews
 
   const [index, setIndex] = useState(0)
   const [animate, setAnimate] = useState(true)
@@ -289,7 +259,7 @@ const Testimonial = () => {
   const [formRef, formInView] = useInView()
   const [sliderRef, sliderInView] = useInView()
 
-  const activeDot = index % total
+  const activeDot = total > 0 ? index % total : 0
 
   /* ======================= form state ======================= */
   const [form, setForm] = useState(emptyForm)
@@ -357,10 +327,10 @@ const Testimonial = () => {
 
   // auto slide: one card every 2 seconds (pauses on hover / touch)
   useEffect(() => {
-    if (paused || !animate) return undefined
+    if (paused || !animate || total <= 1) return undefined
     const timer = setTimeout(next, AUTO_DELAY)
     return () => clearTimeout(timer)
-  }, [index, paused, animate, next])
+  }, [index, paused, animate, total, next])
 
   // swipe support for phones / tablets
   const handleTouchStart = (e) => {
@@ -392,7 +362,7 @@ const Testimonial = () => {
     if (status) setStatus(null)
   }
 
-  const handleImage = async (e) => {
+  const handleImage = (e) => {
     const file = e.target.files && e.target.files[0]
     if (!file) return
     if (!file.type.startsWith('image/')) {
@@ -403,21 +373,13 @@ const Testimonial = () => {
       setErrors((er) => ({ ...er, image: 'Image is too large. Maximum size is 5 MB.' }))
       return
     }
-    try {
-      setImageBusy(true)
-      const dataUrl = await processImage(file)
-      setForm((f) => ({ ...f, image: dataUrl }))
-      setErrors((er) => ({ ...er, image: '' }))
-    } catch {
-      setErrors((er) => ({ ...er, image: 'Could not read this image. Try another one.' }))
-    } finally {
-      setImageBusy(false)
-      if (fileRef.current) fileRef.current.value = ''
-    }
+    setForm((f) => ({ ...f, image: URL.createObjectURL(file), imageFile: file }))
+    setErrors((er) => ({ ...er, image: '' }))
+    if (fileRef.current) fileRef.current.value = ''
   }
 
   const removeImage = () => {
-    setForm((f) => ({ ...f, image: '' }))
+    setForm((f) => ({ ...f, image: '', imageFile: null }))
     if (fileRef.current) fileRef.current.value = ''
   }
 
@@ -463,19 +425,10 @@ const Testimonial = () => {
     const er = {}
     if (form.name.trim().length < 2) er.name = 'Please enter your full name.'
     if (form.location.trim().length < 2) er.location = 'Please enter your city or location.'
-    if (reviewLen < MIN_REVIEW) er.review = `Please write at least ${MIN_REVIEW} characters.`
+    if (reviewLen === 0) er.review = 'Please write your review.'
     else if (reviewLen > MAX_REVIEW) er.review = `Review is too long. Keep it under ${MAX_REVIEW} characters.`
     setErrors(er)
     return Object.keys(er).length === 0
-  }
-
-  const persist = (list) => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(list))
-      return true
-    } catch {
-      return false
-    }
   }
 
   const resetForm = () => {
@@ -488,7 +441,7 @@ const Testimonial = () => {
     if (fileRef.current) fileRef.current.value = ''
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
     if (submitting || imageBusy) return
     if (!validate()) {
@@ -497,41 +450,35 @@ const Testimonial = () => {
     }
 
     setSubmitting(true)
-    const html = sanitizeHtml(editorRef.current ? editorRef.current.innerHTML : '')
-    const newReview = {
-      id: `user-${Date.now()}`,
-      name: form.name.trim(),
-      location: form.location.trim(),
-      image: form.image,
-      rating: form.rating,
-      html,
-      isUser: true,
+    try {
+      const html = sanitizeHtml(editorRef.current ? editorRef.current.innerHTML : '')
+      const fd = new FormData()
+      fd.append('name', form.name.trim())
+      fd.append('location', form.location.trim())
+      fd.append('rating', String(form.rating))
+      fd.append('html', html)
+      if (form.imageFile) fd.append('image', form.imageFile)
+
+      const res = await fetch(`${import.meta.env.VITE_API_URL}/testimonials`, {
+        method: 'POST',
+        body: fd,
+      })
+      const json = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(json.message || 'Failed to submit review')
+
+      resetForm()
+      setStatus({
+        type: 'success',
+        text: 'Thank you for your review!',
+      })
+    } catch (err) {
+      setStatus({
+        type: 'error',
+        text: err.message || 'Could not submit your review. Please try again.',
+      })
+    } finally {
+      setSubmitting(false)
     }
-
-    const nextList = [newReview, ...userReviews]
-    const saved = persist(nextList)
-    setUserReviews(nextList)
-    resetSlider()
-    resetForm()
-    setStatus(
-      saved
-        ? { type: 'success', text: 'Thank you! Your review has been added below.' }
-        : { type: 'warning', text: 'Your review is added, but could not be saved for your next visit (storage is full).' }
-    )
-    setSubmitting(false)
-
-    // bring the new review into view
-    setTimeout(() => {
-      if (sliderRef.current) sliderRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' })
-    }, 120)
-  }
-
-  const handleDelete = (id) => {
-    if (!window.confirm('Remove this review?')) return
-    const nextList = userReviews.filter((r) => r.id !== id)
-    persist(nextList)
-    setUserReviews(nextList)
-    resetSlider()
   }
 
   const ratingShown = hoverRating || form.rating
@@ -762,7 +709,6 @@ const Testimonial = () => {
           <span className="Testimonial-list-line" />
           <h3 className="Testimonial-list-title">
             What Our Customers Say
-            <span className="Testimonial-list-count">{total} reviews</span>
           </h3>
           <span className="Testimonial-list-line" />
         </div>
@@ -772,6 +718,15 @@ const Testimonial = () => {
           ref={sliderRef}
           className={`Testimonial-slider ${sliderInView ? 'Testimonial-inview' : ''}`}
         >
+          {loadingReviews ? (
+            <p style={{ textAlign: 'center', padding: '32px 0', color: '#64748b' }}>
+              Loading customer reviews...
+            </p>
+          ) : total === 0 ? (
+            <p style={{ textAlign: 'center', padding: '32px 0', color: '#64748b' }}>
+              No published reviews yet. Be the first to share your experience!
+            </p>
+          ) : (
           <div
             className="Testimonial-viewport"
             onMouseEnter={() => setPaused(true)}
@@ -817,7 +772,7 @@ const Testimonial = () => {
                           {item.image ? (
                             <img
                               className="Testimonial-avatar-img"
-                              src={item.image}
+                              src={resolveImageUrl(item.image)}
                               alt={item.name}
                               loading="lazy"
                               draggable="false"
@@ -851,18 +806,6 @@ const Testimonial = () => {
                             ))}
                           </div>
                         </div>
-
-                        {item.isUser && !isClone && (
-                          <button
-                            type="button"
-                            className="Testimonial-delete"
-                            onClick={() => handleDelete(item.id)}
-                            aria-label={`Delete review by ${item.name}`}
-                            title="Delete my review"
-                          >
-                            <TrashIcon />
-                          </button>
-                        )}
                       </div>
                     </article>
                   </li>
@@ -870,8 +813,10 @@ const Testimonial = () => {
               })}
             </ul>
           </div>
+          )}
 
           {/* ---------- controls ---------- */}
+          {total > 1 && (
           <div className="Testimonial-controls">
             <button
               type="button"
@@ -922,6 +867,7 @@ const Testimonial = () => {
               <ChevronIcon />
             </button>
           </div>
+          )}
         </div>
       </div>
     </section>

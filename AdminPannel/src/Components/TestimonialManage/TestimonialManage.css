@@ -1,0 +1,246 @@
+.TestimonialManage {
+  padding: 24px;
+  color: #1e293b;
+}
+
+.TestimonialManage__toast {
+  position: fixed;
+  top: 20px;
+  right: 24px;
+  z-index: 999;
+  padding: 12px 18px;
+  border-radius: 10px;
+  font-weight: 600;
+  color: #fff;
+  background: #16a34a;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.14);
+}
+
+.TestimonialManage__toast--danger {
+  background: #dc2626;
+}
+
+.TestimonialManage__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.TestimonialManage__headerLeft {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.TestimonialManage__icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #f97316, #ea580c);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+}
+
+.TestimonialManage__title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.TestimonialManage__subtitle {
+  margin: 2px 0 0;
+  color: #64748b;
+  font-size: 13.5px;
+}
+
+.TestimonialManage__card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+  border: 1px solid #f1f5f9;
+}
+
+.TestimonialManage__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.TestimonialManage__tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.TestimonialManage__tab {
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #475569;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.TestimonialManage__tab--active {
+  background: #f97316;
+  border-color: #f97316;
+  color: #fff;
+}
+
+.TestimonialManage__search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 8px 12px;
+  color: #64748b;
+}
+
+.TestimonialManage__search input {
+  border: none;
+  outline: none;
+  font-size: 13.5px;
+  min-width: 210px;
+}
+
+.TestimonialManage__tableWrap {
+  overflow-x: auto;
+}
+
+.TestimonialManage__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.TestimonialManage__table th,
+.TestimonialManage__table td {
+  text-align: left;
+  padding: 12px 10px;
+  border-bottom: 1px solid #f1f5f9;
+  vertical-align: middle;
+}
+
+.TestimonialManage__table th {
+  font-size: 12px;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.TestimonialManage__customer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.TestimonialManage__avatar,
+.TestimonialManage__avatarFallback {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.TestimonialManage__avatarFallback {
+  background: #ffedd5;
+  color: #ea580c;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+}
+
+.TestimonialManage__loc {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+.TestimonialManage__stars {
+  display: inline-flex;
+  gap: 2px;
+  color: #cbd5e1;
+}
+
+.TestimonialManage__star--on {
+  color: #f59e0b;
+  fill: #f59e0b;
+}
+
+.TestimonialManage__reviewCell {
+  max-width: 340px;
+}
+
+.TestimonialManage__reviewText {
+  font-size: 13.5px;
+  color: #334155;
+  line-height: 1.5;
+}
+
+.TestimonialManage__reviewText p {
+  margin: 0;
+}
+
+.TestimonialManage__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px 5px 6px;
+  border-radius: 999px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.TestimonialManage__toggleThumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #94a3b8;
+  transition: background 0.2s ease;
+}
+
+.TestimonialManage__toggle--on {
+  background: #dcfce7;
+  border-color: #86efac;
+  color: #15803d;
+}
+
+.TestimonialManage__toggle--on .TestimonialManage__toggleThumb {
+  background: #16a34a;
+}
+
+.TestimonialManage__deleteBtn {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: none;
+  background: #fef2f2;
+  color: #dc2626;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.TestimonialManage__empty {
+  text-align: center;
+  color: #64748b;
+  padding: 32px 0;
+}

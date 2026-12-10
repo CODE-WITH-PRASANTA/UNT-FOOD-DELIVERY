@@ -36,27 +36,38 @@ const NAV_LINKS = [
   { id: "blog", label: "Blog", href: "/blog", icon: FiFileText },
 ];
 
-const LOCATIONS = [
-  "Bhubaneswar",
-  "Cuttack",
-  "Puri",
-  "Rourkela",
-  "Sambalpur",
-];
-
 const Navbar = ({
   wishlistCount = 0,
   cartCount = 0,
 }) => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [openLocation, setOpenLocation] = useState(false);
-  const [location, setLocation] = useState("Select Location");
+  const [locations, setLocations] = useState([]);
+  const [location, setLocation] = useState(() => localStorage.getItem("unt_selected_location") || "Select Location");
   const [scrolled, setScrolled] = useState(false);
 
   const navbarRef = useRef(null);
   const locationRef = useRef(null);
 
   const currentLocation = useLocation();
+
+  useEffect(() => {
+    fetch(`${import.meta.env.VITE_API_URL}/locations`)
+      .then((res) => res.json())
+      .then((json) => {
+        if (json.success && Array.isArray(json.data)) {
+          const activeNames = [
+            ...new Set(
+              json.data
+                .filter((l) => l.status !== "Inactive" && (l.name || l.city))
+                .map((l) => l.name || l.city)
+            ),
+          ];
+          setLocations(activeNames);
+        }
+      })
+      .catch(() => setLocations([]));
+  }, []);
 
   // Close mobile menu after route changes
   useEffect(() => {
@@ -265,21 +276,30 @@ const Navbar = ({
 
                 {openLocation && (
                   <ul className="navbar-dropdown-list">
-                    {LOCATIONS.map((city) => (
-                      <li key={city}>
-                        <button
-                          type="button"
-                          className={`navbar-dropdown-option ${
-                            location === city
-                              ? "navbar-dropdown-option-active"
-                              : ""
-                          }`}
-                          onClick={() => selectLocation(city)}
-                        >
-                          {city}
-                        </button>
+                    {locations.length === 0 ? (
+                      <li className="navbar-dropdown-empty" style={{ padding: "10px 14px", color: "#64748b", fontSize: "13px" }}>
+                        No locations available
                       </li>
-                    ))}
+                    ) : (
+                      locations.map((city) => (
+                        <li key={city}>
+                          <button
+                            type="button"
+                            className={`navbar-dropdown-option ${
+                              location === city
+                                ? "navbar-dropdown-option-active"
+                                : ""
+                            }`}
+                            onClick={() => {
+                              localStorage.setItem("unt_selected_location", city);
+                              selectLocation(city);
+                            }}
+                          >
+                            {city}
+                          </button>
+                        </li>
+                      ))
+                    )}
                   </ul>
                 )}
               </div>

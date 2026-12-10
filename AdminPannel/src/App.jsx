@@ -27,6 +27,7 @@ import Profile from "./Components/Profile/Profile";
 import WalletManagement from "./Pages/WalletManagement/WalletManagement";
 import PaymentRequest from "./Components/PaymentRequest/PaymentRequest";
 import FoodRequestSupport from "./Components/FoodRequestSupport/FoodRequestSupport";
+import TestimonialManage from "./Components/TestimonialManage/TestimonialManage";
 
 const App = () => {
   return (
@@ -64,6 +65,7 @@ const App = () => {
             <Route path="/blogs/add" element={<BlogAdd/>} />
             <Route path="/blogs" element={<ManageBlog/>} />
 
+            <Route path="/testimonials" element={<TestimonialManage/>} />
             <Route path="/support" element={<SupportSystem/>} />
             <Route path="/restaurants/hire" element={<HireResturant/>} />
 

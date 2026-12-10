@@ -86,6 +86,14 @@ export const processDeliveryBoyImage = createImageProcessor({
   height: 400,
 });
 
+export const uploadTestimonialImage = createUploader(5 * 1024 * 1024).single("image");
+export const processTestimonialImage = createImageProcessor({
+  folder: "testimonial",
+  nameField: "name",
+  width: 300,
+  height: 300,
+});
+
 const DOC_ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
 const RESTAURANT_UPLOAD_DIR = path.join(BACKEND_ROOT, "uploads", "restaurant");
 fs.mkdirSync(RESTAURANT_UPLOAD_DIR, { recursive: true });

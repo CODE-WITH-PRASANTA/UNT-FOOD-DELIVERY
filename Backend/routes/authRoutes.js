@@ -1,12 +1,23 @@
 import { Router } from "express";
-import { register, login, getProfile, getAllUsers } from "../controllers/authController.js";
+import {
+  register,
+  login,
+  googleAuth,
+  forgotPassword,
+  getProfile,
+  updateProfile,
+  getAllUsers,
+} from "../controllers/authController.js";
 import { protect, adminOnly } from "../middleware/authMiddleware.js";
 
 const router = Router();
 
 router.post("/register", register);
 router.post("/login", login);
+router.post("/google", googleAuth);
+router.post("/forgot-password", forgotPassword);
 router.get("/profile", protect, getProfile);
+router.put("/profile", protect, updateProfile);
 router.get("/users", protect, adminOnly, getAllUsers);
 
 export default router;

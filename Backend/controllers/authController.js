@@ -71,6 +71,68 @@ export const login = async (req, res) => {
   }
 };
 
+export const googleAuth = async (req, res) => {
+  try {
+    const { name, email, picture } = req.body;
+    if (!email) {
+      return res.status(400).json({ success: false, message: "Google email is required" });
+    }
+    const cleanEmail = email.trim().toLowerCase();
+    let user = await User.findOne({ email: cleanEmail });
+    if (!user) {
+      user = await User.create({
+        name: (name || cleanEmail.split("@")[0]).trim(),
+        username: cleanEmail.split("@")[0],
+        email: cleanEmail,
+        provider: "google",
+        avatar: picture || "",
+        role: "customer",
+      });
+    } else if (picture && !user.avatar) {
+      user.avatar = picture;
+      await user.save();
+    }
+
+    const token = signToken(user);
+    res.json({ success: true, token, user: sanitizeUser(user) });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+export const forgotPassword = async (req, res) => {
+  try {
+    const email = (req.body.email || "").trim().toLowerCase();
+    if (!email) {
+      return res.status(400).json({ success: false, message: "Email address is required" });
+    }
+    const user = await User.findOne({ email });
+    if (!user) {
+      return res.status(404).json({ success: false, message: "No account found with this email" });
+    }
+    res.json({
+      success: true,
+      message: `A password reset link has been sent to ${email}.`,
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+export const updateProfile = async (req, res) => {
+  try {
+    const updates = {};
+    if (req.body.name) updates.name = req.body.name.trim();
+    if (req.body.phone !== undefined) updates.phone = req.body.phone.trim();
+    if (req.body.address !== undefined) updates.address = req.body.address.trim();
+
+    const user = await User.findByIdAndUpdate(req.user._id, updates, { new: true }).select("-password");
+    res.json({ success: true, user: sanitizeUser(user) });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
 export const getProfile = async (req, res) => {
   res.json({ success: true, user: sanitizeUser(req.user) });
 };

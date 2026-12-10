@@ -80,6 +80,11 @@ const menuItems = [
     ],
   },
   {
+    text: "Testimonial",
+    path: "/testimonials",
+    icon: <FiBookOpen size={19} />,
+  },
+  {
     text: "Support System Management",
     path: "/support",
     icon: <FiHeadphones size={19} />,

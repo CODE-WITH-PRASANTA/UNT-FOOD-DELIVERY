@@ -16,6 +16,7 @@ import blogCategoryRoutes from "./routes/blogCategoryRoutes.js";
 import locationRoutes from "./routes/locationRoutes.js";
 import deliveryBoyRoutes from "./routes/deliveryBoyRoutes.js";
 import contactRoutes from "./routes/contactRoutes.js";
+import testimonialRoutes from "./routes/testimonialRoutes.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -53,6 +54,7 @@ app.use("/api/blog-categories", blogCategoryRoutes);
 app.use("/api/locations", locationRoutes);
 app.use("/api/delivery-boys", deliveryBoyRoutes);
 app.use("/api/contacts", contactRoutes);
+app.use("/api/testimonials", testimonialRoutes);
 
 // 404 handler
 app.use((req, res) => {

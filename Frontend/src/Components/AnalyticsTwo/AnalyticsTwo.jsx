@@ -1,15 +1,26 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import "./AnalyticsTwo.css";
 
 /* ------------------------------------------------------------------ */
 /*  Static data (replace with API data when you are ready)            */
 /* ------------------------------------------------------------------ */
 
+const fmtDate = (d) =>
+  d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+
+const rangeText = (span) => {
+  const end = new Date();
+  if (span === 0) return fmtDate(end);
+  const start = new Date(end);
+  start.setDate(end.getDate() - span);
+  return `${fmtDate(start)} - ${fmtDate(end)}`;
+};
+
 const RANGE_OPTIONS = [
-  { value: "7D", short: "7D", label: "Last 7 days", span: 6 },
-  { value: "30D", short: "30D", label: "Last 30 days", span: 29 },
-  { value: "90D", short: "90D", label: "Last 90 days", span: 89 },
-  { value: "1Y", short: "1Y", label: "Last 12 months", span: 365 },
+  { value: "7D", short: "7D", label: "Last 7 days", span: 6, hint: rangeText(6) },
+  { value: "30D", short: "30D", label: "Last 30 days", span: 29, hint: rangeText(29) },
+  { value: "90D", short: "90D", label: "Last 90 days", span: 89, hint: rangeText(89) },
+  { value: "1Y", short: "1Y", label: "Last 12 months", span: 365, hint: rangeText(365) },
 ];
 
 const ORDERS_DATA = {
@@ -27,10 +38,10 @@ const REVENUE_DATA = {
 };
 
 const STATUS_OPTIONS = [
-  { value: "today", short: "Today", label: "Today" },
-  { value: "7D", short: "7 Days", label: "Last 7 days" },
-  { value: "30D", short: "30 Days", label: "Last 30 days" },
-  { value: "90D", short: "90 Days", label: "Last 90 days" },
+  { value: "today", short: "Today", label: "Today", hint: rangeText(0) },
+  { value: "7D", short: "7 Days", label: "Last 7 days", hint: rangeText(6) },
+  { value: "30D", short: "30 Days", label: "Last 30 days", hint: rangeText(29) },
+  { value: "90D", short: "90 Days", label: "Last 90 days", hint: rangeText(89) },
 ];
 
 const STATUS_META = [
@@ -161,7 +172,9 @@ const buildSmoothPath = (pts) => {
 const AnalyticsTwoDropdown = ({ value, options, onChange, ariaLabel, className = "" }) => {
   const [open, setOpen] = useState(false);
   const [hi, setHi] = useState(0);
+  const [placement, setPlacement] = useState("bottom");
   const rootRef = useRef(null);
+  const menuRef = useRef(null);
   const listId = useRef(randomId("AnalyticsTwoList")).current;
 
   const selectedIdx = Math.max(0, options.findIndex((o) => o.value === value));
@@ -176,6 +189,19 @@ const AnalyticsTwoDropdown = ({ value, options, onChange, ariaLabel, className =
     document.addEventListener("pointerdown", onDown);
     return () => document.removeEventListener("pointerdown", onDown);
   }, [open, selectedIdx]);
+
+  // Open upwards when there is not enough room below the button
+  useLayoutEffect(() => {
+    if (!open || !menuRef.current || !rootRef.current) {
+      setPlacement("bottom");
+      return;
+    }
+    const menu = menuRef.current.getBoundingClientRect();
+    const btn = rootRef.current.getBoundingClientRect();
+    const spaceBelow = window.innerHeight - btn.bottom - 12;
+    const spaceAbove = btn.top - 12;
+    setPlacement(menu.height > spaceBelow && spaceAbove > spaceBelow ? "top" : "bottom");
+  }, [open]);
 
   const choose = (v) => {
     onChange(v);
@@ -239,6 +265,18 @@ const AnalyticsTwoDropdown = ({ value, options, onChange, ariaLabel, className =
         aria-activedescendant={open ? `${listId}-${hi}` : undefined}
         onClick={() => setOpen((o) => !o)}
       >
+        <svg
+          className="AnalyticsTwoDropdown__calendar"
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+        >
+          <rect x="3.5" y="5" width="17" height="15.5" rx="3" stroke="currentColor" strokeWidth="1.8" />
+          <path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+          <rect x="7" y="13" width="3" height="3" rx=".8" fill="currentColor" />
+        </svg>
         <span className="AnalyticsTwoDropdown__value">{selected.short || selected.label}</span>
         <svg
           className="AnalyticsTwoDropdown__chevron"
@@ -257,7 +295,16 @@ const AnalyticsTwoDropdown = ({ value, options, onChange, ariaLabel, className =
       </button>
 
       {open && (
-        <ul id={listId} role="listbox" className="AnalyticsTwoDropdown__menu" tabIndex={-1}>
+        <ul
+          id={listId}
+          ref={menuRef}
+          role="listbox"
+          className={`AnalyticsTwoDropdown__menu${placement === "top" ? " is-top" : ""}`}
+          tabIndex={-1}
+        >
+          <li className="AnalyticsTwoDropdown__menuHead" role="presentation">
+            Select period
+          </li>
           {options.map((o, i) => (
             <li
               key={o.value}
@@ -270,21 +317,26 @@ const AnalyticsTwoDropdown = ({ value, options, onChange, ariaLabel, className =
               onMouseEnter={() => setHi(i)}
               onClick={() => choose(o.value)}
             >
-              <span>{o.label}</span>
+              <span className="AnalyticsTwoDropdown__optionBody">
+                <span className="AnalyticsTwoDropdown__optionLabel">{o.label}</span>
+                {o.hint && <span className="AnalyticsTwoDropdown__optionHint">{o.hint}</span>}
+              </span>
               {o.value === value && (
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M5 12.5l4.5 4.5L19 7.5" />
-                </svg>
+                <span className="AnalyticsTwoDropdown__optionCheck">
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12.5l4.5 4.5L19 7.5" />
+                  </svg>
+                </span>
               )}
             </li>
           ))}

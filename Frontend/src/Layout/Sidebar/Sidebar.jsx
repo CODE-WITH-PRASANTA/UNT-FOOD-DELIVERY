@@ -23,7 +23,7 @@ import "./Sidebar.css";
 const menuItems = [
   {
     text: "Dashboard",
-    path: "/",
+    path: "/dashboard",
     icon: <FiGrid size={19} />,
   },
   {
@@ -31,9 +31,9 @@ const menuItems = [
     text: "Menu",
     icon: <FiBookOpen size={19} />,
     children: [
-      { text: "Category Manage", path: "/categories", icon: <FiTag size={15} /> },
-      { text: "Food Manage", path: "/foods", icon: <FiCoffee size={15} /> },
-      { text: "Combo Pack Manage", path: "/combo-packs", icon: <FiPackage size={15} /> },
+      { text: "Category Manage", path: "/catagory-management", icon: <FiTag size={15} /> },
+      { text: "Food Manage", path: "/food-management", icon: <FiCoffee size={15} /> },
+      { text: "Combo Pack Manage", path: "/combopack-management", icon: <FiPackage size={15} /> },
     ],
   },
   {
@@ -41,9 +41,14 @@ const menuItems = [
     text: "Order",
     icon: <FiShoppingBag size={19} />,
     children: [
-      { text: "All Orders", path: "/orders", icon: <FiShoppingBag size={15} /> },
-      { text: "Refund Order", path: "/orders/refunds", icon: <FiRotateCcw size={15} /> },
+      { text: "All Orders", path: "/all-orders", icon: <FiShoppingBag size={15} /> },
+      { text: "Refund Order", path: "/refund-orders", icon: <FiRotateCcw size={15} /> },
     ],
+  },
+  {
+    text: "Restaurants",
+    path: "/restaurant-list",
+    icon: <FiCoffee size={19} />,
   },
   {
     text: "Notification",
@@ -62,7 +67,7 @@ const menuItems = [
   },
   {
     text: "My Wallet",
-    path: "/wallet",
+    path: "/my-wallet",
     icon: <FiCreditCard size={19} />,
   },
 ];

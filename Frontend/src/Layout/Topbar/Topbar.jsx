@@ -5,17 +5,30 @@ import { Menu, ChevronDown, Bell, Search, LogOut, X } from "lucide-react";
 
 import "./Topbar.css";
 
-const AUTH_KEY = "isAdminAuthenticated";
-
 const DEFAULT_AVATAR =
   "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80";
 
-// Static admin profile (replace with real data later)
-const currentProfile = {
-  name: "Admin User",
-  email: "admin@unt.com",
-  role: "Super Admin",
-  avatar: DEFAULT_AVATAR,
+const getStoredUser = () => {
+  try {
+    const raw = localStorage.getItem("account_session") || sessionStorage.getItem("account_session");
+    const parsed = raw ? JSON.parse(raw) : null;
+    if (parsed) {
+      return {
+        name: parsed.name || "User",
+        email: parsed.email || "",
+        role: parsed.role || "Member",
+        avatar: parsed.picture || parsed.avatar || DEFAULT_AVATAR,
+      };
+    }
+  } catch {
+    /* ignore */
+  }
+  return {
+    name: "User",
+    email: "",
+    role: "Member",
+    avatar: DEFAULT_AVATAR,
+  };
 };
 
 const notifications = [
@@ -26,6 +39,7 @@ const notifications = [
 
 const Topbar = ({ toggleSidebar, isMobileOpen = false }) => {
   const navigate = useNavigate();
+  const currentProfile = getStoredUser();
 
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -50,11 +64,21 @@ const Topbar = ({ toggleSidebar, isMobileOpen = false }) => {
     }
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     closeAllMenus();
-    sessionStorage.removeItem(AUTH_KEY);
-    localStorage.removeItem(AUTH_KEY);
-    navigate("/login", { replace: true });
+    try {
+      await fetch(`${import.meta.env.VITE_API_URL}/auth/logout`, {
+        method: "POST",
+        credentials: "include",
+      });
+    } catch {
+      /* ignore */
+    }
+    sessionStorage.removeItem("account_session");
+    localStorage.removeItem("account_session");
+    sessionStorage.removeItem("unt_user_token");
+    localStorage.removeItem("unt_user_token");
+    navigate("/account", { replace: true });
   };
 
   // Close menus when clicking outside

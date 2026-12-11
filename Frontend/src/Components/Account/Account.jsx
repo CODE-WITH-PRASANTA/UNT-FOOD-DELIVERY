@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import './Account.css'
 import leftImage from '../../assets/delicious-4.png'
 import logo from '../../assets/footer.png'
@@ -105,6 +106,9 @@ const Spinner = () => <span className="account-spinner" aria-hidden="true" />
 
 /* --------------------------- component --------------------------- */
 const Account = ({ onAuthSuccess }) => {
+  const navigate = useNavigate()
+  const location = useLocation()
+  const redirectTo = location.state?.from?.pathname || '/dashboard'
   // mode: 'login' | 'register' | 'forgot'
   const [mode, setMode] = useState('login')
   const [form, setForm] = useState({ name: '', email: '', password: '', confirm: '' })
@@ -154,6 +158,7 @@ const Account = ({ onAuthSuccess }) => {
               const profile = await res.json()
               const authRes = await fetch(`${import.meta.env.VITE_API_URL}/auth/google`, {
                 method: 'POST',
+                credentials: 'include',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                   name: profile.name,
@@ -199,6 +204,7 @@ const Account = ({ onAuthSuccess }) => {
     setUser(userData)
     setAlert({ type: 'success', text: message })
     if (typeof onAuthSuccess === 'function') onAuthSuccess(userData)
+    navigate(redirectTo, { replace: true })
   }
 
   const handleChange = (e) => {
@@ -250,6 +256,7 @@ const Account = ({ onAuthSuccess }) => {
       if (mode === 'register') {
         const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/register`, {
           method: 'POST',
+          credentials: 'include',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             name: form.name.trim(),
@@ -259,7 +266,6 @@ const Account = ({ onAuthSuccess }) => {
         })
         const res = await response.json().catch(() => ({}))
         if (!response.ok) throw new Error(res.message || 'Registration failed.')
-        if (res.token) localStorage.setItem('unt_user_token', res.token)
         finishAuth(
           { ...res.user, provider: 'email' },
           true,
@@ -268,15 +274,12 @@ const Account = ({ onAuthSuccess }) => {
       } else if (mode === 'login') {
         const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/login`, {
           method: 'POST',
+          credentials: 'include',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, password: form.password }),
+          body: JSON.stringify({ email, password: form.password, remember }),
         })
         const res = await response.json().catch(() => ({}))
         if (!response.ok) throw new Error(res.message || 'Login failed.')
-        if (res.token) {
-          if (remember) localStorage.setItem('unt_user_token', res.token)
-          else sessionStorage.setItem('unt_user_token', res.token)
-        }
         if (remember) localStorage.setItem(REMEMBER_KEY, email)
         else localStorage.removeItem(REMEMBER_KEY)
         finishAuth(
@@ -327,7 +330,15 @@ const Account = ({ onAuthSuccess }) => {
     tokenClientRef.current.requestAccessToken({ prompt: 'select_account' })
   }
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    try {
+      await fetch(`${import.meta.env.VITE_API_URL}/auth/logout`, {
+        method: 'POST',
+        credentials: 'include',
+      })
+    } catch {
+      /* ignore */
+    }
     localStorage.removeItem(SESSION_KEY)
     sessionStorage.removeItem(SESSION_KEY)
     localStorage.removeItem('unt_user_token')

@@ -3,6 +3,7 @@ import {
   register,
   login,
   googleAuth,
+  logout,
   forgotPassword,
   getProfile,
   updateProfile,
@@ -15,6 +16,7 @@ const router = Router();
 router.post("/register", register);
 router.post("/login", login);
 router.post("/google", googleAuth);
+router.post("/logout", logout);
 router.post("/forgot-password", forgotPassword);
 router.get("/profile", protect, getProfile);
 router.put("/profile", protect, updateProfile);

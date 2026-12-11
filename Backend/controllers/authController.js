@@ -6,6 +6,15 @@ const JWT_SECRET = process.env.JWT_SECRET || "unt_food_delivery_super_secret_key
 const signToken = (user) =>
   jwt.sign({ id: user._id, role: user.role }, JWT_SECRET, { expiresIn: "7d" });
 
+const setAuthCookie = (res, token, remember = true) => {
+  res.cookie("unt_token", token, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    ...(remember ? { maxAge: 7 * 24 * 60 * 60 * 1000 } : {}),
+  });
+};
+
 const sanitizeUser = (user) => ({
   id: user._id,
   name: user.name,
@@ -41,6 +50,7 @@ export const register = async (req, res) => {
     });
 
     const token = signToken(user);
+    setAuthCookie(res, token, true);
     res.status(201).json({ success: true, token, user: sanitizeUser(user) });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -65,6 +75,7 @@ export const login = async (req, res) => {
     }
 
     const token = signToken(user);
+    setAuthCookie(res, token, req.body.remember !== false);
     res.json({ success: true, token, user: sanitizeUser(user) });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -94,6 +105,7 @@ export const googleAuth = async (req, res) => {
     }
 
     const token = signToken(user);
+    setAuthCookie(res, token, true);
     res.json({ success: true, token, user: sanitizeUser(user) });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -131,6 +143,15 @@ export const updateProfile = async (req, res) => {
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
+};
+
+export const logout = async (req, res) => {
+  res.clearCookie("unt_token", {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+  });
+  res.json({ success: true, message: "Logged out successfully" });
 };
 
 export const getProfile = async (req, res) => {

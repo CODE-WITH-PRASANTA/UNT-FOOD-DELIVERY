@@ -5,8 +5,10 @@ const JWT_SECRET = process.env.JWT_SECRET || "unt_food_delivery_super_secret_key
 
 export const protect = async (req, res, next) => {
   try {
+    const cookieToken = req.cookies?.unt_token;
     const authHeader = req.headers.authorization || "";
-    const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : null;
+    const headerToken = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : null;
+    const token = cookieToken || headerToken;
 
     if (!token) {
       return res.status(401).json({ success: false, message: "Not authorized, token missing" });

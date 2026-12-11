@@ -31,6 +31,7 @@ import FoodDetails from "./Pages/FoodDetails/FoodDetails";
 
 // Dashboard Layout
 import MainLayout from "./Layout/MainLayout/MainLayout";
+import ProtectedRoute from "./Components/ProtectedRoute/ProtectedRoute";
 import Dashboard from "./Pages/Dashboard/Dashboard";
 import CatagoryManagement from "./Components/CatagoryManagement/CatagoryManagement";
 import FoodManagement from "./Components/FoodManagement/FoodManagement";
@@ -57,6 +58,21 @@ const ScrollToTop = () => {
   return null;
 };
 
+const DASHBOARD_ROUTES = [
+  "/mainlayout",
+  "/dashboard",
+  "/catagory-management",
+  "/food-management",
+  "/combopack-management",
+  "/all-orders",
+  "/refund-orders",
+  "/notifications",
+  "/analytics",
+  "/customers",
+  "/my-wallet",
+  "/restaurant-list",
+];
+
 const AppContent = () => {
   const location = useLocation();
 
@@ -65,7 +81,9 @@ const AppContent = () => {
   });
 
   // Check dashboard route
-  const isDashboard = location.pathname.startsWith("/mainlayout");
+  const isDashboard = DASHBOARD_ROUTES.some(
+    (route) => location.pathname === route || location.pathname.startsWith(`${route}/`)
+  );
 
   useEffect(() => {
     if (!loading) return;
@@ -98,11 +116,23 @@ const AppContent = () => {
         {/* ALL ROUTES */}
         <Routes>
 
-          {/* DASHBOARD LAYOUT */}
-          <Route
-            path="/mainlayout/*"
-            element={<MainLayout />}
-          />
+          {/* DASHBOARD LAYOUT (Protected by JWT httpOnly cookie) */}
+          <Route element={<ProtectedRoute />}>
+            <Route element={<MainLayout />}>
+              <Route path="/mainlayout/*" element={<Dashboard />} />
+              <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/catagory-management" element={<CatagoryManagement />} />
+              <Route path="/food-management" element={<FoodManagement />} />
+              <Route path="/combopack-management" element={<CombopackManagement />} />
+              <Route path="/all-orders" element={<AllOrders />} />
+              <Route path="/refund-orders" element={<RefundOrders />} />
+              <Route path="/notifications" element={<Notifications />} />
+              <Route path="/analytics" element={<Analytics />} />
+              <Route path="/customers" element={<Customers />} />
+              <Route path="/my-wallet" element={<MyWallet />} />
+              <Route path="/restaurant-list" element={<RestaurantList />} />
+            </Route>
+          </Route>
 
           {/* PUBLIC WEBSITE ROUTES */}
           <Route path="/" element={<Home />} />
@@ -117,29 +147,6 @@ const AppContent = () => {
           <Route path="/wishlist" element={<Wishlist />} />
 
           <Route path="/account" element={<Account />} />
-
-          {/* MAINLAYOUT ALL SECTION */}
-          <Route path="/dashboard" element={<Dashboard/>} />
-
-          <Route path="/catagory-management" element={<CatagoryManagement/>} />
-          <Route path="/food-management" element={<FoodManagement/>} />
-          <Route path="/combopack-management" element={<CombopackManagement/>} />
-
-          <Route path="/all-orders" element={<AllOrders/>} />
-          <Route path="/refund-orders" element={<RefundOrders/>} />
-
-          <Route path="/notifications" element={<Notifications/>} />
-
-          <Route path="/analytics" element={<Analytics/>} />
-          
-          <Route path="/customers" element={<Customers/>} />
-
-          <Route path="/my-wallet" element={<MyWallet/>} />
-
-          <Route
-            path="/restaurant-list"
-            element={<RestaurantList />}
-          />
 
           <Route
             path="/super-delicious"

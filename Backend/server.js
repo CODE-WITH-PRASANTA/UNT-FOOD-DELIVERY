@@ -18,6 +18,9 @@ import locationRoutes from "./routes/locationRoutes.js";
 import deliveryBoyRoutes from "./routes/deliveryBoyRoutes.js";
 import contactRoutes from "./routes/contactRoutes.js";
 import testimonialRoutes from "./routes/testimonialRoutes.js";
+import foodCategoryRoutes from "./routes/foodCategoryRoutes.js";
+import comboPackRoutes from "./routes/comboPackRoutes.js";
+import savedAddressRoutes from "./routes/savedAddressRoutes.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -57,6 +60,9 @@ app.use("/api/locations", locationRoutes);
 app.use("/api/delivery-boys", deliveryBoyRoutes);
 app.use("/api/contacts", contactRoutes);
 app.use("/api/testimonials", testimonialRoutes);
+app.use("/api/food-categories", foodCategoryRoutes);
+app.use("/api/combopacks", comboPackRoutes);
+app.use("/api/saved-addresses", savedAddressRoutes);
 
 // 404 handler
 app.use((req, res) => {

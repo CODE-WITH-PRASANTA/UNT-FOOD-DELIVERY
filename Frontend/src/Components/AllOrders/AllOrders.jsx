@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 import "./AllOrders.css";
 
 /* ---------------------------------- Icons --------------------------------- */
@@ -340,15 +341,40 @@ const buildOrders = () => {
   return orders;
 };
 
-/* Date range presets, relative to the latest order day (Dec 15, 2026) */
-const REF_END = new Date(2026, 11, 15, 23, 59, 59, 999).getTime();
-const dayStart = (d) => new Date(2026, 11, d, 0, 0, 0, 0).getTime();
+/* Date range presets */
+const nowTs = () => Date.now();
 const DATE_RANGES = [
-  { value: "today", label: "Today", hint: "Dec 15", display: "Dec 15, 2026", from: dayStart(15), to: REF_END },
-  { value: "yesterday", label: "Yesterday", hint: "Dec 14", display: "Dec 14, 2026", from: dayStart(14), to: dayStart(15) - 1 },
-  { value: "last3", label: "Last 3 days", hint: "Dec 13 – 15", display: "Dec 13, 2026 - Dec 15, 2026", from: dayStart(13), to: REF_END },
-  { value: "last7", label: "Last 7 days", hint: "Dec 9 – 15", display: "Dec 9, 2026 - Dec 15, 2026", from: dayStart(9), to: REF_END },
+  { value: "all", label: "All Time", hint: "All", display: "All Time", from: 0, to: Number.MAX_SAFE_INTEGER },
+  { value: "today", label: "Today", hint: "24h", display: "Last 24 Hours", get from() { return nowTs() - 86400000; }, get to() { return nowTs() + 86400000; } },
+  { value: "last7", label: "Last 7 days", hint: "7d", display: "Last 7 Days", get from() { return nowTs() - 7 * 86400000; }, get to() { return nowTs() + 86400000; } },
+  { value: "last30", label: "Last 30 days", hint: "30d", display: "Last 30 Days", get from() { return nowTs() - 30 * 86400000; }, get to() { return nowTs() + 86400000; } },
 ];
+
+const DB_STATUS_TO_UI = {
+  pending: "Pending",
+  confirmed: "Confirmed",
+  preparing: "Preparing",
+  out_for_delivery: "On The Way",
+  delivered: "Delivered",
+  cancelled: "Cancelled",
+  refunded: "Refunded",
+};
+
+const UI_STATUS_TO_DB = {
+  Pending: "pending",
+  Confirmed: "confirmed",
+  Preparing: "preparing",
+  "On The Way": "out_for_delivery",
+  Delivered: "delivered",
+  Cancelled: "cancelled",
+  Refunded: "refunded",
+};
+
+const DB_PAY_TO_UI = {
+  paid: "Paid",
+  pending: "Pending",
+  refunded: "Refunded",
+};
 
 const PAGE_SIZE = 5;
 const STATUS_FILTER = [{ value: "all", label: "All Status" }, ...STATUSES.map((s) => ({ value: s, label: s }))];
@@ -490,8 +516,9 @@ const AllOrdersPay = ({ status }) => <span className={`AllOrders-pay is-${slug(s
 
 /* ------------------------------ Main component ---------------------------- */
 const AllOrders = () => {
-  const [orders, setOrders] = useState(buildOrders);
-  const [range, setRange] = useState("last7");
+  const navigate = useNavigate();
+  const [orders, setOrders] = useState([]);
+  const [range, setRange] = useState("all");
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("all");
   const [payment, setPayment] = useState("all");
@@ -506,8 +533,59 @@ const AllOrders = () => {
   const [toast, setToast] = useState(null);
   const toastTimer = useRef(null);
 
+  useEffect(() => {
+    let active = true;
+    let restId = "";
+    try {
+      const raw = localStorage.getItem("account_session") || sessionStorage.getItem("account_session");
+      const userObj = raw ? JSON.parse(raw) : null;
+      if (userObj?.role === "restaurant" && userObj?.restaurant) {
+        restId = typeof userObj.restaurant === "object" ? userObj.restaurant._id : userObj.restaurant;
+      }
+    } catch {
+      restId = "";
+    }
+
+    const url = restId
+      ? `${import.meta.env.VITE_API_URL}/orders?restaurant=${encodeURIComponent(restId)}`
+      : `${import.meta.env.VITE_API_URL}/orders`;
+
+    fetch(url, { credentials: "include" })
+      .then((res) => res.json())
+      .then((json) => {
+        if (!active || !json?.success) return;
+        const list = (Array.isArray(json.data) ? json.data : []).map((o) => ({
+          id: o.orderNumber || o._id.slice(-6).toUpperCase(),
+          dbId: o._id,
+          customer: o.customerName || "Customer",
+          avatar: null,
+          phone: o.customerPhone || "0000000000",
+          address: o.deliveryAddress || "—",
+          restaurant: o.restaurant?.restaurantName || "Partner Kitchen",
+          items: Array.isArray(o.items) ? o.items : [],
+          totalAmount: Number(o.totalAmount || 0),
+          commissionPercent: Number(o.commissionPercent || 0),
+          commissionAmount: Number(o.commissionAmount || 0),
+          restaurantEarning: Number(o.restaurantEarning || 0),
+          razorpayPaymentId: o.razorpayPaymentId || "",
+          method: o.paymentMethod || "RAZORPAY",
+          status: DB_STATUS_TO_UI[o.status] || "Pending",
+          payStatus: DB_PAY_TO_UI[o.paymentStatus] || "Pending",
+          time: new Date(o.createdAt).getTime(),
+        }));
+        setOrders(list);
+      })
+      .catch(() => {
+        if (active) setOrders([]);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
   /* ---- derived ---- */
-  const activeRange = DATE_RANGES.find((r) => r.value === range) || DATE_RANGES[3];
+  const activeRange = DATE_RANGES.find((r) => r.value === range) || DATE_RANGES[0];
   const inRange = useMemo(
     () => orders.filter((o) => o.time >= activeRange.from && o.time <= activeRange.to),
     [orders, activeRange]
@@ -670,10 +748,23 @@ const AllOrders = () => {
   };
 
   /* ---- quick status advance ---- */
-  const advanceStatus = (o) => {
+  const advanceStatus = async (o) => {
     const idx = FLOW.indexOf(o.status);
     if (idx < 0 || idx >= FLOW.length - 1) return;
     const next = FLOW[idx + 1];
+    const dbStatus = UI_STATUS_TO_DB[next] || "confirmed";
+    try {
+      if (o.dbId) {
+        await fetch(`${import.meta.env.VITE_API_URL}/orders/${o.dbId}`, {
+          method: "PUT",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status: dbStatus }),
+        });
+      }
+    } catch {
+      // ignore network error, update UI state
+    }
     setOrders((list) =>
       list.map((x) =>
         x.id === o.id
@@ -681,7 +772,7 @@ const AllOrders = () => {
           : x
       )
     );
-    showToast(`Order #ORD-${o.id} moved to ${next}`);
+    showToast(`Order #${o.id} moved to ${next}`);
   };
 
   const confirmDelete = () => {
@@ -697,7 +788,7 @@ const AllOrders = () => {
     const esc = (v) => `"${String(v).replace(/"/g, '""')}"`;
     const head = ["Order ID", "Customer", "Phone", "Restaurant", "Items", "Total Amount", "Payment Method", "Order Status", "Payment Status", "Order Time"];
     const rows = filtered.map((o) =>
-      [`#ORD-${o.id}`, o.customer, o.phone, o.restaurant, itemsText(o.items), orderTotal(o.items), o.method, o.status, o.payStatus, `${fmtDate(o.time)} ${fmtTime(o.time)}`]
+      [`#${o.id}`, o.customer, o.phone, o.restaurant, itemsText(o.items), o.totalAmount ?? orderTotal(o.items), o.method, o.status, o.payStatus, `${fmtDate(o.time)} ${fmtTime(o.time)}`]
         .map(esc)
         .join(",")
     );
@@ -794,21 +885,6 @@ const AllOrders = () => {
               </button>
             )}
           </label>
-          <div className="AllOrders-filter-group">
-            <AllOrdersSelect value={status} options={STATUS_FILTER} label="Filter by order status" onChange={setFilter(setStatus)} />
-            <AllOrdersSelect value={payment} options={PAYMENT_FILTER} label="Filter by payment status" onChange={setFilter(setPayment)} />
-            <AllOrdersSelect
-              value={restaurant}
-              options={RESTAURANT_FILTER}
-              label="Filter by restaurant"
-              align="right"
-              onChange={setFilter(setRestaurant)}
-            />
-            <button type="button" className="AllOrders-export-btn" onClick={exportCsv}>
-              <DownloadIcon size={16} />
-              Export
-            </button>
-          </div>
         </div>
 
         {/* Table */}
@@ -821,6 +897,7 @@ const AllOrders = () => {
                 <th className="col-customer">Customer</th>
                 <th className="col-items">Items</th>
                 <th className="col-total">Total Amount</th>
+                <th className="col-split">Partnership Split</th>
                 <th className="col-method">Payment Method</th>
                 <th className="col-status">Order Status</th>
                 <th className="col-pay">Payment Status</th>
@@ -830,25 +907,38 @@ const AllOrders = () => {
             </thead>
             <tbody>
               {pageItems.map((o, i) => (
-                <tr key={o.id} className="AllOrders-row">
+                <tr
+                  key={o.id}
+                  className="AllOrders-row"
+                  onClick={() => o.dbId && navigate(`/all-orders/${o.dbId}`)}
+                  style={{ cursor: o.dbId ? "pointer" : "default" }}
+                >
                   <td className="col-index">{startIndex + i + 1}</td>
                   <td className="col-order">
                     <span className="AllOrders-orderid">#ORD-{o.id}</span>
                   </td>
                   <td className="col-customer">
                     <span className="AllOrders-customer">
-                      <AllOrdersAvatar order={o} />
                       <span>{o.customer}</span>
                     </span>
                   </td>
                   <td className="col-items">
                     <span className="AllOrders-items">
-                      <AllOrdersFood name={o.items[0].name} />
                       <span>{itemsText(o.items)}</span>
                     </span>
                   </td>
                   <td className="col-total" data-label="Total">
-                    <span className="AllOrders-amount">{inr(orderTotal(o.items))}</span>
+                    <span className="AllOrders-amount">{inr(o.totalAmount ?? orderTotal(o.items))}</span>
+                  </td>
+                  <td className="col-split" data-label="Partnership Split">
+                    <div style={{ display: "flex", flexDirection: "column", gap: "2px", fontSize: "12px", fontWeight: 600 }}>
+                      <span style={{ color: "#15803d" }}>
+                        You: {inr(o.restaurantEarning ?? 0)}
+                      </span>
+                      <span style={{ color: "#ea580c" }}>
+                        UNT ({o.commissionPercent ?? 0}%): {inr(o.commissionAmount ?? 0)}
+                      </span>
+                    </div>
                   </td>
                   <td className="col-method" data-label="Payment method">
                     <span className="AllOrders-method">
@@ -868,11 +958,8 @@ const AllOrders = () => {
                       <small>{fmtTime(o.time)}</small>
                     </span>
                   </td>
-                  <td className="col-actions">
+                  <td className="col-actions" onClick={(e) => e.stopPropagation()}>
                     <div className="AllOrders-actions">
-                      <button type="button" className="AllOrders-action is-view" onClick={() => setViewId(o.id)} aria-label={`View order ${o.id}`} title="View">
-                        <EyeIcon size={15} />
-                      </button>
                       <button type="button" className="AllOrders-action is-edit" onClick={() => openEdit(o)} aria-label={`Edit order ${o.id}`} title="Edit">
                         <EditIcon size={15} />
                       </button>
@@ -1021,16 +1108,24 @@ const AllOrders = () => {
                       <span className="AllOrders-bill-name">
                         {it.name}
                         <small>
-                          {it.qty} × {inr(MENU_MAP[it.name]?.price || 0)}
+                          {it.qty} × {inr(it.price ?? MENU_MAP[it.name]?.price ?? 0)}
                         </small>
                       </span>
-                      <strong>{inr((MENU_MAP[it.name]?.price || 0) * it.qty)}</strong>
+                      <strong>{inr((it.price ?? MENU_MAP[it.name]?.price ?? 0) * it.qty)}</strong>
                     </li>
                   ))}
                 </ul>
                 <div className="AllOrders-bill-total">
+                  <span>UNT Commission ({viewOrder.commissionPercent ?? 0}%)</span>
+                  <strong style={{ color: "#ea580c" }}>- {inr(viewOrder.commissionAmount ?? 0)}</strong>
+                </div>
+                <div className="AllOrders-bill-total">
+                  <span>Your Restaurant Earning</span>
+                  <strong style={{ color: "#15803d" }}>{inr(viewOrder.restaurantEarning ?? 0)}</strong>
+                </div>
+                <div className="AllOrders-bill-total">
                   <span>Total amount</span>
-                  <strong>{inr(orderTotal(viewOrder.items))}</strong>
+                  <strong>{inr(viewOrder.totalAmount ?? orderTotal(viewOrder.items))}</strong>
                 </div>
               </div>
             </div>
@@ -1183,7 +1278,7 @@ const AllOrders = () => {
               Delete order #ORD-{deleteTarget.id}?
             </h3>
             <p className="AllOrders-modal-sub">
-              The order from {deleteTarget.customer} ({inr(orderTotal(deleteTarget.items))}) will be removed permanently. This can't be undone.
+              The order from {deleteTarget.customer} ({inr(deleteTarget.totalAmount ?? orderTotal(deleteTarget.items))}) will be removed permanently. This can't be undone.
             </p>
             <div className="AllOrders-modal-foot is-center">
               <button type="button" className="AllOrders-btn is-ghost" onClick={() => setDeleteTarget(null)}>

@@ -7,40 +7,29 @@ import React, {
 } from 'react'
 import './HomeSuperDelicious.css'
 
-/* ---------- card images ---------- */
-import delicious1 from '../../assets/delicious-1.png'
-import delicious2 from '../../assets/delicious-2.png'
-import delicious3 from '../../assets/delicious-3.png'
-import delicious4 from '../../assets/delicious-4.png'
-import delicious5 from '../../assets/delicious-5.png'
-import delicious6 from '../../assets/delicious-6.png'
-import delicious7 from '../../assets/delicious-7.png'
-import delicious8 from '../../assets/delicious-8.png'
-import delicious9 from '../../assets/delicious-9.png'
-import delicious10 from '../../assets/delicious-10.png'
-
 /* ---------- bottom banners ---------- */
 import banner1 from '../../assets/image-1.png'
 import banner2 from '../../assets/img-2.png'
 
-const AUTO_DELAY = 2000 // a new card moves in every 2 seconds
-const SLIDE_MS = 850 // duration of one slide (must be shorter than AUTO_DELAY)
-const CLONES = 5 // = max cards visible at once (desktop)
-const PAUSE_ON_HOVER = false // true => stop sliding while the mouse is over the cards
-const ROUTE_PATH = '/super-delicious'
+const API_ORIGIN = import.meta.env.VITE_API_URL.replace(/\/api\/?$/, '')
 
-const categories = [
-  { id: 1, name: 'Chicken', count: 19, slug: 'chicken', image: delicious1 },
-  { id: 2, name: 'Pizza', count: 15, slug: 'pizza', image: delicious2 },
-  { id: 3, name: 'Chicken', count: 19, slug: 'chicken', image: delicious3 },
-  { id: 4, name: 'Burgers', count: 20, slug: 'burgers', image: delicious4 },
-  { id: 5, name: 'Burgers', count: 20, slug: 'burgers', image: delicious5 },
-  { id: 6, name: 'Burgers', count: 20, slug: 'burgers', image: delicious6 },
-  { id: 7, name: 'Burgers', count: 20, slug: 'burgers', image: delicious7 },
-  { id: 8, name: 'Burgers', count: 20, slug: 'burgers', image: delicious8 },
-  { id: 9, name: 'Burgers', count: 20, slug: 'burgers', image: delicious9 },
-  { id: 10, name: 'Burgers', count: 20, slug: 'burgers', image: delicious10 },
-]
+const resolveImageUrl = (img) => {
+  if (!img) return ''
+  if (img.startsWith('http') || img.startsWith('data:') || img.startsWith('blob:')) return img
+  return `${API_ORIGIN}${img.startsWith('/') ? '' : '/'}${img}`
+}
+
+const AUTO_DELAY = 2000
+const SLIDE_MS = 850
+const CLONES = 5
+const PAUSE_ON_HOVER = false
+
+const toSlug = (text = '') =>
+  text
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '')
 
 const banners = [
   { id: 1, image: banner1, alt: 'Super delicious pizza menu, limited offer' },
@@ -66,30 +55,103 @@ const ChevronIcon = ({ dir = 'right' }) => (
 )
 
 const HomeSuperDelicious = () => {
-  const total = categories.length
-  // a copy of the first cards is added at the end => endless loop
-  const items = [...categories, ...categories.slice(0, CLONES)]
+  const [foods, setFoods] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [selectedLocation, setSelectedLocation] = useState(
+    () => localStorage.getItem('unt_selected_location') || 'Select Location'
+  )
 
   const [index, setIndex] = useState(0)
   const [animate, setAnimate] = useState(true)
 
   const trackRef = useRef(null)
-  const indexRef = useRef(0) // always holds the latest index
+  const indexRef = useRef(0)
   indexRef.current = index
-  const pausedRef = useRef(false) // read by the interval, never causes re-render
+  const pausedRef = useRef(false)
   const pendingPrev = useRef(false)
   const touchStartX = useRef(null)
 
+  useEffect(() => {
+    const syncLocation = (e) => {
+      const next = e?.detail || localStorage.getItem('unt_selected_location') || 'Select Location'
+      setSelectedLocation(next)
+      setIndex(0)
+    }
+    window.addEventListener('unt-location-changed', syncLocation)
+    window.addEventListener('storage', syncLocation)
+    return () => {
+      window.removeEventListener('unt-location-changed', syncLocation)
+      window.removeEventListener('storage', syncLocation)
+    }
+  }, [])
+
+  useEffect(() => {
+    let active = true
+    setLoading(true)
+
+    fetch(`${import.meta.env.VITE_API_URL}/foods`)
+      .then((res) => res.json())
+      .then((json) => {
+        if (!active) return
+        const list = Array.isArray(json.data) ? json.data : []
+        const hasCity =
+          selectedLocation &&
+          selectedLocation !== 'Select Location' &&
+          selectedLocation !== 'All Locations'
+        const cityLower = hasCity ? selectedLocation.trim().toLowerCase() : ''
+
+        const mapped = list
+          .filter((f) => {
+            if (f.status !== 'Active') return false
+            if (!hasCity) return true
+            const restCity = (f.restaurant?.city || '').trim().toLowerCase()
+            return restCity.includes(cityLower)
+          })
+          .map((f) => {
+            const finalPrice =
+              f.discount > 0
+                ? Math.round(f.price * (1 - f.discount / 100))
+                : Number(f.price || 0)
+            const catSlug = toSlug(f.category || 'food')
+            const foodSlug = toSlug(f.name || f._id)
+            return {
+              id: f._id,
+              name: f.name,
+              price: finalPrice,
+              discount: Number(f.discount || 0),
+              restaurantName: f.restaurant?.restaurantName || '',
+              url: `/${catSlug}/${foodSlug}`,
+              image: resolveImageUrl((Array.isArray(f.images) && f.images[0]) || f.image),
+            }
+          })
+        setFoods(mapped)
+        setIndex(0)
+      })
+      .catch(() => {
+        if (active) setFoods([])
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [selectedLocation])
+
+  const total = foods.length
+  const canLoop = total > CLONES
+  const items = canLoop ? [...foods, ...foods.slice(0, CLONES)] : foods
+
   /* ---------- moving ---------- */
   const next = useCallback(() => {
+    if (!canLoop) return
     setAnimate(true)
-    // while waiting for the silent reset we never go further than the copies
     setIndex((i) => (i >= total ? i : i + 1))
-  }, [total])
+  }, [canLoop, total])
 
   const prev = useCallback(() => {
+    if (!canLoop) return
     if (indexRef.current === 0) {
-      // jump (invisibly) to the copies, the layout effect then slides back
       pendingPrev.current = true
       setAnimate(false)
       setIndex(total)
@@ -97,46 +159,38 @@ const HomeSuperDelicious = () => {
       setAnimate(true)
       setIndex(indexRef.current - 1)
     }
-  }, [total])
+  }, [canLoop, total])
 
-  /* 1) AUTO SLIDE ---------------------------------------------------
-     A plain interval that lives for the whole life of the component.
-     It is never cancelled by state changes, so it can't get "stuck". */
   useEffect(() => {
+    if (!canLoop) return undefined
     const id = setInterval(() => {
       if (pausedRef.current || document.hidden) return
       next()
     }, AUTO_DELAY)
     return () => clearInterval(id)
-  }, [next])
+  }, [canLoop, next])
 
-  /* 2) SILENT RESET -------------------------------------------------
-     When the copied cards are on screen, wait for the slide to finish
-     and jump back to the real cards. Uses a timer (not transitionend),
-     so it also works when the browser tab was in the background. */
   useEffect(() => {
-    if (index < total) return undefined
+    if (!canLoop || index < total) return undefined
     const timer = setTimeout(() => {
       setAnimate(false)
       setIndex((i) => (i >= total ? i - total : i))
     }, SLIDE_MS + 80)
     return () => clearTimeout(timer)
-  }, [index, total])
+  }, [canLoop, index, total])
 
-  /* 3) after an invisible jump: flush the layout, then switch the
-        transition back on in the very same commit */
   useLayoutEffect(() => {
-    if (animate) return
-    if (trackRef.current) trackRef.current.getBoundingClientRect() // force reflow
+    if (animate || !canLoop) return
+    if (trackRef.current) trackRef.current.getBoundingClientRect()
     setAnimate(true)
     if (pendingPrev.current) {
       pendingPrev.current = false
       setIndex(total - 1)
     }
-  }, [animate, total])
+  }, [animate, canLoop, total])
 
-  /* 4) coming back to the tab: make sure we never stay on the copies */
   useEffect(() => {
+    if (!canLoop) return undefined
     const onVisible = () => {
       if (document.hidden) return
       if (indexRef.current >= total) {
@@ -146,7 +200,7 @@ const HomeSuperDelicious = () => {
     }
     document.addEventListener('visibilitychange', onVisible)
     return () => document.removeEventListener('visibilitychange', onVisible)
-  }, [total])
+  }, [canLoop, total])
 
   /* ---------- touch / hover ---------- */
   const handleTouchStart = (e) => {
@@ -160,7 +214,7 @@ const HomeSuperDelicious = () => {
       if (Math.abs(diff) > 40) (diff < 0 ? next : prev)()
     }
     touchStartX.current = null
-    pausedRef.current = false // always resume, even if the touch was cancelled
+    pausedRef.current = false
   }
 
   const handleMouseEnter = () => {
@@ -171,86 +225,119 @@ const HomeSuperDelicious = () => {
     pausedRef.current = false
   }
 
-  // never let the track point past the last copy (no blank space, ever)
-  const safeIndex = Math.min(index, total + CLONES - 1)
+  const safeIndex = canLoop ? Math.min(index, total + CLONES - 1) : 0
 
   return (
-    <section className="HomeSuperDelicious" aria-label="Super delicious categories">
+    <section className="HomeSuperDelicious" aria-label="Super delicious foods">
       <div className="HomeSuperDelicious-wrapper">
         {/* ---------- header ---------- */}
         <div className="HomeSuperDelicious-header">
           <h2 className="HomeSuperDelicious-title">Super Delicious</h2>
 
-          <div className="HomeSuperDelicious-controls">
-            <button
-              type="button"
-              className="HomeSuperDelicious-nav"
-              onClick={prev}
-              aria-label="Previous categories"
-            >
-              <ChevronIcon dir="left" />
-            </button>
-            <button
-              type="button"
-              className="HomeSuperDelicious-nav"
-              onClick={next}
-              aria-label="Next categories"
-            >
-              <ChevronIcon />
-            </button>
-          </div>
+          {canLoop && (
+            <div className="HomeSuperDelicious-controls">
+              <button
+                type="button"
+                className="HomeSuperDelicious-nav"
+                onClick={prev}
+                aria-label="Previous foods"
+              >
+                <ChevronIcon dir="left" />
+              </button>
+              <button
+                type="button"
+                className="HomeSuperDelicious-nav"
+                onClick={next}
+                aria-label="Next foods"
+              >
+                <ChevronIcon />
+              </button>
+            </div>
+          )}
         </div>
 
         {/* ---------- sliding cards ---------- */}
-        <div
-          className="HomeSuperDelicious-viewport"
-          onMouseEnter={handleMouseEnter}
-          onMouseLeave={handleMouseLeave}
-          onTouchStart={handleTouchStart}
-          onTouchEnd={finishTouch}
-          onTouchCancel={finishTouch}
-        >
-          <ul
-            ref={trackRef}
-            className={`HomeSuperDelicious-track ${animate ? '' : 'HomeSuperDelicious-track-static'}`}
-            style={{
-              '--HomeSuperDelicious-index': safeIndex,
-              transitionDuration: `${SLIDE_MS}ms`,
-            }}
+        {!loading && foods.length === 0 ? (
+          <div style={{ textAlign: 'center', padding: '28px 16px', color: '#64748b', fontSize: '15px' }}>
+            {selectedLocation && selectedLocation !== 'Select Location' && selectedLocation !== 'All Locations'
+              ? `No foods available in "${selectedLocation}" yet.`
+              : 'No active foods available.'}
+          </div>
+        ) : (
+          <div
+            className="HomeSuperDelicious-viewport"
+            onMouseEnter={handleMouseEnter}
+            onMouseLeave={handleMouseLeave}
+            onTouchStart={handleTouchStart}
+            onTouchEnd={finishTouch}
+            onTouchCancel={finishTouch}
           >
-            {items.map((item, i) => {
-              const isClone = i >= total
-              return (
-                <li
-                  className="HomeSuperDelicious-slide"
-                  key={isClone ? `clone-${item.id}` : item.id}
-                  aria-hidden={isClone}
-                >
-                  <a
-                    className="HomeSuperDelicious-card"
-                    href={`${ROUTE_PATH}?category=${encodeURIComponent(item.slug)}`}
-                    tabIndex={isClone ? -1 : 0}
-                    draggable="false"
+            <ul
+              ref={trackRef}
+              className={`HomeSuperDelicious-track ${animate ? '' : 'HomeSuperDelicious-track-static'}`}
+              style={{
+                '--HomeSuperDelicious-index': safeIndex,
+                transitionDuration: `${SLIDE_MS}ms`,
+              }}
+            >
+              {items.map((item, i) => {
+                const isClone = canLoop && i >= total
+                return (
+                  <li
+                    className="HomeSuperDelicious-slide"
+                    key={isClone ? `clone-${item.id}` : item.id}
+                    aria-hidden={isClone}
                   >
-                    <span className="HomeSuperDelicious-card-media">
-                      <img
-                        className="HomeSuperDelicious-card-img"
-                        src={item.image}
-                        alt={item.name}
-                        decoding="async"
-                        draggable="false"
-                      />
-                    </span>
-                    <h3 className="HomeSuperDelicious-card-title">{item.name}</h3>
-                    <span className="HomeSuperDelicious-card-badge">
-                      {item.count} products
-                    </span>
-                  </a>
-                </li>
-              )
-            })}
-          </ul>
-        </div>
+                    <a
+                      className="HomeSuperDelicious-card"
+                      href={item.url}
+                      tabIndex={isClone ? -1 : 0}
+                      draggable="false"
+                    >
+                      {item.discount > 0 && (
+                        <span className="HomeSuperDelicious-offBadge">
+                          {item.discount}% OFF
+                        </span>
+                      )}
+                      <span className="HomeSuperDelicious-card-media">
+                        {item.image ? (
+                          <img
+                            className="HomeSuperDelicious-card-img"
+                            src={item.image}
+                            alt={item.name}
+                            decoding="async"
+                            draggable="false"
+                          />
+                        ) : (
+                          <span
+                            style={{
+                              width: '100%',
+                              height: '100%',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              fontSize: '30px',
+                              fontWeight: 700,
+                              color: '#ff6b2c',
+                              background: '#fff7ed',
+                              borderRadius: '14px',
+                            }}
+                          >
+                            {(item.name || '?').charAt(0).toUpperCase()}
+                          </span>
+                        )}
+                      </span>
+                      <h3 className="HomeSuperDelicious-card-title">{item.name}</h3>
+                      <span className="HomeSuperDelicious-card-badge">
+                        ₹{item.price.toLocaleString('en-IN')}
+                      </span>
+                    </a>
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
+        )}
 
         {/* ---------- bottom banners (static) ---------- */}
         <div className="HomeSuperDelicious-banners">

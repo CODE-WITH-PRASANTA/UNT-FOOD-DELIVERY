@@ -27,21 +27,28 @@ import Wishlist from "./Components/Wishlist/Wishlist";
 import Account from "./Components/Account/Account";
 import RestaurantList from "./Components/RestaurantList/RestaurantList";
 import DeliciousDetails from "./Components/DeliciousDetails/DeliciousDetails";
-import FoodDetails from "./Pages/FoodDetails/FoodDetails";
+import RestaurantDetails from "./Pages/RestaurantDetails/RestaurantDetails";
 
 // Dashboard Layout
 import MainLayout from "./Layout/MainLayout/MainLayout";
+import UserAccountLayout from "./Layout/UserAccountLayout/UserAccountLayout";
 import ProtectedRoute from "./Components/ProtectedRoute/ProtectedRoute";
 import Dashboard from "./Pages/Dashboard/Dashboard";
-import CatagoryManagement from "./Components/CatagoryManagement/CatagoryManagement";
 import FoodManagement from "./Components/FoodManagement/FoodManagement";
+import FoodAdd from "./Components/FoodAdd/FoodAdd";
 import CombopackManagement from "./Components/CombopackManagement/CombopackManagement";
+import CombopackAdd from "./Components/CombopackAdd/CombopackAdd";
 import AllOrders from "./Components/AllOrders/AllOrders";
 import RefundOrders from "./Components/RefundOrders/RefundOrders";
 import Notifications from "./Components/Notifications/Notifications";
 import Analytics from "./Pages/Analytics/Analytics";
 import Customers from "./Components/Customers/Customers";
 import MyWallet from "./Pages/MyWallet/MyWallet";
+import MyProfile from "./Components/MyProfile/MyProfile";
+import ForgotPassword from "./Components/ForgotPassword/ForgotPassword";
+import SavedAddress from "./Components/SavedAddress/SavedAddress";
+import MyOrders from "./Components/MyOrders/MyOrders";
+import OrderDetails from "./Components/OrderDetails/OrderDetails";
 
 // Scroll to top
 const ScrollToTop = () => {
@@ -61,8 +68,9 @@ const ScrollToTop = () => {
 const DASHBOARD_ROUTES = [
   "/mainlayout",
   "/dashboard",
-  "/catagory-management",
   "/food-management",
+  "/food-add",
+  "/combopack-add",
   "/combopack-management",
   "/all-orders",
   "/refund-orders",
@@ -70,7 +78,6 @@ const DASHBOARD_ROUTES = [
   "/analytics",
   "/customers",
   "/my-wallet",
-  "/restaurant-list",
 ];
 
 const AppContent = () => {
@@ -80,10 +87,24 @@ const AppContent = () => {
     return !sessionStorage.getItem("website_loader_shown");
   });
 
-  // Check dashboard route
-  const isDashboard = DASHBOARD_ROUTES.some(
-    (route) => location.pathname === route || location.pathname.startsWith(`${route}/`)
-  );
+  let sessionRole = "user";
+  try {
+    const raw =
+      localStorage.getItem("account_session") || sessionStorage.getItem("account_session");
+    sessionRole = raw ? JSON.parse(raw)?.role || "user" : "user";
+  } catch {
+    sessionRole = "user";
+  }
+  const isRestaurantSession =
+    sessionRole === "restaurant" || sessionRole === "partner" || sessionRole === "admin";
+
+  // Check dashboard route (restaurant/admin layout hides public Navbar/Footer)
+  const isDashboard =
+    DASHBOARD_ROUTES.some(
+      (route) => location.pathname === route || location.pathname.startsWith(`${route}/`)
+    ) ||
+    (isRestaurantSession &&
+      (location.pathname === "/my-profile" || location.pathname === "/forgot-password"));
 
   useEffect(() => {
     if (!loading) return;
@@ -116,21 +137,37 @@ const AppContent = () => {
         {/* ALL ROUTES */}
         <Routes>
 
-          {/* DASHBOARD LAYOUT (Protected by JWT httpOnly cookie) */}
-          <Route element={<ProtectedRoute />}>
+          {/* DASHBOARD LAYOUT (Protected by JWT httpOnly cookie + RBAC) */}
+          <Route element={<ProtectedRoute allowedRoles={["restaurant", "partner", "admin"]} />}>
             <Route element={<MainLayout />}>
               <Route path="/mainlayout/*" element={<Dashboard />} />
               <Route path="/dashboard" element={<Dashboard />} />
-              <Route path="/catagory-management" element={<CatagoryManagement />} />
               <Route path="/food-management" element={<FoodManagement />} />
+              <Route path="/food-add" element={<FoodAdd />} />
+              <Route path="/combopack-add" element={<CombopackAdd />} />
               <Route path="/combopack-management" element={<CombopackManagement />} />
               <Route path="/all-orders" element={<AllOrders />} />
+              <Route path="/all-orders/:orderId" element={<OrderDetails />} />
               <Route path="/refund-orders" element={<RefundOrders />} />
               <Route path="/notifications" element={<Notifications />} />
               <Route path="/analytics" element={<Analytics />} />
               <Route path="/customers" element={<Customers />} />
               <Route path="/my-wallet" element={<MyWallet />} />
-              <Route path="/restaurant-list" element={<RestaurantList />} />
+            </Route>
+          </Route>
+
+          <Route element={<ProtectedRoute allowedRoles={["user", "customer"]} />}>
+            <Route element={<UserAccountLayout />}>
+              <Route path="/saved-address" element={<SavedAddress />} />
+              <Route path="/my-orders" element={<MyOrders />} />
+              <Route path="/my-orders/:orderId" element={<OrderDetails />} />
+            </Route>
+          </Route>
+
+          <Route element={<ProtectedRoute />}>
+            <Route element={isRestaurantSession ? <MainLayout /> : <UserAccountLayout />}>
+              <Route path="/my-profile" element={<MyProfile />} />
+              <Route path="/forgot-password" element={<ForgotPassword />} />
             </Route>
           </Route>
 
@@ -146,7 +183,7 @@ const AppContent = () => {
 
           <Route path="/wishlist" element={<Wishlist />} />
 
-          <Route path="/account" element={<Account />} />
+          <Route path="/login" element={<Account />} />
 
           <Route
             path="/super-delicious"
@@ -154,8 +191,18 @@ const AppContent = () => {
           />
 
           <Route
-            path="/food-details"
-            element={<FoodDetails />}
+            path="/restaurant-list"
+            element={<RestaurantList />}
+          />
+
+          <Route
+            path="/:categorySlug/:foodSlug"
+            element={<DeliciousDetails />}
+          />
+
+          <Route
+            path="/:restaurantSlug"
+            element={<RestaurantDetails />}
           />
 
           <Route

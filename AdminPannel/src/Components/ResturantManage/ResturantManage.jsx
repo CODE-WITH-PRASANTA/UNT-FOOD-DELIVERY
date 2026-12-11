@@ -1353,6 +1353,28 @@ const ResturantManage = () => {
   const selectAllFiltered = () => setSelected(filtered.map((r) => r.id));
   const clearSelection = () => setSelected([]);
 
+  const toggleStatus = async (r) => {
+    const nextStatus = r.status === "Approved" ? "Pending" : "Approved";
+    try {
+      const res = await fetch(`${import.meta.env.VITE_API_URL}/restaurants/${r.id}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: nextStatus }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.message || "Failed to update status");
+      setItems((prev) =>
+        prev.map((i) => (i.id === r.id ? { ...i, status: json.data?.status || nextStatus } : i))
+      );
+      setToast({
+        type: "success",
+        text: `${r.restaurantName || "Restaurant"} marked as ${nextStatus}`,
+      });
+    } catch (err) {
+      setToast({ type: "danger", text: err.message || "Failed to update status" });
+    }
+  };
+
   const bulkStatus = async (newStatus) => {
     const ids = [...selected];
     try {
@@ -1569,6 +1591,7 @@ const ResturantManage = () => {
                 <th className="ResturantManage-th">Contact</th>
                 <th className="ResturantManage-th">Login ID</th>
                 <th className="ResturantManage-th">City</th>
+                <th className="ResturantManage-th">Commission</th>
                 <th className="ResturantManage-th">Status</th>
                 <th className="ResturantManage-th">Submitted</th>
                 <th className="ResturantManage-th ResturantManage-th--action">Action</th>
@@ -1650,10 +1673,7 @@ const ResturantManage = () => {
                     </td>
                     <td className="ResturantManage-td" data-label="Login ID">
                       {r.loginId ? (
-                        <span className="ResturantManage-login">
-                          <Icon name="key" size={13} />
-                          {r.loginId}
-                        </span>
+                        <span className="ResturantManage-login">{r.loginId}</span>
                       ) : (
                         <span className="ResturantManage-loginMissing">Not set</span>
                       )}
@@ -1661,8 +1681,21 @@ const ResturantManage = () => {
                     <td className="ResturantManage-td" data-label="City">
                       {r.city}
                     </td>
+                    <td className="ResturantManage-td" data-label="Commission">
+                      <span className="ResturantManage-commissionBadge">{r.commissionPercent ?? 10}%</span>
+                    </td>
                     <td className="ResturantManage-td" data-label="Status">
-                      <StatusBadge status={r.status} />
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={r.status === "Approved"}
+                        aria-label={`Toggle status for ${r.restaurantName}`}
+                        className={`ResturantManage-switch ${r.status === "Approved" ? "is-on" : ""}`}
+                        onClick={() => toggleStatus(r)}
+                        title={r.status}
+                      >
+                        <span />
+                      </button>
                     </td>
                     <td className="ResturantManage-td ResturantManage-td--date" data-label="Submitted">
                       {formatDate(r.createdAt)}

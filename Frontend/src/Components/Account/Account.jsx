@@ -105,10 +105,18 @@ const GoogleIcon = () => (
 const Spinner = () => <span className="account-spinner" aria-hidden="true" />
 
 /* --------------------------- component --------------------------- */
+const getDefaultRouteForUser = (userObj) => {
+  const role = userObj?.role
+  if (role === 'restaurant' || role === 'partner' || role === 'admin') {
+    return '/dashboard'
+  }
+  return '/my-profile'
+}
+
 const Account = ({ onAuthSuccess }) => {
   const navigate = useNavigate()
   const location = useLocation()
-  const redirectTo = location.state?.from?.pathname || '/dashboard'
+  const requestedRedirect = location.state?.from?.pathname || ''
   // mode: 'login' | 'register' | 'forgot'
   const [mode, setMode] = useState('login')
   const [form, setForm] = useState({ name: '', email: '', password: '', confirm: '' })
@@ -120,20 +128,51 @@ const Account = ({ onAuthSuccess }) => {
   const [googleLoading, setGoogleLoading] = useState(false)
   const [alert, setAlert] = useState(null) // { type: 'error' | 'success', text }
   const [user, setUser] = useState(null)
+  const [resetModal, setResetModal] = useState(false)
+  const [resetForm, setResetForm] = useState({ newPassword: '', confirmPassword: '' })
+  const [resetError, setResetError] = useState('')
+  const [resetLoading, setResetLoading] = useState(false)
+  const [showResetPw, setShowResetPw] = useState(false)
+  const [forgotOtpSent, setForgotOtpSent] = useState(false)
+  const [forgotOtp, setForgotOtp] = useState('')
   const tokenClientRef = useRef(null)
 
-  /* restore session + remembered email */
+  /* restore session + remembered email; redirect to dashboard if already authenticated */
   useEffect(() => {
+    let cancelled = false
     try {
-      const saved =
-        localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY)
-      if (saved) setUser(JSON.parse(saved))
       const rememberedEmail = localStorage.getItem(REMEMBER_KEY)
       if (rememberedEmail) setForm((f) => ({ ...f, email: rememberedEmail }))
     } catch {
       /* ignore */
     }
-  }, [])
+
+    fetch(`${import.meta.env.VITE_API_URL}/auth/session`, {
+      method: 'GET',
+      credentials: 'include',
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (cancelled) return
+        if (data?.success && data?.user) {
+          saveSession(data.user, true)
+          if (data.user.mustResetPassword) {
+            setUser(data.user)
+            setResetModal(true)
+          } else {
+            navigate(getDefaultRouteForUser(data.user), { replace: true })
+          }
+        } else {
+          localStorage.removeItem(SESSION_KEY)
+          sessionStorage.removeItem(SESSION_KEY)
+        }
+      })
+      .catch(() => {})
+
+    return () => {
+      cancelled = true
+    }
+  }, [navigate])
 
   /* prepare Google token client */
   useEffect(() => {
@@ -204,7 +243,8 @@ const Account = ({ onAuthSuccess }) => {
     setUser(userData)
     setAlert({ type: 'success', text: message })
     if (typeof onAuthSuccess === 'function') onAuthSuccess(userData)
-    navigate(redirectTo, { replace: true })
+    const target = requestedRedirect || getDefaultRouteForUser(userData)
+    navigate(target, { replace: true })
   }
 
   const handleChange = (e) => {
@@ -220,6 +260,8 @@ const Account = ({ onAuthSuccess }) => {
     setAlert(null)
     setShowPassword(false)
     setShowConfirm(false)
+    setForgotOtpSent(false)
+    setForgotOtp('')
     setForm((f) => ({ ...f, password: '', confirm: '' }))
   }
 
@@ -228,8 +270,11 @@ const Account = ({ onAuthSuccess }) => {
     if (mode === 'register' && form.name.trim().length < 2) {
       e.name = 'Please enter your full name.'
     }
-    if (!form.email.trim()) e.email = 'Email address is required.'
-    else if (!EMAIL_REGEX.test(form.email.trim())) e.email = 'Enter a valid email address.'
+    if (!form.email.trim()) {
+      e.email = mode === 'login' ? 'Email or Login ID is required.' : 'Email address is required.'
+    } else if (mode !== 'login' && !EMAIL_REGEX.test(form.email.trim())) {
+      e.email = 'Enter a valid email address.'
+    }
 
     if (mode !== 'forgot') {
       if (!form.password) e.password = 'Password is required.'
@@ -276,29 +321,62 @@ const Account = ({ onAuthSuccess }) => {
           method: 'POST',
           credentials: 'include',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, password: form.password, remember }),
+          body: JSON.stringify({ identifier: form.email.trim(), email, password: form.password, remember }),
         })
         const res = await response.json().catch(() => ({}))
         if (!response.ok) throw new Error(res.message || 'Login failed.')
-        if (remember) localStorage.setItem(REMEMBER_KEY, email)
+        if (remember) localStorage.setItem(REMEMBER_KEY, form.email.trim())
         else localStorage.removeItem(REMEMBER_KEY)
-        finishAuth(
-          { ...res.user, provider: 'email' },
-          remember,
-          `Welcome back, ${res.user.name}!`
-        )
+        if (res.user?.mustResetPassword) {
+          saveSession({ ...res.user, provider: 'email' }, remember)
+          setUser({ ...res.user, provider: 'email' })
+          setResetModal(true)
+        } else {
+          finishAuth(
+            { ...res.user, provider: 'email' },
+            remember,
+            `Welcome back, ${res.user.name}!`
+          )
+        }
       } else {
-        const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/forgot-password`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email }),
-        })
-        const res = await response.json().catch(() => ({}))
-        if (!response.ok) throw new Error(res.message || 'No account found with this email.')
-        setAlert({
-          type: 'success',
-          text: res.message || `A password reset link has been sent to ${email}.`,
-        })
+        if (!forgotOtpSent) {
+          const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/forgot-password`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email }),
+          })
+          const res = await response.json().catch(() => ({}))
+          if (!response.ok) throw new Error(res.message || 'No account found with this email.')
+          setForgotOtpSent(true)
+          setAlert({
+            type: 'success',
+            text: res.message || `A 6-digit OTP has been sent to ${email}.`,
+          })
+        } else {
+          if (!forgotOtp.trim() || forgotOtp.trim().length !== 6) {
+            throw new Error('Please enter the 6-digit OTP.')
+          }
+          if (!form.password || form.password.length < 6) {
+            throw new Error('New password must be at least 6 characters.')
+          }
+          if (form.password !== form.confirm) {
+            throw new Error('Passwords do not match.')
+          }
+          const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/verify-otp-reset`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              email,
+              otp: forgotOtp.trim(),
+              newPassword: form.password,
+              confirmPassword: form.confirm,
+            }),
+          })
+          const res = await response.json().catch(() => ({}))
+          if (!response.ok) throw new Error(res.message || 'Could not reset password.')
+          switchMode('login')
+          setAlert({ type: 'success', text: 'Password reset successfully! Please log in.' })
+        }
       }
     } catch (err) {
       setAlert({ type: 'error', text: err.message || 'Authentication failed. Please try again.' })
@@ -392,24 +470,7 @@ const Account = ({ onAuthSuccess }) => {
             <span className="account-logo-line" />
           </div>
 
-          {user ? (
-            <div className="account-welcome-user">
-              {user.picture ? (
-                <img className="account-avatar" src={user.picture} alt={user.name} referrerPolicy="no-referrer" />
-              ) : (
-                <div className="account-avatar account-avatar-letter">
-                  {(user.name || user.email || '?').charAt(0).toUpperCase()}
-                </div>
-              )}
-              <h1 className="account-title">Hello, {user.name}!</h1>
-              <p className="account-subtitle">{user.email}</p>
-              <p className="account-success-text">You are signed in.</p>
-              <button type="button" className="account-button" onClick={handleLogout}>
-                Logout
-              </button>
-            </div>
-          ) : (
-            <>
+          <>
               <h1 className="account-title">{copy.title}</h1>
               <p className="account-subtitle">{copy.sub}</p>
 
@@ -449,10 +510,10 @@ const Account = ({ onAuthSuccess }) => {
                     </span>
                     <input
                       className="account-input"
-                      type="email"
+                      type={mode === 'login' ? 'text' : 'email'}
                       name="email"
-                      placeholder="Email Address"
-                      autoComplete="email"
+                      placeholder={mode === 'login' ? 'Email Address or Login ID' : 'Email Address'}
+                      autoComplete={mode === 'login' ? 'username' : 'email'}
                       value={form.email}
                       onChange={handleChange}
                       aria-invalid={!!errors.email}
@@ -461,7 +522,7 @@ const Account = ({ onAuthSuccess }) => {
                   {errors.email && <p className="account-error">{errors.email}</p>}
                 </div>
 
-                {mode !== 'forgot' && (
+                {(mode !== 'forgot' || forgotOtpSent) && (
                   <div className="account-field">
                     <div className={`account-input-wrap ${errors.password ? 'account-input-error' : ''}`}>
                       <span className="account-input-icon"><LockIcon /></span>
@@ -469,7 +530,7 @@ const Account = ({ onAuthSuccess }) => {
                         className="account-input"
                         type={showPassword ? 'text' : 'password'}
                         name="password"
-                        placeholder="Password"
+                        placeholder={mode === 'forgot' ? 'New Password (min 6 chars)' : 'Password'}
                         autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
                         value={form.password}
                         onChange={handleChange}
@@ -488,7 +549,24 @@ const Account = ({ onAuthSuccess }) => {
                   </div>
                 )}
 
-                {mode === 'register' && (
+                {mode === 'forgot' && forgotOtpSent && (
+                  <div className="account-field">
+                    <div className="account-input-wrap">
+                      <span className="account-input-icon"><LockIcon /></span>
+                      <input
+                        className="account-input"
+                        type="text"
+                        maxLength={6}
+                        inputMode="numeric"
+                        placeholder="Enter 6-digit OTP"
+                        value={forgotOtp}
+                        onChange={(e) => setForgotOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {(mode === 'register' || (mode === 'forgot' && forgotOtpSent)) && (
                   <div className="account-field">
                     <div className={`account-input-wrap ${errors.confirm ? 'account-input-error' : ''}`}>
                       <span className="account-input-icon"><LockIcon /></span>
@@ -539,7 +617,15 @@ const Account = ({ onAuthSuccess }) => {
 
                 <button type="submit" className="account-button" disabled={loading}>
                   {loading ? <Spinner /> : mode === 'login' && <LoginIcon />}
-                  <span>{loading ? 'Please wait...' : copy.button}</span>
+                  <span>
+                    {loading
+                      ? 'Please wait...'
+                      : mode === 'forgot'
+                        ? forgotOtpSent
+                          ? 'Verify OTP & Reset Password'
+                          : 'Send OTP'
+                        : copy.button}
+                  </span>
                 </button>
               </form>
 
@@ -590,9 +676,95 @@ const Account = ({ onAuthSuccess }) => {
                 )}
               </p>
             </>
-          )}
         </div>
       </div>
+
+      {resetModal && (
+        <div className="account-resetOverlay" role="dialog" aria-modal="true" aria-labelledby="account-reset-title">
+          <div className="account-resetModal">
+            <div className="account-resetBadge">
+              <LockIcon />
+            </div>
+            <h3 id="account-reset-title" className="account-resetTitle">Reset Temporary Password</h3>
+            <p className="account-resetSub">
+              This is your first login. Please set a new password to secure your restaurant account.
+            </p>
+            {resetError && <div className="account-alert account-alert-error">{resetError}</div>}
+            <form
+              className="account-resetForm"
+              onSubmit={async (ev) => {
+                ev.preventDefault()
+                setResetError('')
+                if (!resetForm.newPassword || resetForm.newPassword.length < 6) {
+                  setResetError('New password must be at least 6 characters.')
+                  return
+                }
+                if (resetForm.newPassword !== resetForm.confirmPassword) {
+                  setResetError('Passwords do not match.')
+                  return
+                }
+                try {
+                  setResetLoading(true)
+                  const r = await fetch(`${import.meta.env.VITE_API_URL}/auth/reset-first-password`, {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(resetForm),
+                  })
+                  const j = await r.json().catch(() => ({}))
+                  if (!r.ok) throw new Error(j.message || 'Failed to reset password')
+                  setResetModal(false)
+                  finishAuth(
+                    { ...j.user, provider: 'email' },
+                    remember,
+                    'Password updated! Welcome to your dashboard.'
+                  )
+                } catch (err) {
+                  setResetError(err.message || 'Could not reset password')
+                } finally {
+                  setResetLoading(false)
+                }
+              }}
+            >
+              <div className="account-field">
+                <div className="account-input-wrap">
+                  <span className="account-input-icon"><LockIcon /></span>
+                  <input
+                    className="account-input"
+                    type={showResetPw ? 'text' : 'password'}
+                    placeholder="New Password (min 6 chars)"
+                    value={resetForm.newPassword}
+                    onChange={(ev) => setResetForm((p) => ({ ...p, newPassword: ev.target.value }))}
+                  />
+                  <button
+                    type="button"
+                    className="account-eye"
+                    onClick={() => setShowResetPw((s) => !s)}
+                    aria-label={showResetPw ? 'Hide password' : 'Show password'}
+                  >
+                    <EyeIcon off={!showResetPw} />
+                  </button>
+                </div>
+              </div>
+              <div className="account-field">
+                <div className="account-input-wrap">
+                  <span className="account-input-icon"><LockIcon /></span>
+                  <input
+                    className="account-input"
+                    type={showResetPw ? 'text' : 'password'}
+                    placeholder="Confirm New Password"
+                    value={resetForm.confirmPassword}
+                    onChange={(ev) => setResetForm((p) => ({ ...p, confirmPassword: ev.target.value }))}
+                  />
+                </div>
+              </div>
+              <button type="submit" className="account-resetBtn" disabled={resetLoading}>
+                {resetLoading ? 'Updating...' : 'Update Password & Continue'}
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

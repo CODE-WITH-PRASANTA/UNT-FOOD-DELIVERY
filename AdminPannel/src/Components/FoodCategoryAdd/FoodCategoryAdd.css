@@ -1,0 +1,321 @@
+.FoodCatAdd {
+  padding: 24px;
+  color: #1e293b;
+}
+
+.FoodCatAdd__toast {
+  position: fixed;
+  top: 20px;
+  right: 24px;
+  z-index: 999;
+  padding: 12px 18px;
+  border-radius: 10px;
+  font-weight: 600;
+  color: #fff;
+  background: #16a34a;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.14);
+}
+
+.FoodCatAdd__toast--danger {
+  background: #dc2626;
+}
+
+.FoodCatAdd__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+  flex-wrap: wrap;
+}
+
+.FoodCatAdd__headerLeft {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.FoodCatAdd__icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #f97316, #ea580c);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+}
+
+.FoodCatAdd__title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.FoodCatAdd__subtitle {
+  margin: 2px 0 0;
+  color: #64748b;
+  font-size: 13.5px;
+}
+
+.FoodCatAdd__listBtn {
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 1px solid #fed7aa;
+  background: #fff7ed;
+  color: #ea580c;
+  font-weight: 600;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+
+.FoodCatAdd__card {
+  background: #fff;
+  border-radius: 18px;
+  padding: 26px;
+  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.05);
+  border: 1px solid #f1f5f9;
+}
+
+.FoodCatAdd__grid {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 24px;
+}
+
+@media (max-width: 860px) {
+  .FoodCatAdd__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.FoodCatAdd__uploadBox {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.FoodCatAdd__dropzone {
+  border: 2px dashed #cbd5e1;
+  border-radius: 14px;
+  min-height: 200px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  background: #f8fafc;
+  overflow: hidden;
+  padding: 12px;
+}
+
+.FoodCatAdd__dropPlaceholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: #64748b;
+  text-align: center;
+}
+
+.FoodCatAdd__dropPlaceholder span {
+  font-weight: 600;
+  color: #334155;
+}
+
+.FoodCatAdd__previewWrap {
+  position: relative;
+  width: 100%;
+  height: 180px;
+}
+
+.FoodCatAdd__previewImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.FoodCatAdd__removeImg {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(15, 23, 42, 0.75);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.FoodCatAdd__fields {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.FoodCatAdd__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.FoodCatAdd__label {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.FoodCatAdd__label span {
+  color: #ef4444;
+}
+
+.FoodCatAdd__input {
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 14px;
+  outline: none;
+}
+
+.FoodCatAdd__input:focus {
+  border-color: #f97316;
+}
+
+.FoodCatAdd__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.FoodCatAdd__featuredBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #475569;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.FoodCatAdd__featuredBtn.is-on {
+  background: #fff7ed;
+  border-color: #f97316;
+  color: #ea580c;
+}
+
+.FoodCatAdd__error {
+  color: #dc2626;
+  font-size: 12.5px;
+}
+
+.FoodCatAdd__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid #f1f5f9;
+}
+
+.FoodCatAdd__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 20px;
+  border-radius: 10px;
+  border: none;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.FoodCatAdd__btn--primary {
+  background: linear-gradient(135deg, #f97316, #ea580c);
+  color: #fff;
+}
+
+.FoodCatAdd__btn--secondary {
+  background: #f1f5f9;
+  color: #334155;
+}
+
+.FoodCatAdd__gallery {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.FoodCatAdd__thumbItem {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+}
+
+.FoodCatAdd__thumbItem img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.FoodCatAdd__thumbItem .FoodCatAdd__removeImg {
+  top: 4px;
+  right: 4px;
+  width: 22px;
+  height: 22px;
+  font-size: 12px;
+}
+
+.FoodCatAdd__toggleBox {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  font-size: 14px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.FoodCatAdd__switch {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  border-radius: 999px;
+  border: none;
+  background: #cbd5e1;
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.2s ease;
+}
+
+.FoodCatAdd__switch span {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  transition: transform 0.2s ease;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.FoodCatAdd__switch.is-on {
+  background: #16a34a;
+}
+
+.FoodCatAdd__switch.is-on span {
+  transform: translateX(20px);
+}

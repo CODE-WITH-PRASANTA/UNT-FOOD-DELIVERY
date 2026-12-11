@@ -1,27 +1,21 @@
-import React, { useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import './FoodDetailsMain.css'
-import heroImg from '../../assets/delicious-1.png'
-import img1 from '../../assets/delicious-2.png'
-import img2 from '../../assets/delicious-10.png'
-import img3 from '../../assets/delicious-4.png'
-import img4 from '../../assets/delicious-5.png'
-import img5 from '../../assets/delicious-8.png'
-import img6 from '../../assets/delicious-3.png'
 
-const dishes = [
-  { id: 1, name: 'Veg Biryani', price: 180, veg: true, best: true, image: img1, text: 'Basmati rice layered with spiced vegetables, herbs and saffron.' },
-  { id: 2, name: 'Egg Biryani', price: 200, veg: false, best: false, image: img2, text: 'Boiled eggs tossed in masala and served with fragrant rice.' },
-  { id: 3, name: 'Chicken Biryani', price: 250, veg: false, best: true, image: img3, text: 'Marinated chicken slow-cooked with rice, mint and fried onions.' },
-  { id: 4, name: 'Mutton Biryani', price: 350, veg: false, best: true, image: img4, text: 'Tender mutton pieces cooked on dum with aromatic rice.' },
-  { id: 5, name: 'Prawn Biryani', price: 400, veg: false, best: false, image: img5, text: 'Juicy spiced prawns layered with rice, mint and coriander.' },
-  { id: 6, name: 'Special Prawn Biryani', price: 450, veg: false, best: false, image: img6, text: 'Extra prawns, saffron and rich masala in the chef’s special.' },
-  { id: 7, name: 'Paneer Biryani', price: 220, veg: true, best: true, image: img1, text: 'Soft paneer cubes in masala, layered with saffron rice.' },
-  { id: 8, name: 'Mushroom Biryani', price: 210, veg: true, best: false, image: img2, text: 'Earthy mushrooms cooked with whole spices and rice.' },
-  { id: 9, name: 'Chicken Tikka Biryani', price: 280, veg: false, best: true, image: img3, text: 'Smoky chicken tikka folded into spiced basmati rice.' },
-  { id: 10, name: 'Hyderabadi Chicken Biryani', price: 290, veg: false, best: false, image: img4, text: 'A bold, spicy dum biryani with mint and fried onions.' },
-  { id: 11, name: 'Fish Biryani', price: 320, veg: false, best: false, image: img5, text: 'Spiced fish pieces layered with fragrant rice and herbs.' },
-  { id: 12, name: 'Special Mutton Biryani', price: 420, veg: false, best: true, image: img6, text: 'Extra mutton and rich masala, slow-cooked on dum.' },
-]
+const API_ORIGIN = import.meta.env.VITE_API_URL.replace(/\/api\/?$/, '')
+
+const resolveImageUrl = (img) => {
+  if (!img) return ''
+  if (img.startsWith('http') || img.startsWith('data:') || img.startsWith('blob:')) return img
+  return `${API_ORIGIN}${img.startsWith('/') ? '' : '/'}${img}`
+}
+
+const toSlug = (text = '') =>
+  text
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '')
 
 const INITIAL_COUNT = 6
 
@@ -29,20 +23,46 @@ const filters = [
   { id: 'all', label: 'All' },
   { id: 'veg', label: 'Veg' },
   { id: 'nonveg', label: 'Non-veg' },
-  { id: 'best', label: 'Bestseller' },
+  { id: 'best', label: 'Featured' },
 ]
 
-const FoodDetailsMain = () => {
+const FoodDetailsMain = ({ food, allFoods = [], loading }) => {
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState('all')
   const [cart, setCart] = useState({})
   const [showMore, setShowMore] = useState(false)
+  const [activeImageIdx, setActiveImageIdx] = useState(0)
 
-  const visible = dishes.filter((dish) => {
-    const matches = dish.name.toLowerCase().includes(search.trim().toLowerCase())
-    if (filter === 'veg') return matches && dish.veg
-    if (filter === 'nonveg') return matches && !dish.veg
-    if (filter === 'best') return matches && dish.best
+  useEffect(() => {
+    setActiveImageIdx(0)
+  }, [food?._id])
+
+  const foodImages = useMemo(() => {
+    if (!food) return []
+    const list =
+      Array.isArray(food.images) && food.images.length > 0
+        ? food.images
+        : food.image
+          ? [food.image]
+          : []
+    return list.map(resolveImageUrl).filter(Boolean)
+  }, [food])
+
+  const relatedDishes = useMemo(() => {
+    if (!food) return []
+    const restId = typeof food.restaurant === 'object' ? food.restaurant?._id : food.restaurant
+    return allFoods.filter((d) => {
+      const dRestId = typeof d.restaurant === 'object' ? d.restaurant?._id : d.restaurant
+      if (restId && dRestId) return dRestId === restId
+      return (d.category || '').toLowerCase() === (food.category || '').toLowerCase()
+    })
+  }, [food, allFoods])
+
+  const visible = relatedDishes.filter((dish) => {
+    const matches = (dish.name || '').toLowerCase().includes(search.trim().toLowerCase())
+    if (filter === 'veg') return matches && dish.isVeg !== false
+    if (filter === 'nonveg') return matches && dish.isVeg === false
+    if (filter === 'best') return matches && Boolean(dish.featured)
     return matches
   })
 
@@ -51,36 +71,136 @@ const FoodDetailsMain = () => {
   const update = (id, step) =>
     setCart((old) => ({ ...old, [id]: Math.max(0, (old[id] || 0) + step) }))
 
-  const itemCount = dishes.reduce((sum, d) => sum + (cart[d.id] || 0), 0)
-  const total = dishes.reduce((sum, d) => sum + (cart[d.id] || 0) * d.price, 0)
+  const finalPriceOf = (d) =>
+    d.discount > 0 ? Math.round(d.price * (1 - d.discount / 100)) : Number(d.price || 0)
+
+  const itemCount = relatedDishes.reduce((sum, d) => sum + (cart[d._id] || 0), 0)
+  const total = relatedDishes.reduce((sum, d) => sum + (cart[d._id] || 0) * finalPriceOf(d), 0)
+
+  if (loading) {
+    return (
+      <div className="FoodDetailsMain">
+        <p style={{ padding: '48px 0', textAlign: 'center', color: '#64748b' }}>
+          Loading food details...
+        </p>
+      </div>
+    )
+  }
+
+  if (!food) {
+    return (
+      <div className="FoodDetailsMain">
+        <div style={{ padding: '56px 16px', textAlign: 'center', color: '#64748b' }}>
+          <h2 style={{ margin: '0 0 10px', color: '#0f172a' }}>Food not found</h2>
+          <p style={{ margin: '0 0 18px' }}>This dish may no longer be available.</p>
+          <Link
+            to="/"
+            style={{
+              display: 'inline-block',
+              padding: '10px 22px',
+              borderRadius: '10px',
+              background: '#ff6b2c',
+              color: '#fff',
+              fontWeight: 600,
+              textDecoration: 'none',
+            }}
+          >
+            Back to Home
+          </Link>
+        </div>
+      </div>
+    )
+  }
+
+  const finalPrice = finalPriceOf(food)
+  const restName = food.restaurant?.restaurantName || 'UNT Partner Kitchen'
+  const restCity = food.restaurant?.city || 'Menu'
+  const mainImage = foodImages[activeImageIdx] || foodImages[0] || ''
 
   return (
     <div className="FoodDetailsMain">
       <nav className="FoodDetailsMain-breadcrumb" aria-label="Breadcrumb">
-        Home / Bhubaneswar / <strong>Hotel Tazz Odisha</strong>
+        <Link to="/">Home</Link> / {food.category} / <strong>{food.name}</strong>
       </nav>
 
       <header className="FoodDetailsMain-hero">
-        <img src={heroImg} alt="Signature dish at Hotel Tazz Odisha" className="FoodDetailsMain-heroImage" />
+        <div className="FoodDetailsMain-heroGallery">
+          {mainImage ? (
+            <img src={mainImage} alt={food.name} className="FoodDetailsMain-heroImage" />
+          ) : (
+            <div className="FoodDetailsMain-heroFallback">
+              {(food.name || '?').charAt(0).toUpperCase()}
+            </div>
+          )}
+          {foodImages.length > 1 && (
+            <div className="FoodDetailsMain-heroThumbs">
+              {foodImages.map((src, idx) => (
+                <button
+                  type="button"
+                  key={`${src}-${idx}`}
+                  className={`FoodDetailsMain-heroThumb ${idx === activeImageIdx ? 'is-active' : ''}`}
+                  onClick={() => setActiveImageIdx(idx)}
+                >
+                  <img src={src} alt={`${food.name} ${idx + 1}`} />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
         <div className="FoodDetailsMain-heroInfo">
-          <h1 className="FoodDetailsMain-title">Hotel Tazz Odisha</h1>
-          <p className="FoodDetailsMain-cuisine">Chinese, Biryani</p>
-          <div className="FoodDetailsMain-stats">
-            <span className="FoodDetailsMain-rating">★ 3.9 (1.2K+ ratings)</span>
-            <span className="FoodDetailsMain-stat">₹200 for two</span>
-            <span className="FoodDetailsMain-stat">30-40 mins</span>
+          <div className="FoodDetailsMain-topTags">
+            <span
+              className={`FoodDetailsMain-mark ${food.isVeg !== false ? 'FoodDetailsMain-veg' : 'FoodDetailsMain-nonveg'}`}
+              role="img"
+              aria-label={food.isVeg !== false ? 'Vegetarian' : 'Non-vegetarian'}
+            />
+            <span className="FoodDetailsMain-catPill">{food.category}</span>
+            {food.discount > 0 && (
+              <span className="FoodDetailsMain-offPill">{food.discount}% OFF</span>
+            )}
+            {food.featured && <span className="FoodDetailsMain-badge">Featured</span>}
           </div>
-          <p className="FoodDetailsMain-outlet">Outlet: Old BBSR</p>
-          <p className="FoodDetailsMain-timing">Closes 10:30 pm</p>
-          <p className="FoodDetailsMain-about">
-            Enjoy flavourful biryani and Chinese favourites, made for family lunches,
-            quick dinners and get-togethers with friends.
-          </p>
-          <ul className="FoodDetailsMain-features">
-            <li className="FoodDetailsMain-feature">Veg and non-veg choices</li>
-            <li className="FoodDetailsMain-feature">Biryani and Chinese menu</li>
-            <li className="FoodDetailsMain-feature">Delivery in 30-40 mins</li>
-          </ul>
+
+          <h1 className="FoodDetailsMain-title">{food.name}</h1>
+          <p className="FoodDetailsMain-cuisine">Prepared by <strong>{restName}</strong> &bull; {restCity}</p>
+
+          <div className="FoodDetailsMain-priceRow">
+            <strong className="FoodDetailsMain-heroPrice">₹{finalPrice.toLocaleString('en-IN')}</strong>
+            {food.discount > 0 && (
+              <s className="FoodDetailsMain-heroOriginal">₹{Number(food.price).toLocaleString('en-IN')}</s>
+            )}
+          </div>
+
+          <div className="FoodDetailsMain-stats">
+            <span className="FoodDetailsMain-rating">★ {food.rating || 4.5}</span>
+            <span className="FoodDetailsMain-stat">
+              {(food.stock ?? 0) > 0 ? `In Stock (${food.stock} left)` : 'Out of Stock'}
+            </span>
+            <span className="FoodDetailsMain-stat">{food.isVeg !== false ? 'Pure Veg' : 'Non-Veg'}</span>
+          </div>
+
+          {food.description && (
+            <p className="FoodDetailsMain-about">{food.description}</p>
+          )}
+
+          <div className="FoodDetailsMain-heroCart">
+            {cart[food._id] ? (
+              <div className="FoodDetailsMain-counter">
+                <button type="button" className="FoodDetailsMain-step" onClick={() => update(food._id, -1)}>−</button>
+                <span>{cart[food._id]}</span>
+                <button type="button" className="FoodDetailsMain-step" onClick={() => update(food._id, 1)}>+</button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                className="FoodDetailsMain-heroAddBtn"
+                onClick={() => update(food._id, 1)}
+              >
+                ADD TO CART
+              </button>
+            )}
+          </div>
         </div>
       </header>
 
@@ -108,39 +228,57 @@ const FoodDetailsMain = () => {
         </div>
       </div>
 
-      <h2 className="FoodDetailsMain-heading">Biryani ({visible.length})</h2>
+      <h2 className="FoodDetailsMain-heading">
+        More from {restName} ({visible.length})
+      </h2>
       {visible.length === 0 && (
         <p className="FoodDetailsMain-empty">No dishes match. Try another name or choose All.</p>
       )}
 
       <div className="FoodDetailsMain-grid">
-        {shown.map((dish) => (
-          <article className="FoodDetailsMain-card" key={dish.id}>
-            <div className="FoodDetailsMain-content">
-              <span
-                className={`FoodDetailsMain-mark ${dish.veg ? 'FoodDetailsMain-veg' : 'FoodDetailsMain-nonveg'}`}
-                role="img"
-                aria-label={dish.veg ? 'Vegetarian' : 'Non-vegetarian'}
-              />
-              {dish.best && <span className="FoodDetailsMain-badge">Bestseller</span>}
-              <h3 className="FoodDetailsMain-name">{dish.name}</h3>
-              <p className="FoodDetailsMain-price">₹{dish.price}</p>
-              <p className="FoodDetailsMain-text">{dish.text}</p>
-            </div>
-            <div className="FoodDetailsMain-media">
-              <img src={dish.image} alt={dish.name} className="FoodDetailsMain-image" />
-              {cart[dish.id] ? (
-                <div className="FoodDetailsMain-counter">
-                  <button type="button" className="FoodDetailsMain-step" onClick={() => update(dish.id, -1)} aria-label={`Remove one ${dish.name}`}>−</button>
-                  <span>{cart[dish.id]}</span>
-                  <button type="button" className="FoodDetailsMain-step" onClick={() => update(dish.id, 1)} aria-label={`Add one ${dish.name}`}>+</button>
-                </div>
-              ) : (
-                <button type="button" className="FoodDetailsMain-add" onClick={() => update(dish.id, 1)}>ADD</button>
-              )}
-            </div>
-          </article>
-        ))}
+        {shown.map((dish) => {
+          const dishImg = resolveImageUrl((Array.isArray(dish.images) && dish.images[0]) || dish.image)
+          const dishFinal = finalPriceOf(dish)
+          const dishUrl = `/${toSlug(dish.category || 'food')}/${toSlug(dish.name || dish._id)}`
+          return (
+            <article className="FoodDetailsMain-card" key={dish._id}>
+              <div className="FoodDetailsMain-content">
+                <span
+                  className={`FoodDetailsMain-mark ${dish.isVeg !== false ? 'FoodDetailsMain-veg' : 'FoodDetailsMain-nonveg'}`}
+                  role="img"
+                  aria-label={dish.isVeg !== false ? 'Vegetarian' : 'Non-vegetarian'}
+                />
+                {dish.featured && <span className="FoodDetailsMain-badge">Featured</span>}
+                <Link to={dishUrl} style={{ textDecoration: 'none', color: 'inherit' }}>
+                  <h3 className="FoodDetailsMain-name">{dish.name}</h3>
+                </Link>
+                <p className="FoodDetailsMain-price">
+                  ₹{dishFinal.toLocaleString('en-IN')}
+                  {dish.discount > 0 && (
+                    <s style={{ marginLeft: '8px', color: '#9ca3af', fontWeight: 400 }}>
+                      ₹{Number(dish.price).toLocaleString('en-IN')}
+                    </s>
+                  )}
+                </p>
+                <p className="FoodDetailsMain-text">{dish.description || dish.category}</p>
+              </div>
+              <div className="FoodDetailsMain-media">
+                {dishImg && (
+                  <img src={dishImg} alt={dish.name} className="FoodDetailsMain-image" />
+                )}
+                {cart[dish._id] ? (
+                  <div className="FoodDetailsMain-counter">
+                    <button type="button" className="FoodDetailsMain-step" onClick={() => update(dish._id, -1)} aria-label={`Remove one ${dish.name}`}>−</button>
+                    <span>{cart[dish._id]}</span>
+                    <button type="button" className="FoodDetailsMain-step" onClick={() => update(dish._id, 1)} aria-label={`Add one ${dish.name}`}>+</button>
+                  </div>
+                ) : (
+                  <button type="button" className="FoodDetailsMain-add" onClick={() => update(dish._id, 1)}>ADD</button>
+                )}
+              </div>
+            </article>
+          )
+        })}
       </div>
 
       {visible.length > INITIAL_COUNT && (
@@ -158,8 +296,10 @@ const FoodDetailsMain = () => {
 
       {itemCount > 0 && (
         <div className="FoodDetailsMain-cartBar" role="status">
-          <span>{itemCount} {itemCount === 1 ? 'item' : 'items'} in cart</span>
-          <strong>₹{total.toLocaleString('en-IN')}</strong>
+          <span>
+            {itemCount} {itemCount === 1 ? 'item' : 'items'} &bull; ₹{total.toLocaleString('en-IN')}
+          </span>
+          <Link to="/cart" className="FoodDetailsMain-cartBtn">View Cart</Link>
         </div>
       )}
     </div>

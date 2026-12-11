@@ -94,6 +94,77 @@ export const processTestimonialImage = createImageProcessor({
   height: 300,
 });
 
+export const uploadProfileAvatar = createUploader(2 * 1024 * 1024).single("avatar");
+export const processProfileAvatar = createImageProcessor({
+  folder: "profile",
+  nameField: "name",
+  width: 300,
+  height: 300,
+});
+
+const createMultiImageProcessor = ({ folder, nameField, width, height }) => {
+  const uploadDir = path.join(BACKEND_ROOT, "uploads", folder);
+  fs.mkdirSync(uploadDir, { recursive: true });
+
+  return async (req, res, next) => {
+    try {
+      req.uploadedImagePaths = [];
+      const files = Array.isArray(req.files) ? req.files : [];
+      if (files.length === 0) return next();
+
+      fs.mkdirSync(uploadDir, { recursive: true });
+      const baseName =
+        (req.body[nameField] || folder)
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/(^-|-$)/g, "") || folder;
+
+      for (const file of files) {
+        const unique = `${Date.now()}-${Math.round(Math.random() * 1e6)}`;
+        if (file.mimetype === "image/svg+xml") {
+          const filename = `${baseName}-${unique}.svg`;
+          await fs.promises.writeFile(path.join(uploadDir, filename), file.buffer);
+          req.uploadedImagePaths.push(`/uploads/${folder}/${filename}`);
+        } else {
+          const filename = `${baseName}-${unique}.webp`;
+          await sharp(file.buffer)
+            .resize(width, height, { fit: "cover", withoutEnlargement: true })
+            .webp({ quality: 85 })
+            .toFile(path.join(uploadDir, filename));
+          req.uploadedImagePaths.push(`/uploads/${folder}/${filename}`);
+        }
+      }
+      next();
+    } catch (error) {
+      next(error);
+    }
+  };
+};
+
+export const uploadFoodCategoryImages = createUploader(2 * 1024 * 1024).array("images", 10);
+export const processFoodCategoryImages = createMultiImageProcessor({
+  folder: "food-category",
+  nameField: "name",
+  width: 300,
+  height: 300,
+});
+
+export const uploadFoodImages = createUploader(2 * 1024 * 1024).array("images", 10);
+export const processFoodImages = createMultiImageProcessor({
+  folder: "food",
+  nameField: "name",
+  width: 500,
+  height: 500,
+});
+
+export const uploadComboPackImages = createUploader(2 * 1024 * 1024).array("images", 10);
+export const processComboPackImages = createMultiImageProcessor({
+  folder: "combopack",
+  nameField: "name",
+  width: 500,
+  height: 500,
+});
+
 const DOC_ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
 const RESTAURANT_UPLOAD_DIR = path.join(BACKEND_ROOT, "uploads", "restaurant");
 fs.mkdirSync(RESTAURANT_UPLOAD_DIR, { recursive: true });

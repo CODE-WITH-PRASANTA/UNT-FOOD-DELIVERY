@@ -1,12 +1,20 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { Menu, ChevronDown, Bell, Search, LogOut, X } from "lucide-react";
+import { Menu, ChevronDown, Bell, Search, LogOut, X, User, KeyRound } from "lucide-react";
 
 import "./Topbar.css";
 
+const API_ORIGIN = import.meta.env.VITE_API_URL.replace(/\/api\/?$/, "");
+
 const DEFAULT_AVATAR =
   "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80";
+
+const resolveAvatarUrl = (img) => {
+  if (!img) return DEFAULT_AVATAR;
+  if (img.startsWith("http") || img.startsWith("data:") || img.startsWith("blob:")) return img;
+  return `${API_ORIGIN}${img.startsWith("/") ? "" : "/"}${img}`;
+};
 
 const getStoredUser = () => {
   try {
@@ -17,7 +25,7 @@ const getStoredUser = () => {
         name: parsed.name || "User",
         email: parsed.email || "",
         role: parsed.role || "Member",
-        avatar: parsed.picture || parsed.avatar || DEFAULT_AVATAR,
+        avatar: resolveAvatarUrl(parsed.picture || parsed.avatar),
       };
     }
   } catch {
@@ -39,7 +47,7 @@ const notifications = [
 
 const Topbar = ({ toggleSidebar, isMobileOpen = false }) => {
   const navigate = useNavigate();
-  const currentProfile = getStoredUser();
+  const [currentProfile, setCurrentProfile] = useState(getStoredUser);
 
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -48,6 +56,12 @@ const Topbar = ({ toggleSidebar, isMobileOpen = false }) => {
   const rightRef = useRef(null);
   const searchInputRef = useRef(null);
   const mobileSearchInputRef = useRef(null);
+
+  useEffect(() => {
+    const syncProfile = () => setCurrentProfile(getStoredUser());
+    window.addEventListener("unt-profile-updated", syncProfile);
+    return () => window.removeEventListener("unt-profile-updated", syncProfile);
+  }, []);
 
   const closeAllMenus = useCallback(() => {
     setDropdownOpen(false);
@@ -78,10 +92,9 @@ const Topbar = ({ toggleSidebar, isMobileOpen = false }) => {
     localStorage.removeItem("account_session");
     sessionStorage.removeItem("unt_user_token");
     localStorage.removeItem("unt_user_token");
-    navigate("/account", { replace: true });
+    navigate("/login", { replace: true });
   };
 
-  // Close menus when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (rightRef.current && !rightRef.current.contains(event.target)) {
@@ -92,7 +105,6 @@ const Topbar = ({ toggleSidebar, isMobileOpen = false }) => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [closeAllMenus]);
 
-  // Keyboard shortcuts: Esc closes menus, Ctrl + / focuses search
   useEffect(() => {
     const handleKeyDown = (event) => {
       if (event.key === "Escape") {
@@ -109,7 +121,6 @@ const Topbar = ({ toggleSidebar, isMobileOpen = false }) => {
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [closeAllMenus]);
 
-  // Autofocus the mobile search field
   useEffect(() => {
     if (mobileSearchOpen) mobileSearchInputRef.current?.focus();
   }, [mobileSearchOpen]);
@@ -202,7 +213,7 @@ const Topbar = ({ toggleSidebar, isMobileOpen = false }) => {
               )}
             </div>
 
-            {/* Admin profile */}
+            {/* User profile dropdown */}
             <div
               className={`Topbar-user ${dropdownOpen ? "active" : ""}`}
               onClick={() => toggleMenu("user")}
@@ -220,7 +231,7 @@ const Topbar = ({ toggleSidebar, isMobileOpen = false }) => {
               <div className="Topbar-avatar-wrapper">
                 <img
                   src={currentProfile.avatar}
-                  alt="Admin Profile"
+                  alt="Profile"
                   className="Topbar-avatar"
                   onError={(e) => {
                     e.currentTarget.onerror = null;
@@ -249,6 +260,32 @@ const Topbar = ({ toggleSidebar, isMobileOpen = false }) => {
                     <p className="Topbar-card-name">{currentProfile.name}</p>
                     <p className="Topbar-card-email">{currentProfile.email}</p>
                   </div>
+
+                  <div className="Topbar-dropdown-divider" />
+
+                  <button
+                    type="button"
+                    className="Topbar-dropdown-item"
+                    onClick={() => {
+                      closeAllMenus();
+                      navigate("/my-profile");
+                    }}
+                  >
+                    <User size={16} />
+                    My Profile
+                  </button>
+
+                  <button
+                    type="button"
+                    className="Topbar-dropdown-item"
+                    onClick={() => {
+                      closeAllMenus();
+                      navigate("/forgot-password");
+                    }}
+                  >
+                    <KeyRound size={16} />
+                    Forgot Password
+                  </button>
 
                   <div className="Topbar-dropdown-divider" />
 

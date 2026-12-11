@@ -1,5 +1,14 @@
 import React, { useState, useMemo, useEffect, useRef, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 import "./CombopackManagement.css";
+
+const API_ORIGIN = import.meta.env.VITE_API_URL.replace(/\/api\/?$/, "");
+
+const resolveImageUrl = (img) => {
+  if (!img) return "";
+  if (img.startsWith("http") || img.startsWith("data:") || img.startsWith("blob:")) return img;
+  return `${API_ORIGIN}${img.startsWith("/") ? "" : "/"}${img}`;
+};
 
 /* ---------------------------------- Icons --------------------------------- */
 const Icon = ({ children, size = 18, className = "", ...rest }) => (
@@ -60,12 +69,6 @@ const CheckIcon = (p) => (
     <path d="m5 12 5 5L20 7" />
   </Icon>
 );
-const UploadIcon = (p) => (
-  <Icon {...p}>
-    <path d="M12 16V4M7 9l5-5 5 5" />
-    <path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
-  </Icon>
-);
 const AlertIcon = (p) => (
   <Icon {...p}>
     <path d="M12 9v4M12 17h.01" />
@@ -75,13 +78,6 @@ const AlertIcon = (p) => (
 const FilterIcon = (p) => (
   <Icon {...p}>
     <path d="M3 4h18l-7 8.5V19l-4 2v-8.5Z" />
-  </Icon>
-);
-const ImageIcon = (p) => (
-  <Icon {...p}>
-    <rect x="3" y="3" width="18" height="18" rx="3" />
-    <circle cx="9" cy="9" r="1.5" />
-    <path d="m21 15-5-5L5 21" />
   </Icon>
 );
 const BoxIcon = (p) => (
@@ -101,63 +97,6 @@ const StarIcon = ({ size = 18, className = "" }) => (
   </svg>
 );
 
-/* ---------------------------------- Data ---------------------------------- */
-const photo = (id) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=220&h=220&q=70`;
-const IMG = {
-  pizza: photo("photo-1513104890138-7c749659a591"),
-  burger: photo("photo-1568901346375-23c9450c58cd"),
-  fries: photo("photo-1573080496219-bb080dd4f877"),
-  drink: photo("photo-1544145945-f90425340c7e"),
-  coffee: photo("photo-1509042239860-f550ce710b93"),
-  cake: photo("photo-1578985545062-69928b1d9587"),
-  icecream: photo("photo-1563805042-7684c019e1cb"),
-  pasta: photo("photo-1621996346565-e3dbc646d9a9"),
-  sandwich: photo("photo-1528735602780-2552fd46c7af"),
-  salad: photo("photo-1512621776951-a57141f2eefd"),
-  breakfast: photo("photo-1525351484163-7529414344d8"),
-  combo: photo("photo-1551782450-a2132b4ba21d"),
-};
-
-// [name, description, original, offer, images, status, featured]
-const SEED = [
-  ["Pizza Combo", "Pizza + Coke + Garlic Bread", 499, 349, ["pizza"], "Active", true],
-  ["Burger Combo", "Burger + Fries + Coke", 299, 199, ["burger", "fries"], "Active", false],
-  ["Snacks Combo", "Fries + Cold Coffee", 149, 99, ["fries", "coffee"], "Active", true],
-  ["Desserts Combo", "Cake + Ice Cream", 249, 179, ["cake", "icecream"], "Inactive", false],
-  ["Pasta Combo", "Pasta + Garlic Bread", 399, 299, ["pasta"], "Active", true],
-  ["Cool Combo", "Burger + Drink", 199, 129, ["drink", "burger"], "Active", false],
-  ["Family Feast Combo", "2 Pizzas + Fries + 4 Drinks", 799, 549, ["pizza", "drink"], "Active", false],
-  ["Wrap & Roll Combo", "2 Veg Wraps + Cold Drink", 349, 249, ["sandwich", "drink"], "Active", true],
-  ["Sandwich Combo", "Grilled Sandwich + Iced Tea", 279, 199, ["sandwich", "coffee"], "Active", false],
-  ["Party Pack Combo", "3 Pizzas + Wings + 6 Drinks", 1299, 899, ["pizza", "fries"], "Inactive", false],
-  ["Student Saver Combo", "Burger + Fries", 199, 149, ["burger", "fries"], "Active", false],
-  ["Date Night Combo", "Pasta + Pizza + 2 Mocktails", 699, 499, ["pasta", "drink"], "Active", true],
-  ["Breakfast Combo", "Sandwich + Coffee", 249, 169, ["breakfast", "coffee"], "Active", false],
-  ["Mini Meal Combo", "Mini Burger + Fries", 179, 129, ["burger", "fries"], "Active", true],
-  ["Veggie Delight Combo", "Veg Burger + Salad + Juice", 329, 239, ["salad", "burger"], "Active", false],
-  ["Chicken Lover Combo", "Chicken Burger + Wings + Coke", 449, 319, ["burger", "drink"], "Inactive", false],
-  ["Sweet Treat Combo", "Brownie + Milkshake", 229, 159, ["cake", "drink"], "Active", false],
-  ["Fries & Shake Combo", "Loaded Fries + Shake", 259, 189, ["fries", "drink"], "Active", true],
-  ["Double Burger Combo", "2 Burgers + Fries", 399, 279, ["burger", "fries"], "Active", false],
-  ["Pizza Duo Combo", "2 Medium Pizzas", 899, 649, ["pizza"], "Active", false],
-  ["Healthy Bowl Combo", "Salad Bowl + Fresh Juice", 299, 219, ["salad", "drink"], "Inactive", false],
-  ["Movie Night Combo", "Nachos + Popcorn Chicken + Coke", 599, 429, ["fries", "drink"], "Active", false],
-  ["Kids Meal Combo", "Mini Pizza + Fries + Juice", 219, 159, ["pizza", "fries"], "Active", true],
-  ["Office Lunch Combo", "Sandwich + Salad + Cold Coffee", 379, 269, ["sandwich", "coffee"], "Active", false],
-];
-
-const buildCombos = () =>
-  SEED.map(([name, description, original, offer, imgs, status, featured], i) => ({
-    id: i + 1,
-    name,
-    description,
-    original,
-    offer,
-    images: imgs.map((k) => IMG[k]),
-    status,
-    featured,
-  }));
-
 const PAGE_SIZE = 6;
 const STATUS_FILTER = [
   { value: "all", label: "All Status" },
@@ -170,16 +109,13 @@ const OFFER_FILTER = [
   { value: "mid", label: "26% – 30% OFF" },
   { value: "high", label: "Above 30% OFF" },
 ];
-const STATUS_FORM = STATUS_FILTER.slice(1);
-const EMPTY_FORM = { name: "", description: "", original: "", offer: "", images: [], status: "Active", featured: false };
 const EMPTY_FILTERS = { search: "", status: "all", offer: "all" };
 
-const inr = (n) => "₹" + Number(n).toLocaleString("en-IN");
+const inr = (n) => "₹" + Number(n || 0).toLocaleString("en-IN");
 const discountOf = (original, offer) => {
   const o = Number(original);
   const f = Number(offer);
-  if (!(o > 0) || !(f >= 0) || f >= o) return 0;
-  return Math.round(((o - f) / o) * 100);
+  return o > 0 && f > 0 && f < o ? Math.round(((o - f) / o) * 100) : 0;
 };
 
 /* ------------------------------ Custom Select ----------------------------- */
@@ -234,7 +170,7 @@ const CombopackManagementSelect = ({ value, options, onChange, label, className 
         aria-expanded={open}
         aria-label={label}
       >
-        <span>{current.label}</span>
+        <span className="CombopackManagement-select-value">{current.label}</span>
         <ChevronIcon size={16} className="CombopackManagement-select-chevron" />
       </button>
       {open && (
@@ -244,16 +180,14 @@ const CombopackManagementSelect = ({ value, options, onChange, label, className 
               key={o.value}
               role="option"
               aria-selected={o.value === value}
-              className={`CombopackManagement-select-option ${o.value === value ? "is-selected" : ""} ${
-                i === highlight ? "is-highlight" : ""
-              }`}
+              className={`CombopackManagement-select-option ${o.value === value ? "is-selected" : ""} ${i === highlight ? "is-highlight" : ""}`}
               onMouseEnter={() => setHighlight(i)}
               onClick={() => {
                 onChange(o.value);
                 setOpen(false);
               }}
             >
-              <span>{o.label}</span>
+              <span className="CombopackManagement-select-value">{o.label}</span>
               {o.value === value && <CheckIcon size={15} />}
             </li>
           ))}
@@ -263,25 +197,29 @@ const CombopackManagementSelect = ({ value, options, onChange, label, className 
   );
 };
 
-/* ------------------------------- Thumbnail -------------------------------- */
-const CombopackManagementImg = ({ src, name }) => {
-  const [failed, setFailed] = useState(false);
-  useEffect(() => setFailed(false), [src]);
-  return failed ? (
-    <span className="CombopackManagement-thumb-fallback">{(name || "?").charAt(0).toUpperCase()}</span>
-  ) : (
-    <img src={src} alt="" loading="lazy" onError={() => setFailed(true)} />
-  );
-};
+/* --------------------------- Combo Thumbnail ------------------------------ */
+const CombopackManagementThumb = ({ images = [], name, large = false }) => {
+  const list = images.map(resolveImageUrl).filter(Boolean);
+  const [failed, setFailed] = useState({});
+  const key = list.join("|");
+  useEffect(() => setFailed({}), [key]);
 
-const CombopackManagementThumb = ({ images, name, large = false }) => {
-  const list = (images || []).slice(0, 2);
+  const valid = list.filter((_, i) => !failed[i]);
+
   return (
-    <div className={`CombopackManagement-thumb ${large ? "is-large" : ""} count-${list.length}`} aria-label={name}>
-      {list.length === 0 ? (
-        <span className="CombopackManagement-thumb-fallback">{(name || "?").charAt(0).toUpperCase()}</span>
+    <div className={`CombopackManagement-thumb ${valid.length > 1 ? "is-split" : ""} ${large ? "is-large" : ""}`}>
+      {valid.length >= 1 ? (
+        valid.slice(0, 2).map((src, i) => (
+          <img
+            key={`${src}-${i}`}
+            src={src}
+            alt={i === 0 ? name : ""}
+            loading="lazy"
+            onError={() => setFailed((f) => ({ ...f, [i]: true }))}
+          />
+        ))
       ) : (
-        list.map((src, i) => <CombopackManagementImg key={i} src={src} name={name} />)
+        <span className="CombopackManagement-thumb-fallback">{(name || "?").charAt(0).toUpperCase()}</span>
       )}
     </div>
   );
@@ -309,21 +247,44 @@ const CombopackManagementSpark = ({ tone }) => (
 
 /* ------------------------------ Main component ---------------------------- */
 const CombopackManagement = () => {
-  const [combos, setCombos] = useState(buildCombos);
+  const navigate = useNavigate();
+  const [combos, setCombos] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [draft, setDraft] = useState(EMPTY_FILTERS);
   const [applied, setApplied] = useState(EMPTY_FILTERS);
   const [page, setPage] = useState(1);
 
-  const [modalOpen, setModalOpen] = useState(false);
-  const [editingId, setEditingId] = useState(null);
-  const [form, setForm] = useState(EMPTY_FORM);
-  const [errors, setErrors] = useState({});
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [toast, setToast] = useState(null);
-
   const toastTimer = useRef(null);
-  const fileRef = useRef(null);
-  const nameRef = useRef(null);
+
+  const showToast = useCallback((message, type = "success") => {
+    clearTimeout(toastTimer.current);
+    setToast({ message, type });
+    toastTimer.current = setTimeout(() => setToast(null), 3000);
+  }, []);
+  useEffect(() => () => clearTimeout(toastTimer.current), []);
+
+  const fetchCombos = useCallback(async () => {
+    try {
+      setLoading(true);
+      const res = await fetch(`${import.meta.env.VITE_API_URL}/combopacks`, {
+        credentials: "include",
+      });
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && Array.isArray(json.data)) {
+        setCombos(json.data);
+      }
+    } catch {
+      showToast("Failed to load combo packs", "danger");
+    } finally {
+      setLoading(false);
+    }
+  }, [showToast]);
+
+  useEffect(() => {
+    fetchCombos();
+  }, [fetchCombos]);
 
   /* ---- derived ---- */
   const stats = useMemo(
@@ -339,7 +300,7 @@ const CombopackManagement = () => {
   const filtered = useMemo(() => {
     const q = applied.search.trim().toLowerCase();
     return combos.filter((c) => {
-      if (q && !c.name.toLowerCase().includes(q)) return false;
+      if (q && !(c.name || "").toLowerCase().includes(q)) return false;
       if (applied.status !== "all" && c.status !== applied.status) return false;
       const d = discountOf(c.original, c.offer);
       if (applied.offer === "low" && d > 25) return false;
@@ -368,35 +329,19 @@ const CombopackManagement = () => {
     return [1, "gap-l", safePage - 1, safePage, safePage + 1, "gap-r", totalPages];
   }, [totalPages, safePage]);
 
-  /* ---- helpers ---- */
-  const showToast = useCallback((message, type = "success") => {
-    clearTimeout(toastTimer.current);
-    setToast({ message, type });
-    toastTimer.current = setTimeout(() => setToast(null), 3000);
-  }, []);
-  useEffect(() => () => clearTimeout(toastTimer.current), []);
-
-  const anyModal = modalOpen || !!deleteTarget;
   useEffect(() => {
-    if (!anyModal) return;
+    if (!deleteTarget) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKey = (e) => {
-      if (e.key === "Escape") {
-        setModalOpen(false);
-        setDeleteTarget(null);
-      }
+      if (e.key === "Escape") setDeleteTarget(null);
     };
     window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = prev;
       window.removeEventListener("keydown", onKey);
     };
-  }, [anyModal]);
-
-  useEffect(() => {
-    if (modalOpen) setTimeout(() => nameRef.current && nameRef.current.focus(), 60);
-  }, [modalOpen]);
+  }, [deleteTarget]);
 
   /* ---- filter actions ---- */
   const applyFilters = () => {
@@ -409,107 +354,61 @@ const CombopackManagement = () => {
     setPage(1);
   };
 
-  /* ---- form actions ---- */
-  const openAdd = () => {
-    setEditingId(null);
-    setForm(EMPTY_FORM);
-    setErrors({});
-    setModalOpen(true);
-  };
-  const openEdit = (c) => {
-    setEditingId(c.id);
-    setForm({
-      name: c.name,
-      description: c.description,
-      original: String(c.original),
-      offer: String(c.offer),
-      images: c.images,
-      status: c.status,
-      featured: c.featured,
-    });
-    setErrors({});
-    setModalOpen(true);
-  };
-  const updateField = (field, value) => {
-    setForm((f) => ({ ...f, [field]: value }));
-    if (errors[field]) setErrors((e) => ({ ...e, [field]: undefined }));
-  };
+  /* ---- navigation & API actions ---- */
+  const openAdd = () => navigate("/combopack-add");
+  const openEdit = (c) => navigate("/combopack-add", { state: { combo: c } });
 
-  const handleFile = (e) => {
-    const file = e.target.files && e.target.files[0];
-    if (!file) return;
-    if (!file.type.startsWith("image/")) return setErrors((er) => ({ ...er, images: "Please choose an image file." }));
-    if (file.size > 2 * 1024 * 1024) return setErrors((er) => ({ ...er, images: "Image must be smaller than 2 MB." }));
-    const reader = new FileReader();
-    reader.onload = () => updateField("images", [reader.result]);
-    reader.readAsDataURL(file);
-    e.target.value = "";
-  };
-
-  const formDiscount = discountOf(form.original, form.offer);
-
-  const validate = () => {
-    const er = {};
-    const name = form.name.trim();
-    if (!name) er.name = "Combo pack name is required.";
-    else if (name.length < 2) er.name = "Name must be at least 2 characters.";
-    else if (combos.some((c) => c.name.toLowerCase() === name.toLowerCase() && c.id !== editingId))
-      er.name = "A combo pack with this name already exists.";
-    if (!form.description.trim()) er.description = "List what is included, e.g. Burger + Fries + Coke.";
-    const o = Number(form.original);
-    const f = Number(form.offer);
-    if (form.original === "") er.original = "Enter the original price.";
-    else if (!(o > 0)) er.original = "Price must be more than 0.";
-    if (form.offer === "") er.offer = "Enter the offer price.";
-    else if (!(f > 0)) er.offer = "Price must be more than 0.";
-    else if (!er.original && f >= o) er.offer = "Offer price must be lower than the original price.";
-    return er;
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    const er = validate();
-    setErrors(er);
-    if (Object.keys(er).length) return;
-
-    const payload = {
-      name: form.name.trim(),
-      description: form.description.trim(),
-      original: Number(form.original),
-      offer: Number(form.offer),
-      images: form.images.length ? form.images : [IMG.combo],
-      status: form.status,
-      featured: form.featured,
-    };
-
-    if (editingId) {
-      setCombos((list) => list.map((c) => (c.id === editingId ? { ...c, ...payload } : c)));
-      showToast(`"${payload.name}" updated successfully`);
-    } else {
-      const nextId = combos.reduce((m, c) => Math.max(m, c.id), 0) + 1;
-      setCombos((list) => [...list, { id: nextId, ...payload }]);
-      showToast(`"${payload.name}" added successfully`);
-      setDraft(EMPTY_FILTERS);
-      setApplied(EMPTY_FILTERS);
-      setPage(Math.ceil((combos.length + 1) / PAGE_SIZE));
+  const toggleStatus = async (id) => {
+    try {
+      const res = await fetch(`${import.meta.env.VITE_API_URL}/combopacks/${id}/status`, {
+        method: "PATCH",
+        credentials: "include",
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.message || "Could not update status");
+      setCombos((list) => list.map((c) => (c._id === id ? json.data : c)));
+      showToast(`"${json.data.name}" is now ${json.data.status}`);
+    } catch (err) {
+      showToast(err.message || "Could not update status", "danger");
     }
-    setModalOpen(false);
   };
 
-  const toggleFeatured = (id) => setCombos((list) => list.map((c) => (c.id === id ? { ...c, featured: !c.featured } : c)));
+  const toggleFeatured = async (id) => {
+    try {
+      const res = await fetch(`${import.meta.env.VITE_API_URL}/combopacks/${id}/featured`, {
+        method: "PATCH",
+        credentials: "include",
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.message || "Could not update featured status");
+      setCombos((list) => list.map((c) => (c._id === id ? json.data : c)));
+    } catch (err) {
+      showToast(err.message || "Could not update featured status", "danger");
+    }
+  };
 
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
     if (!deleteTarget) return;
-    setCombos((list) => list.filter((c) => c.id !== deleteTarget.id));
-    showToast(`"${deleteTarget.name}" deleted`, "danger");
-    setDeleteTarget(null);
+    try {
+      const res = await fetch(`${import.meta.env.VITE_API_URL}/combopacks/${deleteTarget._id}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.message || "Could not delete combo pack");
+      setCombos((list) => list.filter((c) => c._id !== deleteTarget._id));
+      showToast(`"${deleteTarget.name}" deleted`, "danger");
+      setDeleteTarget(null);
+    } catch (err) {
+      showToast(err.message || "Could not delete combo pack", "danger");
+    }
   };
 
   const statCards = [
-    { key: "total", label: "Total Combo Packs", value: stats.total, icon: <BoxIcon size={30} />, tone: "orange" },
-    { key: "active", label: "Active Combo Packs", value: stats.active, icon: <CheckIcon size={26} strokeWidth={3} />, tone: "green" },
-    { key: "inactive", label: "Inactive Combo Packs", value: stats.inactive, icon: <PauseIcon size={26} />, tone: "red" },
-    { key: "featured", label: "Featured Combo Packs", value: stats.featured, icon: <StarIcon size={26} />, tone: "purple" },
+    { key: "total", label: "Total Combo Packs", value: stats.total, icon: <BoxIcon size={28} />, tone: "orange" },
+    { key: "active", label: "Active Combos", value: stats.active, icon: <CheckIcon size={26} strokeWidth={3} />, tone: "green" },
+    { key: "inactive", label: "Inactive Combos", value: stats.inactive, icon: <PauseIcon size={26} />, tone: "red" },
+    { key: "featured", label: "Featured Combos", value: stats.featured, icon: <StarIcon size={26} />, tone: "purple" },
   ];
 
   /* --------------------------------- Render -------------------------------- */
@@ -519,11 +418,11 @@ const CombopackManagement = () => {
       <header className="CombopackManagement-header">
         <div className="CombopackManagement-title-wrap">
           <span className="CombopackManagement-logo">
-            <BoxIcon size={30} />
+            <BoxIcon size={26} />
           </span>
           <div>
             <h1 className="CombopackManagement-title">Combo Pack Management</h1>
-            <p className="CombopackManagement-subtitle">Manage your special combo packs and offers</p>
+            <p className="CombopackManagement-subtitle">Create combo deals, manage bundle offers and track savings.</p>
           </div>
         </div>
         <button type="button" className="CombopackManagement-add-btn" onClick={openAdd}>
@@ -553,10 +452,10 @@ const CombopackManagement = () => {
           <input
             type="text"
             value={draft.search}
-            placeholder="Search combo packs by name..."
+            placeholder="Search combo pack by name..."
             onChange={(e) => setDraft((d) => ({ ...d, search: e.target.value }))}
             onKeyDown={(e) => e.key === "Enter" && applyFilters()}
-            aria-label="Search combo packs by name"
+            aria-label="Search combo pack by name"
           />
           {draft.search && (
             <button
@@ -580,7 +479,7 @@ const CombopackManagement = () => {
           <CombopackManagementSelect
             value={draft.offer}
             options={OFFER_FILTER}
-            label="Filter by offer"
+            label="Filter by offer discount"
             align="right"
             onChange={(v) => setDraft((d) => ({ ...d, offer: v }))}
           />
@@ -611,7 +510,7 @@ const CombopackManagement = () => {
                 <th className="col-index">#</th>
                 <th className="col-image">Image</th>
                 <th className="col-name">Combo Pack Name</th>
-                <th className="col-desc">Description</th>
+                <th className="col-desc">What's Included</th>
                 <th className="col-original">Original Price</th>
                 <th className="col-offer">Offer Price</th>
                 <th className="col-discount">Discount</th>
@@ -621,73 +520,87 @@ const CombopackManagement = () => {
               </tr>
             </thead>
             <tbody>
-              {pageItems.map((c, i) => (
-                <tr key={c.id} className="CombopackManagement-row">
-                  <td className="col-index">{startIndex + i + 1}</td>
-                  <td className="col-image">
-                    <CombopackManagementThumb images={c.images} name={c.name} />
-                  </td>
-                  <td className="col-name">
-                    <span className="CombopackManagement-name">{c.name}</span>
-                  </td>
-                  <td className="col-desc">
-                    <span className="CombopackManagement-desc">{c.description}</span>
-                  </td>
-                  <td className="col-original" data-label="Original">
-                    <span className="CombopackManagement-price">{inr(c.original)}</span>
-                  </td>
-                  <td className="col-offer" data-label="Offer">
-                    <span className="CombopackManagement-price">{inr(c.offer)}</span>
-                  </td>
-                  <td className="col-discount" data-label="Discount">
-                    <span className="CombopackManagement-off">{discountOf(c.original, c.offer)}% OFF</span>
-                  </td>
-                  <td className="col-status" data-label="Status">
-                    <span className={`CombopackManagement-badge ${c.status === "Active" ? "is-active" : "is-inactive"}`}>
-                      <i />
-                      {c.status}
-                    </span>
-                  </td>
-                  <td className="col-featured" data-label="Featured">
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={c.featured}
-                      aria-label={`Toggle featured for ${c.name}`}
-                      className={`CombopackManagement-switch ${c.featured ? "is-on" : ""}`}
-                      onClick={() => toggleFeatured(c.id)}
-                    >
-                      <span />
-                    </button>
-                  </td>
-                  <td className="col-actions">
-                    <div className="CombopackManagement-actions">
+              {!loading &&
+                pageItems.map((c, i) => (
+                  <tr key={c._id} className="CombopackManagement-row">
+                    <td className="col-index">{startIndex + i + 1}</td>
+                    <td className="col-image">
+                      <CombopackManagementThumb images={c.images} name={c.name} />
+                    </td>
+                    <td className="col-name">
+                      <span className="CombopackManagement-name">{c.name}</span>
+                    </td>
+                    <td className="col-desc">
+                      <span className="CombopackManagement-desc">{c.description}</span>
+                    </td>
+                    <td className="col-original" data-label="Original">
+                      <span className="CombopackManagement-price">{inr(c.original)}</span>
+                    </td>
+                    <td className="col-offer" data-label="Offer">
+                      <span className="CombopackManagement-price">{inr(c.offer)}</span>
+                    </td>
+                    <td className="col-discount" data-label="Discount">
+                      <span className="CombopackManagement-off">{discountOf(c.original, c.offer)}% OFF</span>
+                    </td>
+                    <td className="col-status" data-label="Status">
                       <button
                         type="button"
-                        className="CombopackManagement-action is-edit"
-                        onClick={() => openEdit(c)}
-                        aria-label={`Edit ${c.name}`}
-                        title="Edit"
+                        role="switch"
+                        aria-checked={c.status === "Active"}
+                        aria-label={`Toggle status for ${c.name}`}
+                        className={`CombopackManagement-switch ${c.status === "Active" ? "is-on" : ""}`}
+                        onClick={() => toggleStatus(c._id)}
+                        title={c.status}
                       >
-                        <EditIcon size={15} />
+                        <span />
                       </button>
+                    </td>
+                    <td className="col-featured" data-label="Featured">
                       <button
                         type="button"
-                        className="CombopackManagement-action is-delete"
-                        onClick={() => setDeleteTarget(c)}
-                        aria-label={`Delete ${c.name}`}
-                        title="Delete"
+                        role="switch"
+                        aria-checked={Boolean(c.featured)}
+                        aria-label={`Toggle featured for ${c.name}`}
+                        className={`CombopackManagement-switch ${c.featured ? "is-on" : ""}`}
+                        onClick={() => toggleFeatured(c._id)}
                       >
-                        <TrashIcon size={15} />
+                        <span />
                       </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
+                    </td>
+                    <td className="col-actions">
+                      <div className="CombopackManagement-actions">
+                        <button
+                          type="button"
+                          className="CombopackManagement-action is-edit"
+                          onClick={() => openEdit(c)}
+                          aria-label={`Edit ${c.name}`}
+                          title="Edit"
+                        >
+                          <EditIcon size={15} />
+                        </button>
+                        <button
+                          type="button"
+                          className="CombopackManagement-action is-delete"
+                          onClick={() => setDeleteTarget(c)}
+                          aria-label={`Delete ${c.name}`}
+                          title="Delete"
+                        >
+                          <TrashIcon size={15} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
             </tbody>
           </table>
 
-          {pageItems.length === 0 && (
+          {loading && (
+            <div className="CombopackManagement-empty">
+              <h3>Loading combo packs...</h3>
+            </div>
+          )}
+
+          {!loading && pageItems.length === 0 && (
             <div className="CombopackManagement-empty">
               <span className="CombopackManagement-empty-icon">
                 <SearchIcon size={26} />
@@ -752,178 +665,6 @@ const CombopackManagement = () => {
           </nav>
         </footer>
       </section>
-
-      {/* Add / Edit modal */}
-      {modalOpen && (
-        <div className="CombopackManagement-overlay" onMouseDown={(e) => e.target === e.currentTarget && setModalOpen(false)}>
-          <form
-            className="CombopackManagement-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="CombopackManagement-modal-title"
-            onSubmit={handleSubmit}
-            noValidate
-          >
-            <div className="CombopackManagement-modal-head">
-              <div>
-                <h3 id="CombopackManagement-modal-title" className="CombopackManagement-modal-title">
-                  {editingId ? "Edit Combo Pack" : "Add New Combo Pack"}
-                </h3>
-                <p className="CombopackManagement-modal-sub">
-                  {editingId ? "Update the details of this combo pack." : "Bundle dishes together at a special price."}
-                </p>
-              </div>
-              <button type="button" className="CombopackManagement-modal-close" onClick={() => setModalOpen(false)} aria-label="Close">
-                <CloseIcon size={18} />
-              </button>
-            </div>
-
-            <div className="CombopackManagement-modal-body">
-              <div className="CombopackManagement-field">
-                <label htmlFor="CombopackManagement-name">
-                  Combo pack name <em>*</em>
-                </label>
-                <input
-                  id="CombopackManagement-name"
-                  ref={nameRef}
-                  type="text"
-                  value={form.name}
-                  maxLength={40}
-                  placeholder="e.g. Pizza Combo"
-                  className={errors.name ? "has-error" : ""}
-                  onChange={(e) => updateField("name", e.target.value)}
-                />
-                {errors.name && <small className="CombopackManagement-error">{errors.name}</small>}
-              </div>
-
-              <div className="CombopackManagement-field">
-                <label htmlFor="CombopackManagement-description">
-                  What's included <em>*</em>
-                </label>
-                <input
-                  id="CombopackManagement-description"
-                  type="text"
-                  value={form.description}
-                  maxLength={80}
-                  placeholder="e.g. Pizza + Coke + Garlic Bread"
-                  className={errors.description ? "has-error" : ""}
-                  onChange={(e) => updateField("description", e.target.value)}
-                />
-                {errors.description && <small className="CombopackManagement-error">{errors.description}</small>}
-              </div>
-
-              <div className="CombopackManagement-grid-2">
-                <div className="CombopackManagement-field">
-                  <label htmlFor="CombopackManagement-original">
-                    Original price (₹) <em>*</em>
-                  </label>
-                  <input
-                    id="CombopackManagement-original"
-                    type="number"
-                    inputMode="decimal"
-                    min="0"
-                    step="1"
-                    value={form.original}
-                    placeholder="499"
-                    className={errors.original ? "has-error" : ""}
-                    onChange={(e) => updateField("original", e.target.value)}
-                  />
-                  {errors.original && <small className="CombopackManagement-error">{errors.original}</small>}
-                </div>
-                <div className="CombopackManagement-field">
-                  <label htmlFor="CombopackManagement-offer">
-                    Offer price (₹) <em>*</em>
-                  </label>
-                  <input
-                    id="CombopackManagement-offer"
-                    type="number"
-                    inputMode="decimal"
-                    min="0"
-                    step="1"
-                    value={form.offer}
-                    placeholder="349"
-                    className={errors.offer ? "has-error" : ""}
-                    onChange={(e) => updateField("offer", e.target.value)}
-                  />
-                  {errors.offer && <small className="CombopackManagement-error">{errors.offer}</small>}
-                </div>
-              </div>
-
-              <div className={`CombopackManagement-discount-box ${formDiscount > 0 ? "has-value" : ""}`}>
-                <span>Customer discount</span>
-                <strong>{formDiscount > 0 ? `${formDiscount}% OFF` : "Set both prices to see it"}</strong>
-              </div>
-
-              <div className="CombopackManagement-field">
-                <label>Combo image</label>
-                <div className="CombopackManagement-image-row">
-                  <div className="CombopackManagement-preview">
-                    {form.images.length ? (
-                      <CombopackManagementThumb images={form.images} name={form.name || "?"} large />
-                    ) : (
-                      <span className="CombopackManagement-preview-empty">
-                        <ImageIcon size={26} />
-                      </span>
-                    )}
-                  </div>
-                  <div className="CombopackManagement-image-controls">
-                    <input ref={fileRef} type="file" accept="image/*" hidden onChange={handleFile} />
-                    <button type="button" className="CombopackManagement-btn is-ghost" onClick={() => fileRef.current.click()}>
-                      <UploadIcon size={16} />
-                      Upload image
-                    </button>
-                    <input
-                      type="url"
-                      value={form.images.length === 1 && !form.images[0].startsWith("data:") ? form.images[0] : ""}
-                      placeholder="or paste an image URL"
-                      onChange={(e) => updateField("images", e.target.value.trim() ? [e.target.value.trim()] : [])}
-                      aria-label="Image URL"
-                    />
-                  </div>
-                </div>
-                {errors.images && <small className="CombopackManagement-error">{errors.images}</small>}
-              </div>
-
-              <div className="CombopackManagement-grid-2">
-                <div className="CombopackManagement-field">
-                  <label>Status</label>
-                  <CombopackManagementSelect
-                    value={form.status}
-                    options={STATUS_FORM}
-                    label="Status"
-                    onChange={(v) => updateField("status", v)}
-                  />
-                </div>
-                <div className="CombopackManagement-field">
-                  <label>Featured</label>
-                  <div className="CombopackManagement-featured-box">
-                    <span>{form.featured ? "Featured" : "Not featured"}</span>
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={form.featured}
-                      aria-label="Featured"
-                      className={`CombopackManagement-switch ${form.featured ? "is-on" : ""}`}
-                      onClick={() => updateField("featured", !form.featured)}
-                    >
-                      <span />
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="CombopackManagement-modal-foot">
-              <button type="button" className="CombopackManagement-btn is-ghost" onClick={() => setModalOpen(false)}>
-                Cancel
-              </button>
-              <button type="submit" className="CombopackManagement-btn is-primary">
-                {editingId ? "Save changes" : "Add combo pack"}
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
 
       {/* Delete confirm */}
       {deleteTarget && (

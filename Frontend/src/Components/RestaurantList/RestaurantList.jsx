@@ -1,92 +1,53 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import './RestaurantList.css'
 
-/* ------------------------------------------------------------------
-   Add your own food photos in the `image` field, for example:
-   import biryani1 from '../../assets/biryani-1.jpg'  ->  image: biryani1
-   Cards without an image (or with a broken one) show a styled fallback.
-------------------------------------------------------------------- */
-export const restaurants = [
-  { id: 'wow-chicken-by-wow-momo', name: 'Wow! Chicken By Wow! Momo', ad: true, rating: 4.1, min: 35, max: 40, cuisines: 'Burger, Biryani, American, Fastfood', area: 'Jagmohan Nagar', veg: false, cost: 300, image: '' },
-  { id: 'afiya-delight', name: 'Afiya Delight', ad: false, rating: 3.9, min: 35, max: 45, cuisines: 'Indian, Chinese, Tandoor', area: 'Kharabela Nagar', veg: false, cost: 400, image: '' },
-  { id: 'barbeque-nation', name: 'Barbeque Nation', ad: true, rating: 4.1, min: 30, max: 35, cuisines: 'North Indian, Barbecue, Kebabs, Desserts', area: 'Chandrasekharpur', veg: false, cost: 1200, image: '' },
-  { id: 'oberai-bakers-and-cafe', name: 'Oberai Bakers & Cafe', ad: false, rating: 4.4, min: 30, max: 35, cuisines: 'Biryani, Chinese, North Indian, Bakery', area: 'Lakshmi Sagar', veg: false, cost: 500, image: '' },
-  { id: 'grilled-burgers', name: 'Grilled Burgers', ad: false, rating: 4.2, min: 25, max: 30, cuisines: 'Burger, Fast Food, Beverages', area: 'Saheed Nagar', veg: false, cost: 250, image: '' },
-  { id: 'red-bucket-chicken', name: 'Red Bucket Chicken', ad: true, rating: 4.3, min: 25, max: 30, cuisines: 'Fried Chicken, Burger, Biryani', area: 'Patia', veg: false, cost: 350, image: '' },
-  { id: 'royal-thali-house', name: 'Royal Thali House', ad: false, rating: 4.0, min: 35, max: 40, cuisines: 'North Indian, Thali, Biryani', area: 'Jaydev Vihar', veg: false, cost: 450, image: '' },
-  { id: 'mushroom-dum-biryani', name: 'Mushroom Dum Biryani', ad: false, rating: 4.1, min: 40, max: 45, cuisines: 'Biryani, Hyderabadi, Mughlai', area: 'Rasulgarh', veg: false, cost: 420, image: '' },
-  { id: 'biryani-by-kilo', name: 'Biryani By Kilo', ad: true, rating: 4.2, min: 50, max: 60, cuisines: 'Biryani, Hyderabadi, North Indian, Kebabs', area: 'Chandrasekharpur', veg: false, cost: 500, image: '' },
-  { id: 'mirum', name: 'Mirum', ad: false, rating: 3.9, min: 50, max: 60, cuisines: 'Biryani, Continental, Indian', area: 'Khandagiri', veg: false, cost: 650, image: '' },
-  { id: 'goila-butter-chicken', name: 'Goila Butter Chicken', ad: true, rating: 4.2, min: 40, max: 45, cuisines: 'North Indian, Biryani, Kebabs, Desserts', area: 'Prachi Enclave Rd', veg: false, cost: 450, image: '' },
-  { id: 'greenchillyz', name: 'GreenChillyz', ad: false, rating: 4.3, min: 15, max: 20, cuisines: 'Indian, Chinese, Tandoor, Biryani', area: 'Ashok Nagar', veg: false, cost: 400, image: '' },
-  { id: 'veg-meals-by-lunchbox', name: 'Veg Meals By Lunchbox', ad: true, rating: 4.3, min: 30, max: 35, cuisines: 'Biryani, Desserts, Beverages', area: 'Nayapalli', veg: true, cost: 250, image: '' },
-  { id: 'bikkgane-biryani', name: 'Bikkgane Biryani', ad: false, rating: 4.3, min: 25, max: 35, cuisines: 'Biryani, Hyderabadi, Andhra, Kebabs', area: 'Cuttack Road, Bhubaneswar', veg: false, cost: 500, image: '' },
-  { id: 'behrouz-biryani', name: 'Behrouz Biryani', ad: true, rating: 4.2, min: 35, max: 45, cuisines: 'Biryani, Mughlai, Lucknowi, Kebabs', area: 'Laxmisagar', veg: false, cost: 600, image: '' },
-  { id: 'the-99-pizza', name: 'The 99 Pizza', ad: false, rating: 4.3, min: 25, max: 30, cuisines: 'Biryani, Mughlai, Lucknowi, Pizza', area: 'Laxmisagar', veg: false, cost: 300, image: '' },
-  { id: 'hyderabad-house', name: 'Hyderabad House', ad: false, rating: 4.4, min: 30, max: 40, cuisines: 'Biryani, Hyderabadi, Kebabs', area: 'Unit 4', veg: false, cost: 550, image: '' },
-  { id: 'kolkata-biryani-co', name: 'Kolkata Biryani Co.', ad: false, rating: 4.0, min: 35, max: 40, cuisines: 'Biryani, Bengali, Rolls', area: 'Old Town', veg: false, cost: 380, image: '' },
-  { id: 'dum-pukht-express', name: 'Dum Pukht Express', ad: true, rating: 4.5, min: 40, max: 50, cuisines: 'Biryani, Awadhi, Mughlai', area: 'Saheed Nagar', veg: false, cost: 700, image: '' },
-  { id: 'green-leaf-veg-biryani', name: 'Green Leaf Veg Biryani', ad: false, rating: 4.1, min: 20, max: 30, cuisines: 'Biryani, Veg, South Indian', area: 'Patia', veg: true, cost: 280, image: '' },
-]
+const API_ORIGIN = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/api\/?$/, '')
 
-/* ---------- filter options (first option of each list = default) ---------- */
+const resolveImageUrl = (img) => {
+  if (!img) return ''
+  if (img.startsWith('http') || img.startsWith('data:') || img.startsWith('blob:')) return img
+  return `${API_ORIGIN}${img.startsWith('/') ? '' : '/'}${img}`
+}
+
+const toSlug = (text = '') =>
+  String(text)
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '')
+
 const SORT_OPTIONS = [
   { value: 'relevance', label: 'Relevance' },
-  { value: 'rating', label: 'Rating: High to Low' },
-  { value: 'time', label: 'Delivery Time: Low to High' },
-  { value: 'cost', label: 'Cost: Low to High' },
+  { value: 'cost_asc', label: 'Price: Low to High' },
+  { value: 'cost_desc', label: 'Price: High to Low' },
 ]
+
 const VEG_OPTIONS = [
-  { value: 'all', label: 'Veg/Non-Veg' },
+  { value: 'all', label: 'Veg / Non-Veg' },
   { value: 'veg', label: 'Pure Veg' },
   { value: 'nonveg', label: 'Non-Veg' },
 ]
-const RATING_OPTIONS = [
-  { value: 0, label: 'Ratings' },
-  { value: 4, label: 'Rating 4.0+' },
-  { value: 4.3, label: 'Rating 4.3+' },
-]
-const TIME_OPTIONS = [
-  { value: 0, label: 'Delivery Time' },
-  { value: 30, label: 'Under 30 mins' },
-  { value: 45, label: 'Under 45 mins' },
-]
+
 const COST_OPTIONS = [
-  { value: 'any', label: 'Cost For Two' },
-  { value: 'low', label: 'Less than ₹300' },
-  { value: 'mid', label: '₹300 – ₹600' },
-  { value: 'high', label: 'Greater than ₹600' },
+  { value: 'any', label: 'Price Range' },
+  { value: 'low', label: 'Under ₹200' },
+  { value: 'mid', label: '₹200 – ₹400' },
+  { value: 'high', label: 'Above ₹400' },
 ]
 
-const FIRST_BATCH = 12 // cards shown before the "View All" button
-const DETAILS_PATH = '/food-details'
-
-const defaultFilters = { sort: 'relevance', fast: false, veg: 'all', rating: 0, time: 0, cost: 'any' }
+const FIRST_BATCH = 12
+const defaultFilters = { sort: 'relevance', veg: 'all', cost: 'any' }
 
 /* ---------- icons ---------- */
 const ChevronIcon = () => (
-  <svg className="RestaurantList-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <svg className="RestaurantList-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="m6 9 6 6 6-6" />
   </svg>
 )
 
-const FilterIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
-    <circle cx="15" cy="7" r="2" />
-    <circle cx="9" cy="17" r="2" />
-  </svg>
-)
-
-const StarIcon = () => (
-  <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true">
-    <path fill="currentColor" d="M12 17.3 18.2 21l-1.6-7L22 9.2l-7.2-.6L12 2 9.2 8.6 2 9.2 7.4 14 5.8 21z" />
-  </svg>
-)
-
 const SearchIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <circle cx="11" cy="11" r="7" />
     <path d="m20 20-3.5-3.5" />
   </svg>
@@ -99,18 +60,23 @@ const CheckIcon = () => (
 )
 
 const ArrowIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M5 12h14M13 6l6 6-6 6" />
   </svg>
 )
 
-/* ---------- dropdown chip (always mounted => smooth open / close) ---------- */
+const PinIcon = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+    <circle cx="12" cy="10" r="3" />
+  </svg>
+)
+
 const FilterMenu = ({ id, options, value, onChange, openMenu, setOpenMenu }) => {
   const isOpen = openMenu === id
   const selected = options.find((o) => o.value === value) || options[0]
   const isActive = value !== options[0].value
 
-  // arrow keys move between the options
   const handleKeyDown = (e) => {
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
     e.preventDefault()
@@ -168,15 +134,13 @@ const FilterMenu = ({ id, options, value, onChange, openMenu, setOpenMenu }) => 
   )
 }
 
-/* ---------- one restaurant card ---------- */
 const RestaurantCard = ({ item, index }) => {
   const [imgFailed, setImgFailed] = useState(false)
   const showImage = item.image && !imgFailed
 
   return (
-    <li className="RestaurantList-item" style={{ '--RestaurantList-delay': `${(index % FIRST_BATCH) * 50}ms` }}>
-      {/* the full restaurant is sent along, so the details page always has it */}
-      <Link to={DETAILS_PATH} state={{ restaurant: item }} className="RestaurantList-card" aria-label={`Open ${item.name}`}>
+    <li className="RestaurantList-item" style={{ '--RestaurantList-delay': `${(index % FIRST_BATCH) * 45}ms` }}>
+      <Link to={item.link} className="RestaurantList-card" aria-label={`Open ${item.name}`}>
         <div className="RestaurantList-media">
           {showImage ? (
             <img
@@ -188,38 +152,47 @@ const RestaurantCard = ({ item, index }) => {
               onError={() => setImgFailed(true)}
             />
           ) : (
-            <span
+            <div
               className="RestaurantList-fallback"
               style={{ '--RestaurantList-hue': (index * 37 + 18) % 360 }}
               aria-hidden="true"
             >
-              <span className="RestaurantList-fallback-emoji">🍛</span>
-            </span>
+              <span className="RestaurantList-fallback-initial">
+                {(item.name || 'R').charAt(0).toUpperCase()}
+              </span>
+            </div>
           )}
 
           <span className="RestaurantList-shade" aria-hidden="true" />
-          {item.min <= 15 && <span className="RestaurantList-fast">⚡ Super fast</span>}
+
+          <span className="RestaurantList-dishBadge">
+            {item.dishCount} {item.dishCount === 1 ? 'Dish' : 'Dishes'}
+          </span>
+
+          {item.city && (
+            <span className="RestaurantList-cityBadge">
+              <PinIcon /> {item.city}
+            </span>
+          )}
+
           <span className="RestaurantList-view">
             View menu <ArrowIcon />
           </span>
         </div>
 
         <div className="RestaurantList-info">
-          <h3 className="RestaurantList-name">
-            {item.ad && <span className="RestaurantList-ad">Ad</span>}
-            <span className="RestaurantList-name-text">{item.name}</span>
-          </h3>
+          <div className="RestaurantList-nameRow">
+            <h3 className="RestaurantList-name">{item.name}</h3>
+            <span className={`RestaurantList-vegDot ${item.veg ? 'is-veg' : 'is-mixed'}`} title={item.veg ? 'Pure Veg' : 'Veg & Non-Veg'} />
+          </div>
 
-          <p className="RestaurantList-meta">
-            <span className="RestaurantList-rating">
-              <StarIcon />
+          <div className="RestaurantList-meta">
+            <span className="RestaurantList-priceTag">
+              {item.minPrice > 0 ? `Starts at ₹${item.minPrice}` : 'Explore Menu'}
             </span>
-            <b className="RestaurantList-rating-num">{item.rating}</b>
-            <span className="RestaurantList-dot">•</span>
-            <span className="RestaurantList-time">
-              {item.min}-{item.max} mins
-            </span>
-          </p>
+            <span className="RestaurantList-dot">&bull;</span>
+            <span className="RestaurantList-vegTag">{item.veg ? 'Pure Veg' : 'Veg & Non-Veg'}</span>
+          </div>
 
           <p className="RestaurantList-cuisines">{item.cuisines}</p>
           <p className="RestaurantList-area">{item.area}</p>
@@ -229,14 +202,17 @@ const RestaurantCard = ({ item, index }) => {
   )
 }
 
-/* ======================= main component ======================= */
-// stickyTop = height (px) of your fixed website header. Use 0 if the header scrolls away.
-const RestaurantList = ({
-  title = 'Biryani',
-  subtitle = 'Taste these delectable classics, delectable biryanis to make your day.',
-  data = restaurants,
-  stickyTop = 0,
-}) => {
+const RestaurantList = ({ stickyTop = 78 }) => {
+  const [searchParams] = useSearchParams()
+  const categoryQuery = (searchParams.get('category') || '').trim()
+
+  const [fetchedRestaurants, setFetchedRestaurants] = useState([])
+  const [categoryInfo, setCategoryInfo] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [selectedCity, setSelectedCity] = useState(
+    () => localStorage.getItem('unt_selected_location') || 'Select Location'
+  )
+
   const [filters, setFilters] = useState(defaultFilters)
   const [query, setQuery] = useState('')
   const [openMenu, setOpenMenu] = useState(null)
@@ -247,7 +223,105 @@ const RestaurantList = ({
 
   const setFilter = (key) => (value) => setFilters((f) => ({ ...f, [key]: value }))
 
-  // close dropdown on outside click / Escape
+  useEffect(() => {
+    const syncLocation = (e) => {
+      const next = e?.detail || localStorage.getItem('unt_selected_location') || 'Select Location'
+      setSelectedCity(next)
+    }
+    window.addEventListener('unt-location-changed', syncLocation)
+    window.addEventListener('storage', syncLocation)
+    return () => {
+      window.removeEventListener('unt-location-changed', syncLocation)
+      window.removeEventListener('storage', syncLocation)
+    }
+  }, [])
+
+  useEffect(() => {
+    let active = true
+    setLoading(true)
+    Promise.all([
+      fetch(`${import.meta.env.VITE_API_URL}/restaurants`).then((r) => r.json()),
+      fetch(`${import.meta.env.VITE_API_URL}/foods`).then((r) => r.json()),
+      fetch(`${import.meta.env.VITE_API_URL}/food-categories`).then((r) => r.json()),
+    ])
+      .then(([restJson, foodJson, catJson]) => {
+        if (!active) return
+        const restList = (Array.isArray(restJson.data) ? restJson.data : []).filter(
+          (r) => r.status === 'Approved'
+        )
+        const foodList = (Array.isArray(foodJson.data) ? foodJson.data : []).filter(
+          (f) => f.status === 'Active'
+        )
+        const catList = Array.isArray(catJson.data) ? catJson.data : []
+
+        if (categoryQuery) {
+          const matchedCat = catList.find(
+            (c) =>
+              (c.name || '').toLowerCase() === categoryQuery.toLowerCase() ||
+              toSlug(c.name) === toSlug(categoryQuery)
+          )
+          setCategoryInfo(matchedCat || null)
+        } else {
+          setCategoryInfo(null)
+        }
+
+        const catSlugLower = toSlug(categoryQuery)
+        const foodsByRest = new Map()
+        for (const f of foodList) {
+          if (categoryQuery && toSlug(f.category || '') !== catSlugLower) continue
+          const rId = typeof f.restaurant === 'object' ? f.restaurant?._id : f.restaurant
+          if (!rId) continue
+          if (!foodsByRest.has(rId)) foodsByRest.set(rId, [])
+          foodsByRest.get(rId).push(f)
+        }
+
+        const built = restList
+          .filter((r) => !categoryQuery || (foodsByRest.get(r._id) || []).length > 0)
+          .map((r) => {
+            const restFoods = foodsByRest.get(r._id) || []
+            const firstFood = restFoods[0] || null
+            const cuisines =
+              Array.from(new Set(restFoods.map((f) => f.category).filter(Boolean))).join(', ') ||
+              r.category ||
+              'Restaurant'
+            const prices = restFoods.map((f) =>
+              f.discount > 0 ? Math.round(f.price * (1 - f.discount / 100)) : Number(f.price || 0)
+            )
+            const minPrice = prices.length > 0 ? Math.min(...prices) : 0
+            const isPureVeg =
+              restFoods.length > 0 ? restFoods.every((f) => f.isVeg !== false) : true
+            const rawImg = firstFood
+              ? (Array.isArray(firstFood.images) && firstFood.images[0]) || firstFood.image
+              : ''
+            const restSlug = toSlug(r.restaurantName || r._id)
+
+            return {
+              id: r._id,
+              name: r.restaurantName || 'Restaurant',
+              cuisines,
+              area: [r.address, r.city].filter(Boolean).join(', ') || r.city || 'India',
+              city: r.city || '',
+              veg: isPureVeg,
+              minPrice,
+              dishCount: restFoods.length,
+              image: resolveImageUrl(rawImg),
+              link: `/${restSlug}`,
+            }
+          })
+
+        setFetchedRestaurants(built)
+      })
+      .catch(() => {
+        if (active) setFetchedRestaurants([])
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [categoryQuery])
+
   useEffect(() => {
     if (!openMenu) return undefined
     const onDown = (e) => {
@@ -264,7 +338,6 @@ const RestaurantList = ({
     }
   }, [openMenu])
 
-  // know when the filter bar is "stuck" to the top (shows the search box + shadow)
   useEffect(() => {
     const el = sentinelRef.current
     if (!el || typeof IntersectionObserver === 'undefined') return undefined
@@ -278,148 +351,221 @@ const RestaurantList = ({
 
   const activeCount =
     (filters.sort !== 'relevance') +
-    filters.fast +
     (filters.veg !== 'all') +
-    (filters.rating !== 0) +
-    (filters.time !== 0) +
     (filters.cost !== 'any')
+
+  const hasCityFilter =
+    selectedCity &&
+    selectedCity !== 'Select Location' &&
+    selectedCity !== 'All Locations'
 
   const list = useMemo(() => {
     const q = query.trim().toLowerCase()
-    const out = data.filter((r) => {
+    const cityLower = hasCityFilter ? selectedCity.trim().toLowerCase() : ''
+
+    const out = fetchedRestaurants.filter((r) => {
+      if (hasCityFilter) {
+        const matchCity =
+          (r.city || '').toLowerCase().includes(cityLower) ||
+          (r.area || '').toLowerCase().includes(cityLower)
+        if (!matchCity) return false
+      }
       if (q && !`${r.name} ${r.cuisines} ${r.area}`.toLowerCase().includes(q)) return false
-      if (filters.fast && r.min > 15) return false
       if (filters.veg === 'veg' && !r.veg) return false
       if (filters.veg === 'nonveg' && r.veg) return false
-      if (r.rating < filters.rating) return false
-      if (filters.time && r.max > filters.time) return false
-      if (filters.cost === 'low' && r.cost >= 300) return false
-      if (filters.cost === 'mid' && (r.cost < 300 || r.cost > 600)) return false
-      if (filters.cost === 'high' && r.cost <= 600) return false
+      if (filters.cost === 'low' && r.minPrice >= 200) return false
+      if (filters.cost === 'mid' && (r.minPrice < 200 || r.minPrice > 400)) return false
+      if (filters.cost === 'high' && r.minPrice <= 400) return false
       return true
     })
-    if (filters.sort === 'rating') out.sort((a, b) => b.rating - a.rating)
-    if (filters.sort === 'time') out.sort((a, b) => a.min - b.min)
-    if (filters.sort === 'cost') out.sort((a, b) => a.cost - b.cost)
+
+    if (filters.sort === 'cost_asc') out.sort((a, b) => a.minPrice - b.minPrice)
+    else if (filters.sort === 'cost_desc') out.sort((a, b) => b.minPrice - a.minPrice)
     return out
-  }, [data, filters, query])
+  }, [fetchedRestaurants, selectedCity, hasCityFilter, filters, query])
+
+  const title = categoryInfo?.name || categoryQuery || 'All Restaurants'
+  const subtitle =
+    categoryInfo?.description ||
+    (categoryQuery
+      ? `Discover top partner restaurants serving fresh ${title}${hasCityFilter ? ` in ${selectedCity}` : ''}.`
+      : 'Browse approved partner restaurants and explore their full menus.')
+
+  const catImage = resolveImageUrl(
+    (Array.isArray(categoryInfo?.images) && categoryInfo.images[0]) || categoryInfo?.image
+  )
 
   const visible = showAll ? list : list.slice(0, FIRST_BATCH)
-  const hiddenCount = list.length - FIRST_BATCH
-
-  const resetFilters = () => {
+  const clear = () => {
     setFilters(defaultFilters)
     setQuery('')
     setOpenMenu(null)
   }
 
+  const showAllCities = () => {
+    localStorage.setItem('unt_selected_location', 'All Locations')
+    setSelectedCity('All Locations')
+    window.dispatchEvent(new CustomEvent('unt-location-changed', { detail: 'All Locations' }))
+  }
+
   return (
     <section className="RestaurantList" aria-label={`${title} restaurants`}>
       <div className="RestaurantList-container">
-        {/* ---------- heading ---------- */}
-        <header className="RestaurantList-header">
-          <h1 className="RestaurantList-title">{title}</h1>
-          <p className="RestaurantList-subtitle">{subtitle}</p>
+        {/* Premium Hero Banner */}
+        <header className="RestaurantList-heroBanner">
+          <div className="RestaurantList-heroText">
+            <nav className="RestaurantList-breadcrumb" aria-label="Breadcrumb">
+              <Link to="/">Home</Link>
+              <span aria-hidden="true">/</span>
+              <span>{title}</span>
+            </nav>
+
+            <div className="RestaurantList-heroBadges">
+              <span className="RestaurantList-eyebrow">Curated Partners</span>
+              {hasCityFilter && (
+                <span className="RestaurantList-locationPill">
+                  <PinIcon /> {selectedCity}
+                </span>
+              )}
+            </div>
+
+            <h1 className="RestaurantList-title">{title}</h1>
+            <p className="RestaurantList-subtitle">{subtitle}</p>
+          </div>
+
+          {catImage && (
+            <div className="RestaurantList-heroThumb">
+              <img src={catImage} alt={title} />
+            </div>
+          )}
         </header>
 
-        {/* ---------- sticky filter bar ---------- */}
         <div ref={sentinelRef} className="RestaurantList-sentinel" aria-hidden="true" />
 
+        {/* Sticky Filter & Search Bar */}
         <div
           ref={barRef}
           className={`RestaurantList-bar ${stuck ? 'RestaurantList-bar-stuck' : ''}`}
-          style={{ '--RestaurantList-sticky-top': `${stickyTop}px` }}
+          style={{ top: stickyTop }}
         >
           <div className="RestaurantList-filters">
-            <button
-              type="button"
-              className={`RestaurantList-chip ${activeCount ? 'RestaurantList-chip-active' : ''}`}
-              onClick={resetFilters}
-              title="Reset all filters"
-            >
-              <span>Filter</span>
-              <FilterIcon />
-              {activeCount > 0 && <span className="RestaurantList-count">{activeCount}</span>}
-            </button>
+            <FilterMenu
+              id="sort"
+              options={SORT_OPTIONS}
+              value={filters.sort}
+              onChange={setFilter('sort')}
+              openMenu={openMenu}
+              setOpenMenu={setOpenMenu}
+            />
+            <FilterMenu
+              id="veg"
+              options={VEG_OPTIONS}
+              value={filters.veg}
+              onChange={setFilter('veg')}
+              openMenu={openMenu}
+              setOpenMenu={setOpenMenu}
+            />
+            <FilterMenu
+              id="cost"
+              options={COST_OPTIONS}
+              value={filters.cost}
+              onChange={setFilter('cost')}
+              openMenu={openMenu}
+              setOpenMenu={setOpenMenu}
+            />
 
-            <FilterMenu id="sort" options={SORT_OPTIONS} value={filters.sort} onChange={setFilter('sort')} openMenu={openMenu} setOpenMenu={setOpenMenu} />
-
-            <button
-              type="button"
-              className={`RestaurantList-chip ${filters.fast ? 'RestaurantList-chip-active' : ''}`}
-              aria-pressed={filters.fast}
-              onClick={() => setFilters((f) => ({ ...f, fast: !f.fast }))}
-            >
-              <span className="RestaurantList-new">NEW</span>
-              <span>10 Mins Delivery</span>
-            </button>
-
-            <FilterMenu id="veg" options={VEG_OPTIONS} value={filters.veg} onChange={setFilter('veg')} openMenu={openMenu} setOpenMenu={setOpenMenu} />
-            <FilterMenu id="rating" options={RATING_OPTIONS} value={filters.rating} onChange={setFilter('rating')} openMenu={openMenu} setOpenMenu={setOpenMenu} />
-            <FilterMenu id="time" options={TIME_OPTIONS} value={filters.time} onChange={setFilter('time')} openMenu={openMenu} setOpenMenu={setOpenMenu} />
-            <FilterMenu id="cost" options={COST_OPTIONS} value={filters.cost} onChange={setFilter('cost')} openMenu={openMenu} setOpenMenu={setOpenMenu} />
-
-            <label className="RestaurantList-search">
-              <input
-                className="RestaurantList-search-input"
-                type="search"
-                placeholder="Search for restaurant and food"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                aria-label="Search for restaurant and food"
-              />
-              <SearchIcon />
-            </label>
+            {(activeCount > 0 || query) && (
+              <button type="button" className="RestaurantList-clear" onClick={clear}>
+                Clear {activeCount > 0 ? `(${activeCount})` : ''}
+              </button>
+            )}
           </div>
 
-          {/* dark backdrop used by the phone bottom-sheet dropdowns */}
-          <div
-            className="RestaurantList-backdrop"
-            data-open={!!openMenu}
-            onClick={() => setOpenMenu(null)}
-            aria-hidden="true"
-          />
+          <div className="RestaurantList-search">
+            <SearchIcon />
+            <input
+              type="search"
+              className="RestaurantList-search-input"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search restaurants or areas..."
+              aria-label="Search for restaurants"
+            />
+          </div>
         </div>
 
-        <h2 className="RestaurantList-heading">
-          {list.length} Restaurant{list.length === 1 ? '' : 's'} to explore
-        </h2>
+        <div className="RestaurantList-sectionHead">
+          <h2 className="RestaurantList-heading">
+            {loading
+              ? 'Loading restaurants...'
+              : `${list.length} ${list.length === 1 ? 'Restaurant' : 'Restaurants'} to explore`}
+          </h2>
+          {hasCityFilter && !loading && (
+            <button type="button" className="RestaurantList-cityResetLink" onClick={showAllCities}>
+              View all cities
+            </button>
+          )}
+        </div>
 
-        {/* ---------- cards ---------- */}
-        {list.length > 0 ? (
-          <ul className="RestaurantList-grid">
-            {visible.map((item, i) => (
-              <RestaurantCard key={item.id} item={item} index={i} />
+        {loading ? (
+          <ul className="RestaurantList-grid" aria-hidden="true">
+            {[0, 1, 2, 3].map((n) => (
+              <li key={n} className="RestaurantList-skeletonCard">
+                <div className="RestaurantList-skeletonMedia" />
+                <div className="RestaurantList-skeletonLine is-title" />
+                <div className="RestaurantList-skeletonLine is-sub" />
+              </li>
             ))}
           </ul>
-        ) : (
+        ) : list.length === 0 ? (
           <div className="RestaurantList-empty">
-            <span className="RestaurantList-empty-emoji" aria-hidden="true">🍽️</span>
-            <h3 className="RestaurantList-empty-title">No restaurants match your search</h3>
-            <p className="RestaurantList-empty-text">Try another word or remove a filter.</p>
-            <button type="button" className="RestaurantList-btn" onClick={resetFilters}>
-              Clear all filters
-            </button>
+            <p className="RestaurantList-empty-title">No matching restaurants found</p>
+            <p className="RestaurantList-empty-text">
+              {hasCityFilter
+                ? `No restaurants found in ${selectedCity} for "${title}". Try switching to all cities or clearing filters.`
+                : 'Try adjusting your search or clearing your active filters.'}
+            </p>
+            <div className="RestaurantList-emptyActions">
+              {(activeCount > 0 || query) && (
+                <button type="button" className="RestaurantList-btn" onClick={clear}>
+                  Reset filters
+                </button>
+              )}
+              {hasCityFilter && (
+                <button type="button" className="RestaurantList-btnSecondary" onClick={showAllCities}>
+                  Show all cities
+                </button>
+              )}
+            </div>
           </div>
-        )}
+        ) : (
+          <>
+            <ul className="RestaurantList-grid">
+              {visible.map((item, i) => (
+                <RestaurantCard key={item.id} item={item} index={i} />
+              ))}
+            </ul>
 
-        {/* ---------- view all ---------- */}
-        {hiddenCount > 0 && (
-          <div className="RestaurantList-more">
-            <button
-              type="button"
-              className="RestaurantList-btn"
-              aria-expanded={showAll}
-              onClick={() => setShowAll((s) => !s)}
-            >
-              <span>{showAll ? 'Show Less' : `View All (${hiddenCount} more)`}</span>
-              <span className={`RestaurantList-btn-icon ${showAll ? 'RestaurantList-btn-icon-up' : ''}`}>
-                <ChevronIcon />
-              </span>
-            </button>
-          </div>
+            {list.length > FIRST_BATCH && (
+              <div className="RestaurantList-more">
+                <button type="button" className="RestaurantList-btn" onClick={() => setShowAll((s) => !s)}>
+                  <span>{showAll ? 'Show less' : `View all ${list.length} restaurants`}</span>
+                  <span className={`RestaurantList-btn-icon ${showAll ? 'RestaurantList-btn-icon-up' : ''}`}>
+                    <ChevronIcon />
+                  </span>
+                </button>
+              </div>
+            )}
+          </>
         )}
       </div>
+
+      <div
+        className="RestaurantList-backdrop"
+        data-open={Boolean(openMenu)}
+        onClick={() => setOpenMenu(null)}
+        aria-hidden="true"
+      />
     </section>
   )
 }

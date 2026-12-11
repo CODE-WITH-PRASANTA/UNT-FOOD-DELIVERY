@@ -6,6 +6,7 @@ import {
   FiBookOpen,
   FiTag,
   FiCoffee,
+  FiPlusCircle,
   FiPackage,
   FiShoppingBag,
   FiRotateCcw,
@@ -15,12 +16,15 @@ import {
   FiCreditCard,
   FiChevronDown,
   FiX,
+  FiUser,
+  FiMapPin,
+  FiLock,
 } from "react-icons/fi";
 
 import logo from "../../assets/footer.png";
 import "./Sidebar.css";
 
-const menuItems = [
+const restaurantMenuItems = [
   {
     text: "Dashboard",
     path: "/dashboard",
@@ -31,8 +35,9 @@ const menuItems = [
     text: "Menu",
     icon: <FiBookOpen size={19} />,
     children: [
-      { text: "Category Manage", path: "/catagory-management", icon: <FiTag size={15} /> },
+      { text: "Add New Food", path: "/food-add", icon: <FiPlusCircle size={15} /> },
       { text: "Food Manage", path: "/food-management", icon: <FiCoffee size={15} /> },
+      { text: "Add Combo Pack", path: "/combopack-add", icon: <FiPlusCircle size={15} /> },
       { text: "Combo Pack Manage", path: "/combopack-management", icon: <FiPackage size={15} /> },
     ],
   },
@@ -44,11 +49,6 @@ const menuItems = [
       { text: "All Orders", path: "/all-orders", icon: <FiShoppingBag size={15} /> },
       { text: "Refund Order", path: "/refund-orders", icon: <FiRotateCcw size={15} /> },
     ],
-  },
-  {
-    text: "Restaurants",
-    path: "/restaurant-list",
-    icon: <FiCoffee size={19} />,
   },
   {
     text: "Notification",
@@ -72,6 +72,29 @@ const menuItems = [
   },
 ];
 
+const userMenuItems = [
+  {
+    text: "My Profile",
+    path: "/my-profile",
+    icon: <FiUser size={19} />,
+  },
+  {
+    text: "Saved Address",
+    path: "/saved-address",
+    icon: <FiMapPin size={19} />,
+  },
+  {
+    text: "My Orders",
+    path: "/my-orders",
+    icon: <FiShoppingBag size={19} />,
+  },
+  {
+    text: "Reset Password",
+    path: "/forgot-password",
+    icon: <FiLock size={19} />,
+  },
+];
+
 const isPathActive = (pathname, path) => {
   const normalizedPath = path === "/" ? "/" : path.replace(/\/+$/, "");
   const normalizedPathname = pathname === "/" ? "/" : pathname.replace(/\/+$/, "");
@@ -89,6 +112,24 @@ const isPathActive = (pathname, path) => {
 const Sidebar = ({ isCollapsed, isMobileOpen, onClose }) => {
   const location = useLocation();
 
+  const userRole = useMemo(() => {
+    try {
+      const raw =
+        localStorage.getItem("account_session") || sessionStorage.getItem("account_session");
+      return raw ? JSON.parse(raw)?.role || "user" : "user";
+    } catch {
+      return "user";
+    }
+  }, [location.pathname]);
+
+  const menuItems = useMemo(
+    () =>
+      userRole === "restaurant" || userRole === "partner" || userRole === "admin"
+        ? restaurantMenuItems
+        : userMenuItems,
+    [userRole]
+  );
+
   // Dropdown that contains the current page (auto-opened on navigation)
   const matchedDropdown = useMemo(() => {
     const active = menuItems.find(
@@ -97,7 +138,7 @@ const Sidebar = ({ isCollapsed, isMobileOpen, onClose }) => {
         item.children?.some((child) => isPathActive(location.pathname, child.path))
     );
     return active?.text || "";
-  }, [location.pathname]);
+  }, [location.pathname, menuItems]);
 
   // Manual open/close — remembered only for the current route
   const [manualDropdown, setManualDropdown] = useState({

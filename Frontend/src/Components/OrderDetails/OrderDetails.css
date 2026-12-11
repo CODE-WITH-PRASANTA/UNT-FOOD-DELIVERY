@@ -1,0 +1,359 @@
+.OrderDet {
+  max-width: 980px;
+  padding: 6px 4px 36px;
+  font-family: "Poppins", "Inter", system-ui, sans-serif;
+}
+
+.OrderDet__state {
+  padding: 60px 20px;
+  text-align: center;
+  color: #64748b;
+}
+
+.OrderDet__backBtn,
+.OrderDet__backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #ea580c;
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.OrderDet__topBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.OrderDet__statusPill {
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  background: #f1f5f9;
+  color: #334155;
+}
+
+.OrderDet__statusPill.is-confirmed,
+.OrderDet__statusPill.is-preparing,
+.OrderDet__statusPill.is-out_for_delivery {
+  background: #fff7ed;
+  color: #ea580c;
+}
+
+.OrderDet__statusPill.is-delivered {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.OrderDet__statusPill.is-cancelled,
+.OrderDet__statusPill.is-refunded {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.OrderDet__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 20px 22px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #fff7ed 0%, #ffffff 100%);
+  border: 1px solid #fed7aa;
+  margin-bottom: 18px;
+}
+
+.OrderDet__title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.OrderDet__date {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.OrderDet__totalHero {
+  text-align: right;
+}
+
+.OrderDet__totalHero small {
+  display: block;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.OrderDet__totalHero strong {
+  font-size: 24px;
+  font-weight: 800;
+  color: #15803d;
+}
+
+.OrderDet__toast {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.OrderDet__toast.is-success {
+  background: #dcfce7;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+}
+
+.OrderDet__toast.is-error {
+  background: #fee2e2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+}
+
+.OrderDet__payBanner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #fff1f2 0%, #fff7ed 100%);
+  border: 1.5px solid #fecdd3;
+  margin-bottom: 18px;
+  box-shadow: 0 8px 22px rgba(225, 29, 72, 0.08);
+}
+
+.OrderDet__payBannerLeft {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.OrderDet__payBannerIcon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: #ffe4e6;
+  color: #e11d48;
+  flex-shrink: 0;
+}
+
+.OrderDet__payBannerLeft strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+  color: #9f1239;
+}
+
+.OrderDet__payBannerLeft p {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.OrderDet__payBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #ff7a00, #ea580c);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 10px 22px rgba(234, 88, 12, 0.28);
+  transition: transform 0.18s ease, filter 0.18s ease, box-shadow 0.18s ease;
+}
+
+.OrderDet__payBtn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.05);
+  box-shadow: 0 14px 26px rgba(234, 88, 12, 0.36);
+}
+
+.OrderDet__payBtn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.OrderDet__tracker {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  margin-bottom: 18px;
+}
+
+.OrderDet__step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #94a3b8;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.OrderDet__step.is-done {
+  color: #15803d;
+}
+
+.OrderDet__stepDot {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #f1f5f9;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.OrderDet__step.is-done .OrderDet__stepDot {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.OrderDet__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.OrderDet__card,
+.OrderDet__billCard {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 18px 20px;
+}
+
+.OrderDet__card h3,
+.OrderDet__billCard h3 {
+  margin: 0 0 12px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.OrderDet__strong {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.OrderDet__meta {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 6px 0 0;
+  font-size: 13.5px;
+  color: #475569;
+  line-height: 1.45;
+}
+
+.OrderDet__splitBox {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+}
+
+.OrderDet__splitBox .is-green {
+  color: #15803d;
+}
+
+.OrderDet__itemsList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.OrderDet__itemRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+}
+
+.OrderDet__itemLeft {
+  display: flex;
+  flex-direction: column;
+}
+
+.OrderDet__itemLeft span {
+  font-size: 12.5px;
+  color: #64748b;
+}
+
+.OrderDet__summary {
+  padding-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+  color: #475569;
+}
+
+.OrderDet__summary > div {
+  display: flex;
+  justify-content: space-between;
+}
+
+.OrderDet__summary .is-discount {
+  color: #15803d;
+  font-weight: 600;
+}
+
+.OrderDet__summaryTotal {
+  padding-top: 10px;
+  border-top: 1px dashed #cbd5e1;
+  font-size: 16px;
+  color: #0f172a;
+  font-weight: 700;
+}
+
+.OrderDet__summaryTotal strong {
+  color: #15803d;
+  font-size: 18px;
+}
+
+@media (max-width: 720px) {
+  .OrderDet__tracker,
+  .OrderDet__grid {
+    grid-template-columns: 1fr;
+  }
+}

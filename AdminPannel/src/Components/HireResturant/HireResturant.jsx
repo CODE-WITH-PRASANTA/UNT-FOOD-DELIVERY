@@ -114,6 +114,7 @@ const INITIAL_FORM = {
   bankDetails: "",
   accountHolder: "",
   ifscCode: "",
+  commissionPercent: "10",
   loginId: "",
   password: "",
   confirmPassword: "",
@@ -201,7 +202,7 @@ const validate = (f) => {
   if (f.supportNumber && !/^\d{10}$/.test(f.supportNumber)) {
     e.supportNumber = "Enter a valid 10 digit number";
   }
-  if (f.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email)) {
+  if (f.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.trim())) {
     e.email = "Enter a valid email address";
   }
   if (f.pinCode && !/^\d{6}$/.test(f.pinCode)) {
@@ -221,6 +222,12 @@ const validate = (f) => {
   }
   if (f.ifscCode && !/^[A-Z]{4}0[A-Z0-9]{6}$/.test(f.ifscCode)) {
     e.ifscCode = "Enter a valid IFSC (e.g. SBIN0001234)";
+  }
+  if (f.commissionPercent !== "") {
+    const pct = Number(f.commissionPercent);
+    if (!Number.isFinite(pct) || pct < 0 || pct > 100) {
+      e.commissionPercent = "Enter commission between 0 and 100%";
+    }
   }
   if (f.loginId) {
     if (!LOGIN_ID_RE.test(f.loginId)) {
@@ -456,9 +463,6 @@ const HireResturantText = ({
   >
     <HireResturantLabel icon={labelIcon} text={label} htmlFor={name} />
     <div className={`HireResturant-control ${error ? "HireResturant-control--error" : ""}`}>
-      <span className="HireResturant-controlIcon">
-        <Icon name={inputIcon} size={16} />
-      </span>
       <input
         id={name}
         name={name}
@@ -493,9 +497,6 @@ const HireResturantPassword = ({
   <div className="HireResturant-field" data-field={name}>
     <HireResturantLabel icon="lock" text={label} htmlFor={name} />
     <div className={`HireResturant-control ${error ? "HireResturant-control--error" : ""}`}>
-      <span className="HireResturant-controlIcon">
-        <Icon name="lock" size={16} />
-      </span>
       <input
         id={name}
         name={name}
@@ -955,12 +956,12 @@ const HireResturant = () => {
   const isEdit = Boolean(editingId);
 
   const [categories, setCategories] = useState([]);
+  const [cities, setCities] = useState([]);
   const [form, setForm] = useState(INITIAL_FORM);
   const [files, setFiles] = useState(INITIAL_FILES);
   const [existingDocs, setExistingDocs] = useState({});
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
-  const [success, setSuccess] = useState(null);
   const [toast, setToast] = useState(null);
   const [resetKey, setResetKey] = useState(0);
   const rootRef = useRef(null);
@@ -983,6 +984,28 @@ const HireResturant = () => {
         }
       })
       .catch(() => setCategories([]));
+
+    fetch(`${import.meta.env.VITE_API_URL}/locations`)
+      .then((res) => res.json())
+      .then((json) => {
+        if (json.success && Array.isArray(json.data)) {
+          const seen = new Set();
+          const list = [];
+          for (const loc of json.data) {
+            if (loc.status !== "Active" || !loc.city) continue;
+            const key = loc.city.trim().toLowerCase();
+            if (seen.has(key)) continue;
+            seen.add(key);
+            list.push({
+              value: loc.city.trim(),
+              label: loc.city.trim(),
+              sub: loc.state || "",
+            });
+          }
+          setCities(list);
+        }
+      })
+      .catch(() => setCities([]));
   }, []);
 
   useEffect(() => {
@@ -1005,6 +1028,7 @@ const HireResturant = () => {
         bankDetails: r.bankDetails || "",
         accountHolder: r.accountHolder || "",
         ifscCode: r.ifscCode || "",
+        commissionPercent: r.commissionPercent !== undefined ? String(r.commissionPercent) : "10",
         loginId: r.loginId || "",
         password: "",
         confirmPassword: "",
@@ -1062,6 +1086,7 @@ const HireResturant = () => {
     if (name === "gstNumber") v = value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 15);
     if (name === "panNumber") v = value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10);
     if (name === "ifscCode") v = value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 11);
+    if (name === "commissionPercent") v = value.replace(/[^\d.]/g, "").slice(0, 5);
     if (name === "loginId") v = value.toLowerCase().replace(/[^a-z0-9._]/g, "").slice(0, 20);
     setValue(name, v);
   };
@@ -1137,13 +1162,17 @@ const HireResturant = () => {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.message || "Failed to save restaurant");
 
-      setSuccess({
-        ref: data.data?.restaurantRef || data.data?._id || "",
-        name: data.data?.restaurantName || form.restaurantName,
-        loginId: data.data?.loginId || form.loginId,
-        isEdit,
+      setToast({
+        type: "success",
+        text: isEdit
+          ? `${data.data?.restaurantName || form.restaurantName || "Restaurant"} updated successfully`
+          : data.message || "Restaurant added & credentials sent",
       });
-      if (!isEdit) handleReset();
+      if (isEdit) {
+        setTimeout(() => navigate("/restaurants"), 700);
+      } else {
+        handleReset();
+      }
     } catch (err) {
       setToast({ type: "error", text: err.message || "Something went wrong. Please try again." });
     } finally {
@@ -1194,35 +1223,18 @@ const HireResturant = () => {
             />
 
             {/* Phone */}
-            <div className="HireResturant-field" data-field="supportNumber">
-              <HireResturantLabel icon="phone" text="Official Support Number" htmlFor="supportNumber" />
-              <div className="HireResturant-phone">
-                <HireResturantDropdown
-                  variant="compact"
-                  value={form.countryCode}
-                  options={COUNTRY_CODES}
-                  onChange={(v) => setValue("countryCode", v)}
-                />
-                <div
-                  className={`HireResturant-control HireResturant-control--phone ${
-                    errors.supportNumber ? "HireResturant-control--error" : ""
-                  }`}
-                >
-                  <input
-                    id="supportNumber"
-                    name="supportNumber"
-                    type="tel"
-                    inputMode="numeric"
-                    className="HireResturant-input"
-                    placeholder="Enter support number"
-                    value={form.supportNumber}
-                    onChange={handleChange}
-                    autoComplete="off"
-                  />
-                </div>
-              </div>
-              <HireResturantError message={errors.supportNumber} />
-            </div>
+            <HireResturantText
+              name="supportNumber"
+              label="Official Support Number"
+              labelIcon="phone"
+              inputIcon="phone"
+              type="tel"
+              inputMode="numeric"
+              placeholder="Enter 10-digit support number"
+              value={form.supportNumber}
+              onChange={handleChange}
+              error={errors.supportNumber}
+            />
 
             <HireResturantText
               name="email"
@@ -1264,16 +1276,20 @@ const HireResturant = () => {
               onChange={handleChange}
               error={errors.address}
             />
-            <HireResturantText
-              name="city"
-              label="City"
-              labelIcon="building"
-              inputIcon="building"
-              placeholder="Enter city name"
-              value={form.city}
-              onChange={handleChange}
-              error={errors.city}
-            />
+            <div className="HireResturant-field" data-field="city">
+              <HireResturantLabel icon="building" text="City" htmlFor="city" />
+              <HireResturantDropdown
+                id="city"
+                variant="field"
+                value={form.city}
+                options={cities}
+                onChange={(v) => setValue("city", v)}
+                placeholder="Select City"
+                searchable
+                hasError={!!errors.city}
+              />
+              <HireResturantError message={errors.city} />
+            </div>
             <HireResturantText
               name="pinCode"
               label="Pin Code"
@@ -1376,6 +1392,25 @@ const HireResturant = () => {
               error={errors.ifscCode}
             />
 
+            <div className="HireResturant-field" data-field="commissionPercent">
+              <HireResturantLabel icon="tag" text="UNT Online Commission (%)" htmlFor="commissionPercent" />
+              <div className={`HireResturant-control ${errors.commissionPercent ? "HireResturant-control--error" : ""}`}>
+                <input
+                  id="commissionPercent"
+                  name="commissionPercent"
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="0.5"
+                  className="HireResturant-input"
+                  placeholder="e.g. 10 or 15"
+                  value={form.commissionPercent}
+                  onChange={handleChange}
+                />
+              </div>
+              <HireResturantError message={errors.commissionPercent} />
+            </div>
+
             {UPLOADS.map((u) => (
               <HireResturantUpload
                 key={u.name}
@@ -1442,39 +1477,6 @@ const HireResturant = () => {
         </div>
       )}
 
-      {/* ============ Success modal ============ */}
-      {success && (
-        <div className="HireResturant-overlay" onClick={() => setSuccess(null)}>
-          <div className="HireResturant-modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
-            <span className="HireResturant-modalIcon">
-              <Icon name="check" size={38} />
-            </span>
-            <h3 className="HireResturant-modalTitle">
-              {success.isEdit ? "Restaurant Updated!" : "Restaurant Submitted!"}
-            </h3>
-            <p className="HireResturant-modalText">
-              <strong>{success.name}</strong> has been {success.isEdit ? "updated successfully" : "submitted for verification. Our team will review your documents within 24 to 48 hours."}
-            </p>
-            <p className="HireResturant-modalRef">
-              Reference ID: <span>{success.ref}</span>
-            </p>
-            <p className="HireResturant-modalRef">
-              Login ID: <span>{success.loginId}</span>
-            </p>
-            <button
-              type="button"
-              className="HireResturant-btn HireResturant-btn--submit HireResturant-btn--block"
-              onClick={() => {
-                const wasEdit = success.isEdit;
-                setSuccess(null);
-                if (wasEdit) navigate("/restaurants");
-              }}
-            >
-              {success.isEdit ? "Back to Manage Restaurants" : "Done"}
-            </button>
-          </div>
-        </div>
-      )}
     </form>
   );
 };

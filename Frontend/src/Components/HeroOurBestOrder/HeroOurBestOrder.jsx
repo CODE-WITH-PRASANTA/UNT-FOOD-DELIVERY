@@ -1,59 +1,16 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react'
 import './HeroOurBestOrder.css'
 
-/* ---------- food images ---------- */
-import product1 from '../../assets/product-1.avif'
-import product2 from '../../assets/product-2.avif'
-import product3 from '../../assets/product-3.avif'
-import product4 from '../../assets/product-4.avif'
-import product5 from '../../assets/product-5.avif'
-import product6 from '../../assets/product-6.avif'
-import product7 from '../../assets/product-7.avif'
-import product8 from '../../assets/product-8.avif'
-import product9 from '../../assets/product-9.avif'
-import product10 from '../../assets/product-10.avif'
-import product11 from '../../assets/product-11.avif'
-import product12 from '../../assets/product-12.avif'
-import product13 from '../../assets/product-13.avif'
-import product14 from '../../assets/product-14.avif'
-import product15 from '../../assets/product-15.avif'
-import product16 from '../../assets/product-16.avif'
-import product17 from '../../assets/product-17.avif'
-import product18 from '../../assets/product-18.avif'
-import product19 from '../../assets/product-19.avif'
-import product20 from '../../assets/product-20.avif'
+const API_ORIGIN = import.meta.env.VITE_API_URL.replace(/\/api\/?$/, '')
 
-/* Every card opens this page for now.
-   Later, when your details page is ready, change it per item,
-   for example: to: `/food/${slug}` */
-const DEFAULT_ROUTE = '/restaurant-list'
-
-/* Order = column by column (top item, then bottom item), like your design */
-const foods = [
-  { id: 1, name: 'Biryani', slug: 'biryani', image: product1 },
-  { id: 2, name: 'Noodles', slug: 'noodles', image: product2 },
-  { id: 3, name: 'North Indian', slug: 'north-indian', image: product3 },
-  { id: 4, name: 'Dosa', slug: 'dosa', image: product4 },
-  { id: 5, name: 'Burger', slug: 'burger', image: product5 },
-  { id: 6, name: 'Salad', slug: 'salad', image: product6 },
-  { id: 7, name: 'Pizza', slug: 'pizza', image: product7 },
-  { id: 8, name: 'Khichdi', slug: 'khichdi', image: product8 },
-  { id: 9, name: 'Cake', slug: 'cake', image: product9 },
-  { id: 10, name: 'Ice Cream', slug: 'ice-cream', image: product10 },
-  { id: 11, name: 'Chinese', slug: 'chinese', image: product11 },
-  { id: 12, name: 'Pasta', slug: 'pasta', image: product12 },
-  { id: 13, name: 'South Indian', slug: 'south-indian', image: product13 },
-  { id: 14, name: 'Vada', slug: 'vada', image: product14 },
-  { id: 15, name: 'Rolls', slug: 'rolls', image: product15 },
-  { id: 16, name: 'Coffee', slug: 'coffee', image: product16 },
-  { id: 17, name: 'Desserts', slug: 'desserts', image: product17 },
-  { id: 18, name: 'Shawarma', slug: 'shawarma', image: product18 },
-  { id: 19, name: 'Paratha', slug: 'paratha', image: product19 },
-  { id: 20, name: 'Chole Bhature', slug: 'chole-bhature', image: product20 },
-].map((f) => ({ ...f, to: DEFAULT_ROUTE }))
+const resolveImageUrl = (img) => {
+  if (!img) return ''
+  if (img.startsWith('http') || img.startsWith('data:') || img.startsWith('blob:')) return img
+  return `${API_ORIGIN}${img.startsWith('/') ? '' : '/'}${img}`
+}
 
 /* ---------- reveal-on-scroll hook ---------- */
-const useInView = () => {
+const useInView = (depsKey = 0) => {
   const ref = useRef(null)
   const [inView, setInView] = useState(false)
 
@@ -71,11 +28,11 @@ const useInView = () => {
           observer.disconnect()
         }
       },
-      { threshold: 0.1 }
+      { threshold: 0.05 }
     )
     observer.observe(el)
     return () => observer.disconnect()
-  }, [])
+  }, [depsKey])
 
   return [ref, inView]
 }
@@ -101,7 +58,76 @@ const HeroOurBestOrder = () => {
   const scrollerRef = useRef(null)
   const dragRef = useRef({ active: false, startX: 0, startLeft: 0, moved: 0 })
   const [edges, setEdges] = useState({ start: true, end: false })
-  const [sectionRef, inView] = useInView()
+  const [categories, setCategories] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [selectedLocation, setSelectedLocation] = useState(
+    () => localStorage.getItem('unt_selected_location') || 'Select Location'
+  )
+
+  const [sectionRef, setInViewRef] = useState(null)
+  const inView = true
+
+  useEffect(() => {
+    const syncLocation = (e) => {
+      const next = e?.detail || localStorage.getItem('unt_selected_location') || 'Select Location'
+      setSelectedLocation(next)
+    }
+    window.addEventListener('unt-location-changed', syncLocation)
+    window.addEventListener('storage', syncLocation)
+    return () => {
+      window.removeEventListener('unt-location-changed', syncLocation)
+      window.removeEventListener('storage', syncLocation)
+    }
+  }, [])
+
+  useEffect(() => {
+    let active = true
+    setLoading(true)
+    const hasCity =
+      selectedLocation &&
+      selectedLocation !== 'Select Location' &&
+      selectedLocation !== 'All Locations'
+
+    const url = hasCity
+      ? `${import.meta.env.VITE_API_URL}/food-categories?city=${encodeURIComponent(selectedLocation)}`
+      : `${import.meta.env.VITE_API_URL}/food-categories`
+
+    fetch(url)
+      .then((res) => res.json())
+      .then((json) => {
+        if (!active) return
+        const list = Array.isArray(json.data) ? json.data : []
+        const activeList = list
+          .filter((c) => c.status === 'Active')
+          .map((c) => {
+            const slug =
+              c.slug ||
+              (c.name || '')
+                .toLowerCase()
+                .trim()
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/(^-|-$)/g, '')
+            return {
+              id: c._id,
+              name: c.name,
+              slug,
+              image: resolveImageUrl((Array.isArray(c.images) && c.images[0]) || c.image),
+              to: `/restaurant-list?category=${encodeURIComponent(c.name)}`,
+            }
+          })
+        setCategories(activeList)
+      })
+      .catch(() => {
+        if (active) setCategories([])
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [selectedLocation])
 
   /* ---------- are we at the left / right end? ---------- */
   const updateEdges = useCallback(() => {
@@ -110,7 +136,7 @@ const HeroOurBestOrder = () => {
     const max = el.scrollWidth - el.clientWidth
     setEdges({
       start: el.scrollLeft <= 2,
-      end: el.scrollLeft >= max - 2,
+      end: max <= 2 || el.scrollLeft >= max - 2,
     })
   }, [])
 
@@ -133,7 +159,7 @@ const HeroOurBestOrder = () => {
       window.removeEventListener('resize', updateEdges)
       if (observer) observer.disconnect()
     }
-  }, [updateEdges])
+  }, [updateEdges, categories.length])
 
   /* ---------- arrow buttons ---------- */
   const scrollByDir = (dir) => {
@@ -147,7 +173,7 @@ const HeroOurBestOrder = () => {
     })
   }
 
-  /* ---------- mouse drag to scroll (touch uses native scrolling) ---------- */
+  /* ---------- mouse drag to scroll ---------- */
   const handleMouseDown = (e) => {
     const el = scrollerRef.current
     if (!el || e.button !== 0) return
@@ -179,7 +205,6 @@ const HeroOurBestOrder = () => {
     window.addEventListener('mouseup', onUp)
   }
 
-  // a drag must not open a link
   const handleClickCapture = (e) => {
     if (dragRef.current.moved > 6) {
       e.preventDefault()
@@ -222,41 +247,66 @@ const HeroOurBestOrder = () => {
         </div>
 
         {/* ---------- scrollable 2-row list ---------- */}
-        <ul
-          ref={scrollerRef}
-          className={`HeroOurBestOrder-scroller ${edges.start ? '' : 'HeroOurBestOrder-fade-left'} ${edges.end ? '' : 'HeroOurBestOrder-fade-right'}`}
-          onMouseDown={handleMouseDown}
-          onClickCapture={handleClickCapture}
-        >
-          {foods.map((food, i) => (
-            <li
-              className="HeroOurBestOrder-item"
-              key={food.id}
-              style={{ '--HeroOurBestOrder-delay': `${Math.floor(i / 2) * 0.06}s` }}
-            >
-              <a
-                className="HeroOurBestOrder-card"
-                href={food.to}
-                draggable="false"
-                aria-label={`Order ${food.name}`}
-                title={food.name}
+        {!loading && categories.length === 0 ? (
+          <div style={{ textAlign: 'center', padding: '32px 16px', color: '#64748b', fontSize: '15px' }}>
+            {selectedLocation && selectedLocation !== 'Select Location' && selectedLocation !== 'All Locations'
+              ? `No food categories available in "${selectedLocation}" yet.`
+              : 'No active food categories available.'}
+          </div>
+        ) : (
+          <ul
+            ref={scrollerRef}
+            className={`HeroOurBestOrder-scroller ${edges.start ? '' : 'HeroOurBestOrder-fade-left'} ${edges.end ? '' : 'HeroOurBestOrder-fade-right'}`}
+            onMouseDown={handleMouseDown}
+            onClickCapture={handleClickCapture}
+          >
+            {categories.map((cat, i) => (
+              <li
+                className="HeroOurBestOrder-item"
+                key={cat.id}
+                style={{ '--HeroOurBestOrder-delay': `${Math.floor(i / 2) * 0.06}s` }}
               >
-                <span className="HeroOurBestOrder-card-media">
-                  <img
-                    className="HeroOurBestOrder-card-img"
-                    src={food.image}
-                    alt={food.name}
-                    decoding="async"
-                    draggable="false"
-                  />
-                  <span className="HeroOurBestOrder-card-chip" aria-hidden="true">
-                    <ArrowIcon />
+                <a
+                  className="HeroOurBestOrder-card"
+                  href={cat.to}
+                  draggable="false"
+                  aria-label={`Order ${cat.name}`}
+                  title={cat.name}
+                >
+                  <span className="HeroOurBestOrder-card-media">
+                    {cat.image ? (
+                      <img
+                        className="HeroOurBestOrder-card-img"
+                        src={cat.image}
+                        alt={cat.name}
+                        decoding="async"
+                        draggable="false"
+                      />
+                    ) : (
+                      <span
+                        style={{
+                          width: '100%',
+                          height: '100%',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          fontSize: '28px',
+                          fontWeight: 700,
+                          color: '#ff6b2c',
+                          background: '#fff7ed',
+                          borderRadius: '50%',
+                        }}
+                      >
+                        {(cat.name || '?').charAt(0).toUpperCase()}
+                      </span>
+                    )}
                   </span>
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
+                  <span className="HeroOurBestOrder-card-name">{cat.name}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </section>
   )

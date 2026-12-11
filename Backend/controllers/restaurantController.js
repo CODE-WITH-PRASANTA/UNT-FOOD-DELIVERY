@@ -1,5 +1,24 @@
 import Restaurant from "../models/Restaurant.js";
+import User from "../models/User.js";
 import { deleteUploadedFile } from "../middleware/uploadMiddleware.js";
+import { sendRestaurantCredentialsEmail } from "../utils/mailer.js";
+
+const generateLoginId = (name = "") => {
+  const slug = name
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "")
+    .slice(0, 8) || "rest";
+  return `${slug}${Math.floor(1000 + Math.random() * 9000)}`;
+};
+
+const generateTempPassword = () => {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+  let code = "";
+  for (let i = 0; i < 6; i += 1) {
+    code += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return `Unt@${code}${Math.floor(10 + Math.random() * 89)}`;
+};
 
 const DOC_FIELDS = ["fssaiDoc", "gstDoc", "panDoc", "bankDoc"];
 
@@ -42,15 +61,22 @@ export const createRestaurant = async (req, res) => {
     const address = req.body.address?.trim() || "";
     const city = req.body.city?.trim() || "";
     const pinCode = req.body.pinCode?.trim() || "";
-    const loginId = req.body.loginId?.trim().toLowerCase() || undefined;
-    const password = req.body.password || "";
+    const loginId = (req.body.loginId?.trim().toLowerCase() || generateLoginId(restaurantName));
+    const rawPassword = req.body.password?.trim() || generateTempPassword();
+    const commissionPercent =
+      req.body.commissionPercent !== undefined && req.body.commissionPercent !== ""
+        ? Number(req.body.commissionPercent)
+        : 10;
 
-    if (loginId) {
-      const existing = await Restaurant.findOne({ loginId });
-      if (existing) {
-        await cleanupUploadedDocs(uploadedDocs);
-        return res.status(409).json({ success: false, message: "Login ID is already taken" });
-      }
+    if (!Number.isFinite(commissionPercent) || commissionPercent < 0 || commissionPercent > 100) {
+      await cleanupUploadedDocs(uploadedDocs);
+      return res.status(400).json({ success: false, message: "Commission percent must be between 0 and 100" });
+    }
+
+    const existingLogin = await Restaurant.findOne({ loginId });
+    if (existingLogin) {
+      await cleanupUploadedDocs(uploadedDocs);
+      return res.status(409).json({ success: false, message: "Login ID is already taken" });
     }
 
     const restaurant = await Restaurant.create({
@@ -75,8 +101,40 @@ export const createRestaurant = async (req, res) => {
       panDoc: uploadedDocs.panDoc || "",
       bankDoc: uploadedDocs.bankDoc || "",
       loginId,
-      password,
+      password: rawPassword,
+      commissionPercent,
       status: req.body.status || "Pending",
+    });
+
+    const userEmail = email || `${loginId}@restaurant.unt`;
+    let linkedUser = await User.findOne({ email: userEmail });
+    if (linkedUser) {
+      linkedUser.username = loginId;
+      linkedUser.password = rawPassword;
+      linkedUser.role = "restaurant";
+      linkedUser.restaurant = restaurant._id;
+      linkedUser.mustResetPassword = true;
+      await linkedUser.save();
+    } else {
+      await User.create({
+        name: restaurantName || ownerName || loginId,
+        username: loginId,
+        email: userEmail,
+        password: rawPassword,
+        role: "restaurant",
+        restaurant: restaurant._id,
+        mustResetPassword: true,
+        phone: supportNumber,
+        address,
+      });
+    }
+
+    const mailResult = await sendRestaurantCredentialsEmail({
+      to: email,
+      restaurantName,
+      ownerName,
+      loginId,
+      tempPassword: rawPassword,
     });
 
     const sanitized = restaurant.toObject();
@@ -84,7 +142,10 @@ export const createRestaurant = async (req, res) => {
 
     res.status(201).json({
       success: true,
-      message: "Restaurant submitted successfully",
+      message: mailResult.sent
+        ? `Restaurant added & credentials emailed to ${email}`
+        : "Restaurant added with auto-generated credentials",
+      emailSent: mailResult.sent,
       data: sanitized,
     });
   } catch (error) {
@@ -139,6 +200,15 @@ export const updateRestaurant = async (req, res) => {
           : req.body[field];
       }
     }
+    if (req.body.commissionPercent !== undefined && req.body.commissionPercent !== "") {
+      const commissionPercent = Number(req.body.commissionPercent);
+      if (!Number.isFinite(commissionPercent) || commissionPercent < 0 || commissionPercent > 100) {
+        await cleanupUploadedDocs(uploadedDocs);
+        return res.status(400).json({ success: false, message: "Commission percent must be between 0 and 100" });
+      }
+      existing.commissionPercent = commissionPercent;
+    }
+
     existing.loginId = loginId;
 
     if (req.body.password && req.body.password.trim()) {

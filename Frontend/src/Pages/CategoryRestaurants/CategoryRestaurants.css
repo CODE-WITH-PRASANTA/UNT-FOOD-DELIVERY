@@ -1,0 +1,320 @@
+.CategoryPage {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 28px 20px 64px;
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+.CategoryPage__hero {
+  background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%);
+  border: 1px solid #fed7aa;
+  border-radius: 22px;
+  padding: 28px 32px;
+  margin-bottom: 24px;
+}
+
+.CategoryPage__heroInner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.CategoryPage__breadcrumb {
+  font-size: 13.5px;
+  color: #64748b;
+  margin-bottom: 8px;
+}
+
+.CategoryPage__breadcrumb a {
+  color: #ea580c;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.CategoryPage__title {
+  margin: 0 0 6px;
+  font-size: 32px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.CategoryPage__subtitle {
+  margin: 0;
+  font-size: 15px;
+  color: #475569;
+  font-weight: 500;
+}
+
+.CategoryPage__heroMedia {
+  width: 112px;
+  height: 112px;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 3px solid #ffffff;
+  box-shadow: 0 12px 24px rgba(234, 88, 12, 0.18);
+  flex-shrink: 0;
+  background: #fff;
+}
+
+.CategoryPage__heroMedia img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.CategoryPage__controls {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 28px;
+}
+
+.CategoryPage__searchBox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #64748b;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.CategoryPage__searchBox input {
+  border: none;
+  outline: none;
+  width: 100%;
+  font-size: 14.5px;
+  color: #0f172a;
+  background: transparent;
+}
+
+.CategoryPage__cityFilters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.CategoryPage__cityLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #475569;
+  margin-right: 4px;
+}
+
+.CategoryPage__cityBtn {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.CategoryPage__cityBtn:hover {
+  border-color: #ff6b2c;
+  color: #ff6b2c;
+}
+
+.CategoryPage__cityBtn.is-active {
+  background: linear-gradient(135deg, #ff6b2c, #f97316);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(249, 115, 22, 0.25);
+}
+
+.CategoryPage__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 22px;
+}
+
+.CategoryPage__card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 20px;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.CategoryPage__cardHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.CategoryPage__restName {
+  margin: 0 0 4px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.CategoryPage__restLoc {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.CategoryPage__dishCount {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.CategoryPage__dishList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.CategoryPage__dishItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid #f1f5f9;
+  background: #f8fafc;
+  text-decoration: none;
+  color: inherit;
+  transition: all 0.18s ease;
+}
+
+.CategoryPage__dishItem:hover {
+  border-color: #fed7aa;
+  background: #fff7ed;
+}
+
+.CategoryPage__dishThumb {
+  width: 54px;
+  height: 54px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #e2e8f0;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  color: #64748b;
+}
+
+.CategoryPage__dishThumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.CategoryPage__dishInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.CategoryPage__dishInfo strong {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #0f172a;
+  margin-bottom: 4px;
+}
+
+.CategoryPage__dishPriceRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.CategoryPage__dishPrice {
+  font-size: 14px;
+  font-weight: 700;
+  color: #15803d;
+}
+
+.CategoryPage__dishOrig {
+  font-size: 12.5px;
+  color: #94a3b8;
+}
+
+.CategoryPage__dishOff {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #ff6b2c;
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.CategoryPage__dishArrow {
+  color: #94a3b8;
+  flex-shrink: 0;
+}
+
+.CategoryPage__dishItem:hover .CategoryPage__dishArrow {
+  color: #ea580c;
+}
+
+.CategoryPage__empty {
+  text-align: center;
+  padding: 48px 20px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  color: #64748b;
+}
+
+.CategoryPage__empty h3 {
+  margin: 0 0 8px;
+  color: #0f172a;
+}
+
+.CategoryPage__empty p {
+  margin: 0 0 18px;
+}
+
+.CategoryPage__resetBtn {
+  padding: 10px 22px;
+  border-radius: 10px;
+  border: none;
+  background: linear-gradient(135deg, #ff6b2c, #f97316);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .CategoryPage__grid {
+    grid-template-columns: 1fr;
+  }
+  .CategoryPage__hero {
+    padding: 22px 20px;
+  }
+  .CategoryPage__title {
+    font-size: 26px;
+  }
+}

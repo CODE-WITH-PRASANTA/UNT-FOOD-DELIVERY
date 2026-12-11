@@ -26,6 +26,10 @@ const restaurantSchema = new mongoose.Schema(
     bankDoc: { type: String, default: "" },
     loginId: { type: String, trim: true, lowercase: true, unique: true, sparse: true },
     password: { type: String, default: "" },
+    commissionPercent: { type: Number, default: 10, min: 0, max: 100 },
+    walletBalance: { type: Number, default: 0 },
+    totalCommissionPaid: { type: Number, default: 0 },
+    totalOnlineSales: { type: Number, default: 0 },
     status: { type: String, enum: ["Pending", "Approved", "Rejected"], default: "Pending" },
   },
   { timestamps: true }

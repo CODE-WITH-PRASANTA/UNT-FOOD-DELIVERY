@@ -1,22 +1,23 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap');
 
 /* ============ Theme ============ */
 .RestaurantList {
   --RestaurantList-ink: #12141d;
-  --RestaurantList-muted: #7b7f8c;
-  --RestaurantList-line: #e9e9ef;
+  --RestaurantList-muted: #64748b;
+  --RestaurantList-line: #e2e8f0;
   --RestaurantList-orange: #ff7a00;
   --RestaurantList-orange-light: #ff9a3c;
-  --RestaurantList-orange-dark: #f06400;
-  --RestaurantList-peach: #fff4e8;
-  --RestaurantList-green: #1e9e4a;
+  --RestaurantList-orange-dark: #ea580c;
+  --RestaurantList-peach: #fff7ed;
+  --RestaurantList-green: #16a34a;
   --RestaurantList-white: #ffffff;
 
   width: 100%;
-  padding: 56px 24px 90px;
+  min-height: 80vh;
+  padding: 24px 24px 80px;
   font-family: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif;
   color: var(--RestaurantList-ink);
-  background: var(--RestaurantList-white);
+  background: linear-gradient(180deg, #fffaf5 0%, #ffffff 260px);
   box-sizing: border-box;
   overflow-x: clip;
 }
@@ -29,44 +30,141 @@
 
 .RestaurantList-container {
   width: 100%;
-  max-width: 1360px;
+  max-width: 1320px;
   margin: 0 auto;
 }
 
-/* ============ Header ============ */
+/* ============ Premium Hero Banner ============ */
+.RestaurantList-heroBanner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  padding: 34px 38px;
+  border-radius: 26px;
+  background:
+    radial-gradient(circle at 88% 18%, rgba(255, 122, 0, 0.16), transparent 46%),
+    linear-gradient(135deg, #fff7ed 0%, #ffedd5 55%, #fff3e0 100%);
+  border: 1px solid #fed7aa;
+  box-shadow: 0 16px 38px rgba(234, 88, 12, 0.08);
+  margin-bottom: 20px;
+}
+
+.RestaurantList-heroText {
+  flex: 1;
+  min-width: 0;
+}
+
+.RestaurantList-breadcrumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.86rem;
+  color: var(--RestaurantList-muted);
+  margin-bottom: 12px;
+}
+
+.RestaurantList-breadcrumb a {
+  color: var(--RestaurantList-orange-dark);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.RestaurantList-breadcrumb a:hover {
+  text-decoration: underline;
+}
+
+.RestaurantList-heroBadges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.RestaurantList-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(255, 122, 0, 0.14);
+  color: var(--RestaurantList-orange-dark);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.RestaurantList-locationPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #fed7aa;
+  color: var(--RestaurantList-ink);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
 .RestaurantList-title {
   margin: 0;
-  font-size: clamp(2.2rem, 5vw, 3.4rem);
-  font-weight: 700;
+  font-size: clamp(2rem, 4.4vw, 3.1rem);
+  font-weight: 800;
   letter-spacing: -0.03em;
-  line-height: 1.1;
+  line-height: 1.08;
+  color: #0f172a;
 }
 
 .RestaurantList-subtitle {
-  max-width: 720px;
-  margin: 12px 0 0;
-  font-size: clamp(1rem, 1.6vw, 1.25rem);
-  line-height: 1.5;
-  color: #2c2f3b;
+  max-width: 680px;
+  margin: 10px 0 0;
+  font-size: clamp(0.98rem, 1.4vw, 1.12rem);
+  line-height: 1.55;
+  color: #475569;
 }
 
-/* ============ Sticky filter bar ============ */
+.RestaurantList-heroThumb {
+  width: 112px;
+  height: 112px;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 4px solid #ffffff;
+  box-shadow: 0 14px 28px rgba(234, 88, 12, 0.2);
+  flex-shrink: 0;
+  background: #ffffff;
+}
+
+.RestaurantList-heroThumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ============ Sticky filter & search bar ============ */
 .RestaurantList-sentinel {
   height: 1px;
-  margin-top: 18px;
+  margin-top: 8px;
   margin-bottom: -1px;
   pointer-events: none;
 }
 
 .RestaurantList-bar {
   position: sticky;
-  top: var(--RestaurantList-sticky-top, 0px);
+  top: var(--RestaurantList-sticky-top, 78px);
   z-index: 40;
   isolation: isolate;
-  padding: 12px 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 0;
 }
 
-/* full-width white strip that fades in when the bar sticks */
 .RestaurantList-bar::before {
   content: '';
   position: absolute;
@@ -75,11 +173,13 @@
   left: 50%;
   z-index: -1;
   width: 100vw;
-  background: var(--RestaurantList-white);
-  box-shadow: 0 12px 30px rgba(18, 20, 29, 0.1);
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid #f1f5f9;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
   opacity: 0;
   transform: translateX(-50%);
-  transition: opacity 0.3s ease;
+  transition: opacity 0.25s ease;
   pointer-events: none;
 }
 
@@ -91,7 +191,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
 .RestaurantList-menu {
@@ -102,33 +202,33 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  height: 46px;
+  height: 44px;
   padding: 0 18px;
   font-family: inherit;
-  font-size: 0.98rem;
-  font-weight: 500;
+  font-size: 0.94rem;
+  font-weight: 600;
   white-space: nowrap;
   color: var(--RestaurantList-ink);
   background: var(--RestaurantList-white);
   border: 1px solid var(--RestaurantList-line);
   border-radius: 50px;
   cursor: pointer;
-  box-shadow: 0 4px 14px rgba(18, 20, 29, 0.05);
-  transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease, color 0.25s ease;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+  transition: border-color 0.22s ease, background 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease, color 0.22s ease;
 }
 
 .RestaurantList-chip:hover {
-  border-color: #ffc590;
-  box-shadow: 0 8px 20px rgba(255, 122, 0, 0.14);
-  transform: translateY(-2px);
+  border-color: #fdba74;
+  box-shadow: 0 8px 18px rgba(255, 122, 0, 0.12);
+  transform: translateY(-1px);
 }
 
 .RestaurantList-chip:focus-visible,
 .RestaurantList-option:focus-visible,
 .RestaurantList-btn:focus-visible,
 .RestaurantList-card:focus-visible {
-  outline: 3px solid rgba(255, 122, 0, 0.45);
-  outline-offset: 3px;
+  outline: 3px solid rgba(255, 122, 0, 0.4);
+  outline-offset: 2px;
 }
 
 .RestaurantList-chip-active {
@@ -144,66 +244,51 @@
 
 .RestaurantList-chevron {
   flex-shrink: 0;
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .RestaurantList-chip-open .RestaurantList-chevron {
   transform: rotate(180deg);
 }
 
-.RestaurantList-count {
-  display: grid;
-  place-items: center;
-  min-width: 20px;
-  height: 20px;
-  padding: 0 5px;
-  font-size: 0.72rem;
+.RestaurantList-clear {
+  height: 44px;
+  padding: 0 16px;
+  font-family: inherit;
+  font-size: 0.88rem;
   font-weight: 600;
-  color: var(--RestaurantList-white);
-  background: var(--RestaurantList-orange);
+  color: #dc2626;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
   border-radius: 50px;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
 }
 
-.RestaurantList-new {
-  padding: 2px 8px;
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: var(--RestaurantList-white);
-  background: linear-gradient(135deg, #ff5a1f, #ff3d00);
-  border-radius: 50px;
+.RestaurantList-clear:hover {
+  background: #fee2e2;
+  transform: translateY(-1px);
 }
 
-/* ---- search (shows when the bar is stuck, always on phones) ---- */
+/* ---- search (always visible, clean pill) ---- */
 .RestaurantList-search {
   display: flex;
   align-items: center;
   gap: 10px;
-  flex-shrink: 1;
-  width: 0;
-  height: 50px;
-  margin-left: auto;
-  padding: 0;
-  overflow: hidden;
+  width: min(340px, 100%);
+  height: 46px;
+  padding: 0 16px;
   color: var(--RestaurantList-muted);
-  background: #f4f4f8;
-  border: 0 solid transparent;
-  border-radius: 16px;
-  opacity: 0;
-  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease, padding 0.35s ease, background 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
-}
-
-.RestaurantList-bar-stuck .RestaurantList-search {
-  width: min(360px, 100%);
-  padding: 0 18px;
-  border-width: 1.5px;
-  opacity: 1;
+  background: #ffffff;
+  border: 1.5px solid var(--RestaurantList-line);
+  border-radius: 50px;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+  transition: border-color 0.22s ease, box-shadow 0.22s ease;
 }
 
 .RestaurantList-search:focus-within {
-  background: var(--RestaurantList-white);
   border-color: var(--RestaurantList-orange);
-  box-shadow: 0 0 0 4px rgba(255, 122, 0, 0.14);
+  box-shadow: 0 0 0 4px rgba(255, 122, 0, 0.12);
 }
 
 .RestaurantList-search-input {
@@ -211,45 +296,39 @@
   min-width: 0;
   height: 100%;
   font-family: inherit;
-  font-size: 1rem;
+  font-size: 0.95rem;
   color: var(--RestaurantList-ink);
-  background: none;
+  background: transparent;
   border: 0;
   outline: none;
 }
 
 .RestaurantList-search-input::placeholder {
-  color: #8b8f9c;
+  color: #94a3b8;
 }
 
 .RestaurantList-search svg {
   flex-shrink: 0;
 }
 
-/* ---- premium dropdown (always mounted, animated with CSS) ---- */
+/* ---- dropdown ---- */
 .RestaurantList-dropdown {
   position: absolute;
-  top: calc(100% + 14px);
+  top: calc(100% + 12px);
   left: 0;
   z-index: 60;
-  min-width: 260px;
-  padding: 10px;
+  min-width: 240px;
+  padding: 8px;
   background: var(--RestaurantList-white);
   border: 1px solid var(--RestaurantList-line);
-  border-radius: 22px;
-  box-shadow:
-    0 2px 6px rgba(18, 20, 29, 0.04),
-    0 18px 40px rgba(18, 20, 29, 0.14),
-    0 44px 80px rgba(18, 20, 29, 0.08);
+  border-radius: 20px;
+  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.14);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transform: translateY(-10px) scale(0.96);
-  transform-origin: 28px -8px;
-  transition:
-    opacity 0.25s ease,
-    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-    visibility 0s linear 0.4s;
+  transform: translateY(-8px) scale(0.97);
+  transform-origin: 24px -6px;
+  transition: opacity 0.2s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.3s;
 }
 
 .RestaurantList-dropdown[data-open='true'] {
@@ -257,34 +336,15 @@
   visibility: visible;
   pointer-events: auto;
   transform: none;
-  transition:
-    opacity 0.25s ease,
-    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-    visibility 0s;
-}
-
-/* little pointer arrow */
-.RestaurantList-dropdown::before {
-  content: '';
-  position: absolute;
-  top: -8px;
-  left: 28px;
-  width: 14px;
-  height: 14px;
-  background: var(--RestaurantList-white);
-  border-top: 1px solid var(--RestaurantList-line);
-  border-left: 1px solid var(--RestaurantList-line);
-  border-radius: 4px 0 0 0;
-  transform: rotate(45deg);
+  transition: opacity 0.2s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s;
 }
 
 .RestaurantList-grip,
 .RestaurantList-dropdown-title {
-  display: none; /* only used by the phone bottom sheet */
+  display: none;
 }
 
 .RestaurantList-options {
-  position: relative;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -297,35 +357,27 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 14px;
   width: 100%;
-  padding: 12px 14px;
+  padding: 11px 14px;
   font-family: inherit;
-  font-size: 0.97rem;
+  font-size: 0.94rem;
+  font-weight: 500;
   text-align: left;
   color: var(--RestaurantList-ink);
   background: none;
   border: 0;
-  border-radius: 14px;
+  border-radius: 12px;
   cursor: pointer;
-  opacity: 0;
-  transform: translateY(-6px);
-  transition: opacity 0.3s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, color 0.2s ease;
-}
-
-/* options fade in one after another */
-.RestaurantList-dropdown[data-open='true'] .RestaurantList-option {
-  opacity: 1;
-  transform: none;
-  transition-delay: calc(50ms + var(--RestaurantList-i, 0) * 40ms), calc(50ms + var(--RestaurantList-i, 0) * 40ms), 0s, 0s;
+  transition: background 0.18s ease, color 0.18s ease;
 }
 
 .RestaurantList-option:hover {
-  background: #fff7ef;
+  background: #fff7ed;
 }
 
 .RestaurantList-option-selected {
-  font-weight: 600;
+  font-weight: 700;
   color: var(--RestaurantList-orange-dark);
   background: var(--RestaurantList-peach);
 }
@@ -334,8 +386,8 @@
   flex-shrink: 0;
   color: var(--RestaurantList-orange);
   opacity: 0;
-  transform: scale(0.4);
-  transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform: scale(0.5);
+  transition: opacity 0.2s ease, transform 0.25s ease;
 }
 
 .RestaurantList-option-selected .RestaurantList-check {
@@ -347,60 +399,90 @@
   display: none;
 }
 
-/* ============ Count heading ============ */
+/* ============ Section heading ============ */
+.RestaurantList-sectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 22px 0 0;
+}
+
 .RestaurantList-heading {
-  margin: 34px 0 0;
-  font-size: clamp(1.4rem, 2.4vw, 1.9rem);
+  margin: 0;
+  font-size: clamp(1.3rem, 2.2vw, 1.7rem);
   font-weight: 700;
   letter-spacing: -0.02em;
+  color: #0f172a;
+}
+
+.RestaurantList-cityResetLink {
+  background: none;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--RestaurantList-orange-dark);
+  background: #fff7ed;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.RestaurantList-cityResetLink:hover {
+  background: #ffedd5;
 }
 
 /* ============ Grid ============ */
 .RestaurantList-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 44px 40px;
-  margin: 34px 0 0;
+  gap: 28px 24px;
+  margin: 24px 0 0;
   padding: 0;
   list-style: none;
 }
 
 .RestaurantList-item {
   min-width: 0;
-  animation: RestaurantList-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: RestaurantList-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
   animation-delay: var(--RestaurantList-delay, 0ms);
 }
 
 @keyframes RestaurantList-rise {
-  from { opacity: 0; transform: translateY(22px); }
+  from { opacity: 0; transform: translateY(16px); }
   to { opacity: 1; transform: none; }
 }
 
 /* ============ Card ============ */
 .RestaurantList-card {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
   color: inherit;
   text-decoration: none;
+  background: #ffffff;
+  border: 1px solid #f1f5f9;
   border-radius: 22px;
-  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  padding: 10px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease;
 }
 
 .RestaurantList-card:hover {
   transform: translateY(-6px);
+  border-color: #fed7aa;
+  box-shadow: 0 20px 38px rgba(234, 88, 12, 0.14);
 }
 
 .RestaurantList-media {
   position: relative;
-  aspect-ratio: 3 / 2;
+  aspect-ratio: 16 / 10;
   overflow: hidden;
-  border-radius: 22px;
-  background: #f3f0ec;
-  box-shadow: 0 10px 26px rgba(18, 20, 29, 0.1);
-  transition: box-shadow 0.4s ease;
-}
-
-.RestaurantList-card:hover .RestaurantList-media {
-  box-shadow: 0 22px 40px rgba(255, 122, 0, 0.22);
+  border-radius: 16px;
+  background: #f8fafc;
 }
 
 .RestaurantList-img {
@@ -408,38 +490,38 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .RestaurantList-card:hover .RestaurantList-img,
 .RestaurantList-card:hover .RestaurantList-fallback {
-  transform: scale(1.07);
+  transform: scale(1.06);
 }
 
-/* fallback when there is no photo */
 .RestaurantList-fallback {
   display: grid;
   place-items: center;
   width: 100%;
   height: 100%;
   background:
-    radial-gradient(circle at 25% 20%, hsla(var(--RestaurantList-hue), 90%, 85%, 0.9), transparent 55%),
-    linear-gradient(135deg, hsl(var(--RestaurantList-hue), 85%, 72%), hsl(calc(var(--RestaurantList-hue) + 30), 80%, 55%));
-  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    radial-gradient(circle at 25% 20%, hsla(var(--RestaurantList-hue), 90%, 82%, 0.9), transparent 55%),
+    linear-gradient(135deg, hsl(var(--RestaurantList-hue), 80%, 64%), hsl(calc(var(--RestaurantList-hue) + 28), 76%, 48%));
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.RestaurantList-fallback-emoji {
-  font-size: clamp(3rem, 6vw, 4.5rem);
-  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.25));
+.RestaurantList-fallback-initial {
+  font-size: 3rem;
+  font-weight: 800;
+  color: #ffffff;
+  text-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
 }
 
-/* soft shade so overlay text is readable */
 .RestaurantList-shade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.5) 100%);
-  opacity: 0;
-  transition: opacity 0.4s ease;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.04) 40%, rgba(15, 23, 42, 0.64) 100%);
+  opacity: 0.7;
+  transition: opacity 0.3s ease;
   pointer-events: none;
 }
 
@@ -447,184 +529,249 @@
   opacity: 1;
 }
 
-.RestaurantList-fast {
+.RestaurantList-cityBadge {
   position: absolute;
-  top: 12px;
-  left: 12px;
-  padding: 5px 11px;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #0f172a;
   font-size: 0.74rem;
   font-weight: 600;
-  color: var(--RestaurantList-ink);
-  background: rgba(255, 255, 255, 0.94);
-  border-radius: 50px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+}
+
+.RestaurantList-dishBadge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.8);
+  color: #ffffff;
+  font-size: 0.74rem;
+  font-weight: 700;
   backdrop-filter: blur(4px);
 }
 
 .RestaurantList-view {
   position: absolute;
-  left: 14px;
-  bottom: 14px;
+  left: 12px;
+  bottom: 12px;
+  z-index: 2;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 8px 14px;
-  font-size: 0.84rem;
-  font-weight: 600;
-  color: var(--RestaurantList-white);
-  background: linear-gradient(135deg, var(--RestaurantList-orange-light), var(--RestaurantList-orange));
-  border-radius: 50px;
-  box-shadow: 0 8px 18px rgba(255, 122, 0, 0.4);
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--RestaurantList-orange-dark);
+  font-size: 0.78rem;
+  font-weight: 700;
   opacity: 0;
-  transform: translateY(10px);
-  transition: opacity 0.35s ease, transform 0.35s ease;
+  transform: translateY(6px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
 }
 
-.RestaurantList-card:hover .RestaurantList-view,
-.RestaurantList-card:focus-visible .RestaurantList-view {
+.RestaurantList-card:hover .RestaurantList-view {
   opacity: 1;
   transform: none;
 }
 
-/* ---- card text ---- */
 .RestaurantList-info {
-  padding: 14px 6px 0 14px;
+  padding: 14px 8px 8px;
+}
+
+.RestaurantList-nameRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 .RestaurantList-name {
-  display: flex;
-  align-items: center;
-  gap: 8px;
   margin: 0;
-  font-size: 1.22rem;
+  font-size: 1.18rem;
   font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.3;
-  transition: color 0.3s ease;
-}
-
-.RestaurantList-card:hover .RestaurantList-name {
-  color: var(--RestaurantList-orange-dark);
-}
-
-.RestaurantList-name-text {
-  min-width: 0;
+  color: #0f172a;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.RestaurantList-ad {
+.RestaurantList-vegDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
   flex-shrink: 0;
-  padding: 1px 6px;
-  font-size: 0.7rem;
-  font-weight: 500;
-  letter-spacing: 0;
-  color: var(--RestaurantList-muted);
-  border: 1px solid #d6d8e0;
-  border-radius: 6px;
+}
+
+.RestaurantList-vegDot.is-veg {
+  background: var(--RestaurantList-green);
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.16);
+}
+
+.RestaurantList-vegDot.is-mixed {
+  background: var(--RestaurantList-orange);
+  box-shadow: 0 0 0 3px rgba(255, 122, 0, 0.16);
 }
 
 .RestaurantList-meta {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin: 3px 0 0;
-  font-size: 1.02rem;
-  font-weight: 500;
+  gap: 7px;
+  margin-top: 6px;
 }
 
-.RestaurantList-rating {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 20px;
-  height: 20px;
-  color: var(--RestaurantList-white);
-  background: linear-gradient(145deg, #2cc063, var(--RestaurantList-green));
-  border-radius: 50%;
-}
-
-.RestaurantList-rating-num {
-  font-weight: 600;
+.RestaurantList-priceTag {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #15803d;
 }
 
 .RestaurantList-dot {
-  color: var(--RestaurantList-muted);
+  color: #cbd5e1;
 }
 
-.RestaurantList-cuisines,
-.RestaurantList-area {
-  margin: 5px 0 0;
+.RestaurantList-vegTag {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #475569;
+}
+
+.RestaurantList-cuisines {
+  margin: 8px 0 0;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #475569;
   overflow: hidden;
-  font-size: 0.98rem;
-  line-height: 1.45;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--RestaurantList-muted);
 }
 
 .RestaurantList-area {
-  margin-top: 2px;
+  margin: 3px 0 0;
+  font-size: 0.85rem;
+  color: #94a3b8;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-/* ============ View all button ============ */
+/* ============ Skeleton Loading ============ */
+.RestaurantList-skeletonCard {
+  padding: 10px;
+  border-radius: 22px;
+  background: #ffffff;
+  border: 1px solid #f1f5f9;
+}
+
+.RestaurantList-skeletonMedia {
+  aspect-ratio: 16 / 10;
+  border-radius: 16px;
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background-size: 200% 100%;
+  animation: RestaurantList-shimmer 1.4s infinite linear;
+}
+
+.RestaurantList-skeletonLine {
+  height: 14px;
+  border-radius: 8px;
+  margin-top: 14px;
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background-size: 200% 100%;
+  animation: RestaurantList-shimmer 1.4s infinite linear;
+}
+
+.RestaurantList-skeletonLine.is-title {
+  width: 68%;
+  height: 18px;
+}
+
+.RestaurantList-skeletonLine.is-sub {
+  width: 48%;
+  margin-top: 8px;
+}
+
+@keyframes RestaurantList-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ============ View all & Empty buttons ============ */
 .RestaurantList-more {
   display: flex;
   justify-content: center;
-  margin-top: 56px;
+  margin-top: 46px;
 }
 
 .RestaurantList-btn {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  height: 54px;
-  padding: 0 14px 0 30px;
+  height: 50px;
+  padding: 0 24px;
   font-family: inherit;
-  font-size: 1.02rem;
+  font-size: 0.98rem;
   font-weight: 600;
   color: var(--RestaurantList-white);
-  background: linear-gradient(180deg, var(--RestaurantList-orange-light) 0%, var(--RestaurantList-orange) 100%);
+  background: linear-gradient(135deg, var(--RestaurantList-orange-light) 0%, var(--RestaurantList-orange-dark) 100%);
   border: 0;
   border-radius: 50px;
   cursor: pointer;
-  box-shadow: 0 14px 28px rgba(255, 122, 0, 0.35);
-  transition: transform 0.3s ease, box-shadow 0.3s ease, filter 0.3s ease;
+  box-shadow: 0 12px 24px rgba(234, 88, 12, 0.28);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
 }
 
 .RestaurantList-btn:hover {
-  filter: brightness(1.05);
-  transform: translateY(-3px);
-  box-shadow: 0 20px 34px rgba(255, 122, 0, 0.42);
+  filter: brightness(1.04);
+  transform: translateY(-2px);
+  box-shadow: 0 16px 30px rgba(234, 88, 12, 0.36);
 }
 
-.RestaurantList-btn:active {
-  transform: translateY(0);
+.RestaurantList-btnSecondary {
+  display: inline-flex;
+  align-items: center;
+  height: 50px;
+  padding: 0 24px;
+  font-family: inherit;
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--RestaurantList-orange-dark);
+  background: #ffffff;
+  border: 1.5px solid #fed7aa;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.RestaurantList-btnSecondary:hover {
+  background: #fff7ed;
+  transform: translateY(-2px);
 }
 
 .RestaurantList-btn-icon {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 28px;
+  height: 28px;
   color: var(--RestaurantList-orange-dark);
   background: var(--RestaurantList-white);
   border-radius: 50%;
 }
 
 .RestaurantList-btn-icon .RestaurantList-chevron {
-  transition: transform 0.35s ease;
+  transition: transform 0.3s ease;
 }
 
 .RestaurantList-btn-icon-up .RestaurantList-chevron {
   transform: rotate(180deg);
-}
-
-/* the empty-state button has no icon */
-.RestaurantList-empty .RestaurantList-btn {
-  padding: 0 30px;
-  margin-top: 18px;
 }
 
 /* ============ Empty state ============ */
@@ -632,84 +779,78 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-top: 40px;
-  padding: 60px 20px;
+  margin-top: 28px;
+  padding: 56px 24px;
   text-align: center;
   background: var(--RestaurantList-peach);
-  border: 1px dashed #ffc590;
+  border: 1.5px dashed #fdba74;
   border-radius: 26px;
 }
 
-.RestaurantList-empty-emoji {
-  font-size: 3rem;
-}
-
 .RestaurantList-empty-title {
-  margin: 10px 0 0;
-  font-size: 1.4rem;
+  margin: 0;
+  font-size: 1.35rem;
   font-weight: 700;
+  color: #0f172a;
 }
 
 .RestaurantList-empty-text {
-  margin: 6px 0 0;
-  color: var(--RestaurantList-muted);
+  max-width: 480px;
+  margin: 8px 0 0;
+  color: #64748b;
+  line-height: 1.5;
+}
+
+.RestaurantList-emptyActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 22px;
 }
 
 /* ============ Responsive ============ */
-@media (max-width: 1279px) {
+@media (max-width: 1199px) {
   .RestaurantList-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 40px 30px;
   }
 }
 
 @media (max-width: 899px) {
   .RestaurantList {
-    padding: 44px 20px 70px;
+    padding: 18px 18px 60px;
+  }
+
+  .RestaurantList-heroBanner {
+    padding: 24px;
+  }
+
+  .RestaurantList-heroThumb {
+    width: 84px;
+    height: 84px;
   }
 
   .RestaurantList-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 34px 22px;
-  }
-
-  .RestaurantList-name {
-    font-size: 1.12rem;
+    gap: 20px;
   }
 }
 
-@media (max-width: 767px) {
-  .RestaurantList-search,
-  .RestaurantList-bar-stuck .RestaurantList-search {
-    order: -1;
+@media (max-width: 640px) {
+  .RestaurantList-heroBanner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .RestaurantList-search {
     width: 100%;
-    margin-left: 0;
-    padding: 0 16px;
-    border-width: 1.5px;
-    opacity: 1;
-  }
-}
-
-@media (max-width: 599px) {
-  .RestaurantList {
-    padding: 34px 16px 60px;
+    order: -1;
   }
 
-  .RestaurantList-sentinel {
-    margin-top: 10px;
+  .RestaurantList-grid {
+    grid-template-columns: 1fr;
   }
 
-  .RestaurantList-filters {
-    gap: 8px;
-  }
-
-  .RestaurantList-chip {
-    height: 40px;
-    padding: 0 14px;
-    font-size: 0.88rem;
-  }
-
-  /* dropdowns become a bottom sheet on phones */
   .RestaurantList-dropdown {
     position: fixed;
     top: auto;
@@ -719,29 +860,16 @@
     z-index: 70;
     max-height: 75vh;
     min-width: 0;
-    padding: 10px 16px calc(22px + env(safe-area-inset-bottom, 0px));
+    padding: 12px 16px calc(22px + env(safe-area-inset-bottom, 0px));
     overflow-y: auto;
     border: 0;
-    border-radius: 26px 26px 0 0;
-    box-shadow: 0 -20px 60px rgba(18, 20, 29, 0.28);
+    border-radius: 24px 24px 0 0;
+    box-shadow: 0 -20px 60px rgba(15, 23, 42, 0.25);
     transform: translateY(100%);
-    transform-origin: bottom center;
-    transition:
-      opacity 0.3s ease,
-      transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-      visibility 0s linear 0.45s;
   }
 
   .RestaurantList-dropdown[data-open='true'] {
     transform: none;
-    transition:
-      opacity 0.3s ease,
-      transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-      visibility 0s;
-  }
-
-  .RestaurantList-dropdown::before {
-    display: none;
   }
 
   .RestaurantList-grip {
@@ -749,20 +877,15 @@
     width: 44px;
     height: 5px;
     margin: 4px auto 12px;
-    background: #d9dbe4;
+    background: #cbd5e1;
     border-radius: 50px;
   }
 
   .RestaurantList-dropdown-title {
     display: block;
     margin: 0 0 8px 6px;
-    font-size: 1.15rem;
+    font-size: 1.1rem;
     font-weight: 700;
-  }
-
-  .RestaurantList-option {
-    padding: 15px 14px;
-    font-size: 1.02rem;
   }
 
   .RestaurantList-backdrop {
@@ -770,77 +893,15 @@
     inset: 0;
     z-index: 65;
     display: block;
-    background: rgba(18, 20, 29, 0.5);
+    background: rgba(15, 23, 42, 0.5);
     opacity: 0;
     visibility: hidden;
-    transition: opacity 0.35s ease, visibility 0s linear 0.35s;
+    transition: opacity 0.25s ease, visibility 0s linear 0.25s;
   }
 
   .RestaurantList-backdrop[data-open='true'] {
     opacity: 1;
     visibility: visible;
-    transition: opacity 0.35s ease, visibility 0s;
-  }
-
-  .RestaurantList-grid {
-    grid-template-columns: 1fr;
-    gap: 30px;
-    margin-top: 24px;
-  }
-
-  .RestaurantList-media {
-    aspect-ratio: 16 / 10;
-  }
-
-  .RestaurantList-info {
-    padding-left: 8px;
-  }
-
-  .RestaurantList-more {
-    margin-top: 40px;
-  }
-
-  .RestaurantList-btn {
-    width: 100%;
-    justify-content: space-between;
-    height: 52px;
-  }
-}
-
-/* touch screens: show the "View menu" pill, no sticky hover lift */
-@media (hover: none) {
-  .RestaurantList-card:hover {
-    transform: none;
-  }
-
-  .RestaurantList-view {
-    opacity: 1;
-    transform: none;
-  }
-
-  .RestaurantList-shade {
-    opacity: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .RestaurantList-item {
-    animation: none;
-  }
-
-  .RestaurantList-dropdown,
-  .RestaurantList-option,
-  .RestaurantList-search {
-    transition-duration: 0.01ms !important;
-    transition-delay: 0s !important;
-  }
-
-  .RestaurantList-card,
-  .RestaurantList-img,
-  .RestaurantList-fallback,
-  .RestaurantList-chip,
-  .RestaurantList-btn,
-  .RestaurantList-view {
-    transition-duration: 0.01ms !important;
+    transition: opacity 0.25s ease, visibility 0s;
   }
 }

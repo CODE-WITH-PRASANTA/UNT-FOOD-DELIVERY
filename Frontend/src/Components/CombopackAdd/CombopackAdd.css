@@ -1,0 +1,608 @@
+.ComboAdd {
+  padding: 24px;
+  max-width: 1140px;
+  margin: 0 auto;
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+.ComboAdd__toast {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  z-index: 1200;
+  padding: 12px 20px;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 14px;
+  color: #fff;
+  background: #16a34a;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+}
+
+.ComboAdd__toast--danger {
+  background: #dc2626;
+}
+
+.ComboAdd__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.ComboAdd__headerLeft {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.ComboAdd__icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #ff6b2c, #ff8f4c);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+}
+
+.ComboAdd__title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.ComboAdd__subtitle {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  color: #6b7280;
+}
+
+.ComboAdd__listBtn {
+  padding: 10px 18px;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  color: #374151;
+  font-weight: 600;
+  font-size: 13.5px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.ComboAdd__listBtn:hover {
+  border-color: #ff6b2c;
+  color: #ff6b2c;
+}
+
+.ComboAdd__card {
+  background: #fff;
+  border-radius: 16px;
+  border: 1px solid #e5e7eb;
+  padding: 28px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.ComboAdd__grid {
+  display: grid;
+  grid-template-columns: 310px 1fr;
+  gap: 28px;
+  align-items: start;
+}
+
+.ComboAdd__uploadBox {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ComboAdd__dropzone {
+  width: 100%;
+  min-height: 165px;
+  border: 2px dashed #d1d5db;
+  border-radius: 14px;
+  background: #f9fafb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.ComboAdd__dropzone:hover {
+  border-color: #ff6b2c;
+  background: #fff7f3;
+}
+
+.ComboAdd__dropPlaceholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 20px;
+  color: #6b7280;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.ComboAdd__dropPlaceholder small {
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+.ComboAdd__autoPreview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ComboAdd__autoLabel {
+  font-size: 12px;
+  font-weight: 600;
+  color: #6b7280;
+}
+
+.ComboAdd__gallery {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.ComboAdd__thumbItem {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid #e5e7eb;
+  background: #f3f4f6;
+}
+
+.ComboAdd__thumbItem img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ComboAdd__removeImg {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(17, 24, 39, 0.78);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.ComboAdd__removeImg:hover {
+  background: #dc2626;
+}
+
+.ComboAdd__fields {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.ComboAdd__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ComboAdd__label {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #374151;
+}
+
+.ComboAdd__label span {
+  color: #dc2626;
+}
+
+.ComboAdd__input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px solid #d1d5db;
+  font-size: 14px;
+  color: #111827;
+  outline: none;
+  font-family: inherit;
+  background: #fff;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ComboAdd__input:focus {
+  border-color: #ff6b2c;
+  box-shadow: 0 0 0 3px rgba(255, 107, 44, 0.12);
+}
+
+.ComboAdd__input.has-error,
+.ComboAdd__foodPicker.has-error {
+  border-color: #dc2626;
+}
+
+/* Selected Food Chips */
+.ComboAdd__selectedChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.ComboAdd__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px 5px 5px;
+  border-radius: 999px;
+  border: 1px solid #fed7aa;
+  background: #fff7ed;
+  font-size: 13px;
+  font-weight: 600;
+  color: #9a3412;
+}
+
+.ComboAdd__chip img,
+.ComboAdd__chipFallback {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #ff6b2c;
+  color: #fff;
+  font-size: 11px;
+}
+
+.ComboAdd__chipRemove {
+  border: none;
+  background: transparent;
+  color: #9a3412;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 2px;
+  border-radius: 50%;
+}
+
+.ComboAdd__chipRemove:hover {
+  background: rgba(220, 38, 38, 0.12);
+  color: #dc2626;
+}
+
+/* Dynamic Food Picker */
+.ComboAdd__foodPicker {
+  border: 1px solid #d1d5db;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.ComboAdd__foodSearchWrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid #e5e7eb;
+  color: #6b7280;
+  background: #f9fafb;
+}
+
+.ComboAdd__foodSearchInput {
+  border: none;
+  outline: none;
+  width: 100%;
+  font-size: 13.5px;
+  background: transparent;
+  color: #111827;
+}
+
+.ComboAdd__foodList {
+  max-height: 210px;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  padding: 10px;
+}
+
+.ComboAdd__foodEmpty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 18px;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.ComboAdd__foodOption {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s ease;
+}
+
+.ComboAdd__foodOption:hover {
+  border-color: #ff6b2c;
+  background: #fffaf7;
+}
+
+.ComboAdd__foodOption.is-selected {
+  border-color: #ff6b2c;
+  background: #fff7ed;
+}
+
+.ComboAdd__foodThumb {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #f3f4f6;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  color: #6b7280;
+}
+
+.ComboAdd__foodThumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ComboAdd__foodMeta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ComboAdd__foodMeta strong {
+  font-size: 13px;
+  font-weight: 600;
+  color: #111827;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ComboAdd__foodMeta small {
+  font-size: 11.5px;
+  color: #6b7280;
+}
+
+.ComboAdd__foodCheck {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  border: 1px solid #d1d5db;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #fff;
+}
+
+.ComboAdd__foodOption.is-selected .ComboAdd__foodCheck {
+  background: #ff6b2c;
+  border-color: #ff6b2c;
+}
+
+.ComboAdd__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.ComboAdd__pricePreview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+  background: #f9fafb;
+}
+
+.ComboAdd__pricePreview.has-discount {
+  border-color: #fed7aa;
+  background: #fff7ed;
+}
+
+.ComboAdd__priceMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ComboAdd__priceLabel {
+  font-size: 12px;
+  font-weight: 600;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.ComboAdd__priceValues {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ComboAdd__priceFinal {
+  font-size: 20px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.ComboAdd__priceOriginal {
+  font-size: 14px;
+  color: #9ca3af;
+}
+
+.ComboAdd__discountBadge {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #16a34a;
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.ComboAdd__priceSave {
+  font-size: 13px;
+  font-weight: 600;
+  color: #15803d;
+}
+
+.ComboAdd__toggleBox {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+  background: #f9fafb;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #374151;
+}
+
+.ComboAdd__switch {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  border-radius: 999px;
+  border: none;
+  background: #cbd5e1;
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.2s ease;
+  flex-shrink: 0;
+}
+
+.ComboAdd__switch span {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  transition: transform 0.2s ease;
+}
+
+.ComboAdd__switch.is-on {
+  background: #ff6b2c;
+}
+
+.ComboAdd__switch.is-on span {
+  transform: translateX(20px);
+}
+
+.ComboAdd__error {
+  font-size: 12.5px;
+  color: #dc2626;
+}
+
+.ComboAdd__priceBreakdown {
+  font-size: 12px;
+  color: #6b7280;
+  line-height: 1.4;
+}
+
+.ComboAdd__priceBreakdown strong {
+  color: #111827;
+}
+
+.ComboAdd__actions {
+  margin-top: 26px;
+  padding-top: 20px;
+  border-top: 1px solid #f3f4f6;
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.ComboAdd__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 22px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s ease;
+}
+
+.ComboAdd__btn--secondary {
+  background: #f3f4f6;
+  color: #374151;
+}
+
+.ComboAdd__btn--secondary:hover {
+  background: #e5e7eb;
+}
+
+.ComboAdd__btn--primary {
+  background: #ff6b2c;
+  color: #fff;
+}
+
+.ComboAdd__btn--primary:hover:not(:disabled) {
+  background: #e85a1d;
+}
+
+.ComboAdd__btn--primary:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+@media (max-width: 900px) {
+  .ComboAdd__grid {
+    grid-template-columns: 1fr;
+  }
+  .ComboAdd__row,
+  .ComboAdd__foodList {
+    grid-template-columns: 1fr;
+  }
+}

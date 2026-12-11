@@ -1,4 +1,11 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import {
+  getCartMap,
+  setCartMap,
+  addToCartStorage,
+  clearCartStorage,
+} from '../../utils/shopStorage'
 import './CartMain.css'
 
 /* ---------- Tiny inline icon set (no extra dependency needed) ---------- */
@@ -37,34 +44,13 @@ const Icon = ({ name, size = 18, filled = false, className = '' }) => (
   </svg>
 )
 
-/* ---------- Data ---------- */
-const INITIAL_ITEMS = [
-  {
-    id: 1, name: 'Margherita Pizza', rating: 4.6, reviews: '1.2k', desc: 'Classic cheese pizza with fresh basil.',
-    price: 239, mrp: 299, badge: '20% OFF', qty: 1, emoji: '🍕',
-    img: 'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=400&q=80',
-  },
-  {
-    id: 2, name: 'Cheese Burger', rating: 4.5, reviews: '980', desc: 'Juicy burger with melted cheese.',
-    price: 169, mrp: 199, badge: '15% OFF', qty: 1, emoji: '🍔',
-    img: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=400&q=80',
-  },
-  {
-    id: 3, name: 'French Fries', rating: 4.4, reviews: '720', desc: 'Crispy golden fries.',
-    price: 99, mrp: null, badge: null, qty: 1, emoji: '🍟',
-    img: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=400&q=80',
-  },
-  {
-    id: 4, name: 'Pasta Alfredo', rating: 4.6, reviews: '850', desc: 'Creamy white sauce pasta.',
-    price: 249, mrp: null, badge: null, qty: 1, emoji: '🍝',
-    img: 'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?auto=format&fit=crop&w=400&q=80',
-  },
-  {
-    id: 5, name: 'Cold Coffee', rating: 4.5, reviews: '671', desc: 'Chilled & refreshing coffee.',
-    price: 99, mrp: null, badge: null, qty: 1, emoji: '🥤',
-    img: 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=400&q=80',
-  },
-]
+const API_ORIGIN = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/api\/?$/, '')
+
+const resolveImageUrl = (img) => {
+  if (!img) return ''
+  if (img.startsWith('http') || img.startsWith('data:') || img.startsWith('blob:')) return img
+  return `${API_ORIGIN}${img.startsWith('/') ? '' : '/'}${img}`
+}
 
 const PROMOS = {
   FRESH10: { label: '10% off on items', calc: (sub) => Math.round(sub * 0.1) },
@@ -92,18 +78,196 @@ const Stars = ({ rating }) => (
   </span>
 )
 
+const loadRazorpayScript = () =>
+  new Promise((resolve) => {
+    if (window.Razorpay) return resolve(true)
+    const existing = document.querySelector('script[src="https://checkout.razorpay.com/v1/checkout.js"]')
+    if (existing) {
+      existing.addEventListener('load', () => resolve(true))
+      existing.addEventListener('error', () => resolve(false))
+      return
+    }
+    const script = document.createElement('script')
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js'
+    script.onload = () => resolve(true)
+    script.onerror = () => resolve(false)
+    document.body.appendChild(script)
+  })
+
 /* ---------- Component ---------- */
 const CartMain = ({ onCheckout }) => {
-  const [items, setItems] = useState(INITIAL_ITEMS)
+  const navigate = useNavigate()
+  const [cartMap, setLocalCartMap] = useState(() => getCartMap())
+  const [allFoods, setAllFoods] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [selectedLocation, setSelectedLocation] = useState(
+    () => localStorage.getItem('unt_selected_location') || 'Select Location'
+  )
+  const [deliveryAddress, setDeliveryAddress] = useState('')
+  const [editingAddress, setEditingAddress] = useState(false)
+  const [addressSavedMsg, setAddressSavedMsg] = useState('')
+  const [savedAddresses, setSavedAddresses] = useState([])
+  const [selectedAddressId, setSelectedAddressId] = useState('')
   const [couponInput, setCouponInput] = useState('')
   const [coupon, setCoupon] = useState(null) // { code, ...promo }
   const [couponMsg, setCouponMsg] = useState({ type: '', text: '' })
-  const [step, setStep] = useState(null) // null | 'form' | 'processing' | 'success'
-  const [form, setForm] = useState({ name: '', phone: '', address: '', payment: 'upi' })
-  const [errors, setErrors] = useState({})
+  const [step, setStep] = useState(null) // null | 'processing' | 'success'
+  const [checkoutLoading, setCheckoutLoading] = useState(false)
+  const [checkoutError, setCheckoutError] = useState('')
+  const [form, setForm] = useState({
+    name: '',
+    phone: '',
+    address: '',
+    payment: 'upi',
+  })
   const [orderInfo, setOrderInfo] = useState(null)
   const timerRef = useRef(null)
   const topRef = useRef(null)
+
+  useEffect(() => {
+    let active = true
+    setLoading(true)
+    fetch(`${import.meta.env.VITE_API_URL}/foods`)
+      .then((res) => res.json())
+      .then((json) => {
+        if (!active) return
+        const list = (Array.isArray(json.data) ? json.data : []).filter(
+          (f) => f.status === 'Active'
+        )
+        setAllFoods(list)
+      })
+      .catch(() => {
+        if (active) setAllFoods([])
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  useEffect(() => {
+    const sync = () => setLocalCartMap(getCartMap())
+    window.addEventListener('unt-cart-changed', sync)
+    window.addEventListener('storage', sync)
+    return () => {
+      window.removeEventListener('unt-cart-changed', sync)
+      window.removeEventListener('storage', sync)
+    }
+  }, [])
+
+  useEffect(() => {
+    let active = true
+    const hasSession = Boolean(
+      localStorage.getItem('account_session') ||
+        sessionStorage.getItem('account_session') ||
+        localStorage.getItem('unt_user_token') ||
+        sessionStorage.getItem('unt_user_token')
+    )
+    if (!hasSession) {
+      localStorage.removeItem('unt_delivery_address')
+      setSavedAddresses([])
+      setSelectedAddressId('')
+      setDeliveryAddress('')
+      return undefined
+    }
+
+    fetch(`${import.meta.env.VITE_API_URL}/saved-addresses`, { credentials: 'include' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (!active || !json?.success) return
+        const list = Array.isArray(json.data) ? json.data : []
+        setSavedAddresses(list)
+        if (list.length > 0) {
+          const def = list.find((a) => a.isDefault) || list[0]
+          const fullText = [def.address, def.city, def.pinCode].filter(Boolean).join(', ')
+          setSelectedAddressId(def._id)
+          setDeliveryAddress(fullText)
+          localStorage.setItem('unt_delivery_address', fullText)
+          setForm((prev) => ({
+            ...prev,
+            address: fullText,
+            name: prev.name || def.fullName || '',
+            phone: prev.phone || def.phone || '',
+          }))
+          setEditingAddress(false)
+        } else {
+          localStorage.removeItem('unt_delivery_address')
+          setSelectedAddressId('')
+          setDeliveryAddress('')
+          setForm((prev) => ({ ...prev, address: '' }))
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setSavedAddresses([])
+          setSelectedAddressId('')
+          setDeliveryAddress('')
+        }
+      })
+
+    return () => {
+      active = false
+    }
+  }, [])
+
+  useEffect(() => {
+    const syncLoc = (e) => {
+      const next = e?.detail || localStorage.getItem('unt_selected_location') || 'Select Location'
+      setSelectedLocation(next)
+    }
+    window.addEventListener('unt-location-changed', syncLoc)
+    window.addEventListener('storage', syncLoc)
+    return () => {
+      window.removeEventListener('unt-location-changed', syncLoc)
+      window.removeEventListener('storage', syncLoc)
+    }
+  }, [])
+
+  const selectSavedAddress = (addr) => {
+    const fullText = [addr.address, addr.city, addr.pinCode].filter(Boolean).join(', ')
+    setSelectedAddressId(addr._id)
+    setDeliveryAddress(fullText)
+    localStorage.setItem('unt_delivery_address', fullText)
+    setForm((prev) => ({
+      ...prev,
+      address: fullText,
+      name: addr.fullName || prev.name,
+      phone: addr.phone || prev.phone,
+    }))
+    setEditingAddress(false)
+    setAddressSavedMsg('')
+  }
+
+  const items = useMemo(() => {
+    if (!allFoods.length) return []
+    const byId = new Map(allFoods.map((f) => [f._id, f]))
+    return Object.entries(cartMap)
+      .map(([id, qty]) => {
+        const f = byId.get(id)
+        if (!f || qty <= 0) return null
+        const basePrice = Number(f.price || 0)
+        const disc = Number(f.discount || 0)
+        const finalPrice = disc > 0 ? Math.round(basePrice * (1 - disc / 100)) : basePrice
+        const rawImg = (Array.isArray(f.images) && f.images[0]) || f.image || ''
+        const restName = f.restaurant?.restaurantName || ''
+        return {
+          id: f._id,
+          name: f.name,
+          rating: Number(f.rating || 4.5),
+          reviews: f.reviews || '100+',
+          desc: f.description?.trim() || `${f.category || 'Dish'}${restName ? ` • ${restName}` : ''}`,
+          price: finalPrice,
+          mrp: disc > 0 ? basePrice : null,
+          badge: disc > 0 ? `${disc}% OFF` : null,
+          qty,
+          emoji: f.emoji || '🍽️',
+          img: resolveImageUrl(rawImg) || fallbackImage(f.emoji || '🍽️'),
+        }
+      })
+      .filter(Boolean)
+  }, [cartMap, allFoods])
 
   /* ----- totals ----- */
   const totals = useMemo(() => {
@@ -139,14 +303,23 @@ const CartMain = ({ onCheckout }) => {
   useEffect(() => () => clearTimeout(timerRef.current), [])
 
   /* ----- handlers ----- */
-  const changeQty = (id, delta) =>
-    setItems((prev) =>
-      prev.map((i) => (i.id === id ? { ...i, qty: Math.min(10, Math.max(1, i.qty + delta)) } : i))
-    )
+  const changeQty = (id, delta) => {
+    const currentQty = cartMap[id] || 0
+    if (currentQty + delta < 1) return
+    setLocalCartMap(addToCartStorage(id, delta))
+  }
 
-  const removeItem = (id) => setItems((prev) => prev.filter((i) => i.id !== id))
-  const clearAll = () => { setItems([]); setCoupon(null); setCouponMsg({ type: '', text: '' }) }
-  const restore = () => setItems(INITIAL_ITEMS)
+  const removeItem = (id) => {
+    const next = { ...cartMap }
+    delete next[id]
+    setLocalCartMap(setCartMap(next))
+  }
+
+  const clearAll = () => {
+    setLocalCartMap(clearCartStorage())
+    setCoupon(null)
+    setCouponMsg({ type: '', text: '' })
+  }
 
   const applyCoupon = () => {
     const code = couponInput.trim().toUpperCase()
@@ -162,77 +335,194 @@ const CartMain = ({ onCheckout }) => {
 
   const removeCoupon = () => { setCoupon(null); setCouponMsg({ type: '', text: '' }) }
 
-  const openCheckout = () => { if (items.length) setStep('form') }
+  const openCheckout = async () => {
+    if (!items.length || checkoutLoading) return
+    setCheckoutError('')
 
-  const validate = () => {
-    const e = {}
-    if (form.name.trim().length < 2) e.name = 'Enter your full name.'
-    if (!/^[6-9]\d{9}$/.test(form.phone)) e.phone = 'Enter a valid 10-digit mobile number.'
-    if (form.address.trim().length < 8) e.address = 'Enter your complete delivery address.'
-    setErrors(e)
-    return Object.keys(e).length === 0
-  }
-
-  const placeOrder = async (ev) => {
-    ev.preventDefault()
-    if (!validate()) return
-    setStep('processing')
+    let currentUser = null
     try {
-      const token =
-        localStorage.getItem('unt_user_token') || sessionStorage.getItem('unt_user_token')
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/orders`, {
+      const rawUser =
+        localStorage.getItem('account_session') || sessionStorage.getItem('account_session')
+      currentUser = rawUser ? JSON.parse(rawUser) : null
+    } catch {
+      currentUser = null
+    }
+    const token =
+      localStorage.getItem('unt_user_token') || sessionStorage.getItem('unt_user_token')
+
+    if (!currentUser && !token) {
+      navigate('/login')
+      return
+    }
+
+    const finalAddress = (deliveryAddress || form.address || '').trim()
+    if (!finalAddress) {
+      setCheckoutError('Please add or select a delivery address before proceeding to checkout.')
+      topRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      return
+    }
+
+    setCheckoutLoading(true)
+    try {
+      const loaded = await loadRazorpayScript()
+      if (!loaded || !window.Razorpay) {
+        throw new Error('Unable to load Razorpay payment gateway. Please check your internet connection.')
+      }
+
+      const createRes = await fetch(`${import.meta.env.VITE_API_URL}/orders/razorpay/create-order`, {
         method: 'POST',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
-        body: JSON.stringify({
-          customerName: form.name.trim(),
-          customerPhone: form.phone.trim(),
-          deliveryAddress: form.address.trim(),
-          paymentMethod: form.payment.toUpperCase(),
-          items: items.map(({ id, name, qty, price, img }) => ({
-            foodId: String(id),
-            name,
-            qty,
-            price,
-            image: img || '',
-          })),
-          subtotal: totals.subtotal,
-          discount: totals.discount,
-          deliveryFee: totals.delivery,
-          tax: totals.taxes,
-          totalAmount: totals.total,
-          couponCode: coupon?.code || '',
-        }),
+        body: JSON.stringify({ amount: totals.total }),
       })
-      const res = await response.json().catch(() => ({}))
-      if (!response.ok) throw new Error(res.message || 'Could not place order.')
-      const order = {
-        id: res.data?.orderNumber || res.data?._id || `FD${Date.now().toString().slice(-8)}`,
-        items: items.map(({ id, name, qty, price }) => ({ id, name, qty, price })),
-        customer: form,
-        totals,
-        coupon: coupon?.code || null,
+      const createData = await createRes.json().catch(() => ({}))
+      if (!createRes.ok || !createData.success || !createData.razorpayOrder?.id) {
+        throw new Error(createData.message || 'Could not initiate Razorpay order.')
       }
-      setOrderInfo(order)
-      setStep('success')
-      if (typeof onCheckout === 'function') onCheckout(order)
+
+      const customerName =
+        (selectedSavedObj?.fullName || form.name || currentUser?.name || 'Customer').trim()
+      const customerPhone =
+        (selectedSavedObj?.phone || form.phone || currentUser?.phone || '').trim()
+      const customerEmail = (currentUser?.email || '').trim()
+
+      const options = {
+        key: createData.keyId,
+        amount: createData.razorpayOrder.amount,
+        currency: createData.razorpayOrder.currency || 'INR',
+        name: 'UNT Food Delivery',
+        description: `Order payment (${totals.count} ${totals.count === 1 ? 'item' : 'items'})`,
+        order_id: createData.razorpayOrder.id,
+        prefill: {
+          name: customerName,
+          email: customerEmail,
+          contact: customerPhone,
+        },
+        theme: {
+          color: '#ff6a00',
+        },
+        modal: {
+          ondismiss: () => {
+            setCheckoutLoading(false)
+            setCheckoutError('Payment was cancelled. You can try again anytime.')
+          },
+        },
+        handler: async (rzpResponse) => {
+          setStep('processing')
+          setCheckoutError('')
+          try {
+            const verifyRes = await fetch(`${import.meta.env.VITE_API_URL}/orders/razorpay/verify`, {
+              method: 'POST',
+              credentials: 'include',
+              headers: {
+                'Content-Type': 'application/json',
+                ...(token ? { Authorization: `Bearer ${token}` } : {}),
+              },
+              body: JSON.stringify({
+                razorpay_order_id: rzpResponse.razorpay_order_id,
+                razorpay_payment_id: rzpResponse.razorpay_payment_id,
+                razorpay_signature: rzpResponse.razorpay_signature,
+                customerName,
+                customerEmail,
+                customerPhone,
+                deliveryAddress: finalAddress,
+                items: items.map(({ id, name, qty, price, img }) => ({
+                  foodId: String(id),
+                  name,
+                  qty,
+                  price,
+                  image: img || '',
+                })),
+                subtotal: totals.subtotal,
+                discount: totals.discount,
+                deliveryFee: totals.delivery,
+                tax: totals.taxes,
+                totalAmount: totals.total,
+                couponCode: coupon?.code || '',
+              }),
+            })
+            const verifyData = await verifyRes.json().catch(() => ({}))
+            if (!verifyRes.ok || !verifyData.success) {
+              throw new Error(verifyData.message || 'Payment verification failed.')
+            }
+
+            const order = {
+              id: verifyData.data?.orderNumber || verifyData.data?._id,
+              paymentId: rzpResponse.razorpay_payment_id,
+              totals,
+            }
+            setLocalCartMap(clearCartStorage())
+            setCoupon(null)
+            setCouponMsg({ type: '', text: '' })
+            setOrderInfo(order)
+            setStep('success')
+            if (typeof onCheckout === 'function') onCheckout(order)
+          } catch (verifyErr) {
+            setStep(null)
+            setCheckoutError(verifyErr.message || 'Payment verification failed. Please contact support.')
+          } finally {
+            setCheckoutLoading(false)
+          }
+        },
+      }
+
+      const rzp = new window.Razorpay(options)
+      rzp.on('payment.failed', async (resp) => {
+        setCheckoutLoading(false)
+        setStep(null)
+        setCheckoutError(resp?.error?.description || 'Payment failed. You can retry payment from My Orders.')
+        try {
+          await fetch(`${import.meta.env.VITE_API_URL}/orders/razorpay/failed`, {
+            method: 'POST',
+            credentials: 'include',
+            headers: {
+              'Content-Type': 'application/json',
+              ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            },
+            body: JSON.stringify({
+              razorpay_order_id: createData.razorpayOrder.id,
+              customerName,
+              customerEmail,
+              customerPhone,
+              deliveryAddress: finalAddress,
+              items: items.map(({ id, name, qty, price, img }) => ({
+                foodId: String(id),
+                name,
+                qty,
+                price,
+                image: img || '',
+              })),
+              subtotal: totals.subtotal,
+              discount: totals.discount,
+              deliveryFee: totals.delivery,
+              tax: totals.taxes,
+              totalAmount: totals.total,
+              couponCode: coupon?.code || '',
+            }),
+          })
+        } catch {
+          // ignore logging error
+        }
+      })
+      rzp.open()
     } catch (err) {
-      setErrors({ address: err.message || 'Could not place order. Please try again.' })
-      setStep('form')
+      setCheckoutLoading(false)
+      setCheckoutError(err.message || 'Could not start checkout. Please try again.')
     }
   }
 
   const finish = () => {
     setStep(null)
-    setItems([])
-    setCoupon(null)
-    setCouponMsg({ type: '', text: '' })
-    setForm({ name: '', phone: '', address: '', payment: 'upi' })
+    navigate('/my-orders')
   }
 
-  const scrollTop = () => topRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  const selectedSavedObj = useMemo(
+    () => savedAddresses.find((a) => a._id === selectedAddressId) || null,
+    [savedAddresses, selectedAddressId]
+  )
 
   /* ---------- render ---------- */
   return (
@@ -240,6 +530,98 @@ const CartMain = ({ onCheckout }) => {
       <div className="CartMain-layout">
         {/* ===== Cart list ===== */}
         <div className="CartMain-cart">
+          <div className="CartMain-addressBox">
+            <div className="CartMain-addressHeader">
+              <div className="CartMain-addressTitleWrap">
+                <span className="CartMain-addressTitle">Delivery Address</span>
+                {selectedSavedObj && !editingAddress && (
+                  <span className="CartMain-addressBadge">{selectedSavedObj.label || 'Home'}</span>
+                )}
+              </div>
+              <div className="CartMain-addressHeadActions">
+                {editingAddress && (
+                  <Link to="/saved-address" className="CartMain-addrManageLink">
+                    + Add or Manage Saved Addresses
+                  </Link>
+                )}
+                {editingAddress && deliveryAddress && (
+                  <button
+                    type="button"
+                    className="CartMain-addressCancelBtn"
+                    onClick={() => setEditingAddress(false)}
+                  >
+                    Cancel
+                  </button>
+                )}
+                {!editingAddress && savedAddresses.length > 0 && (
+                  <button
+                    type="button"
+                    className="CartMain-addressChangeBtn"
+                    onClick={() => {
+                      setEditingAddress(true)
+                      setAddressSavedMsg('')
+                    }}
+                  >
+                    Change
+                  </button>
+                )}
+                {!editingAddress && savedAddresses.length === 0 && (
+                  <Link to="/saved-address" className="CartMain-addrManageLink">
+                    + Add Saved Address
+                  </Link>
+                )}
+              </div>
+            </div>
+
+            {editingAddress ? (
+              <div className="CartMain-addressPicker">
+                {savedAddresses.length > 0 ? (
+                  <div className="CartMain-addrList">
+                    {savedAddresses.map((addr) => {
+                      const isSelected = addr._id === selectedAddressId
+                      return (
+                        <button
+                          key={addr._id}
+                          type="button"
+                          className={`CartMain-addrCard ${isSelected ? 'is-selected' : ''}`}
+                          onClick={() => selectSavedAddress(addr)}
+                        >
+                          <div className="CartMain-addrTop">
+                            <span className="CartMain-addrLabel">{addr.label || 'Home'}</span>
+                            {addr.isDefault && <span className="CartMain-addrDef">Default</span>}
+                          </div>
+                          {addr.fullName && <strong className="CartMain-addrName">{addr.fullName}</strong>}
+                          <p className="CartMain-addrText">
+                            {[addr.address, addr.city, addr.pinCode].filter(Boolean).join(', ')}
+                          </p>
+                          {addr.phone && <span className="CartMain-addrPhone">{addr.phone}</span>}
+                        </button>
+                      )
+                    })}
+                  </div>
+                ) : (
+                  <p className="CartMain-addressMeta">No saved addresses found yet.</p>
+                )}
+              </div>
+            ) : deliveryAddress ? (
+              <div>
+                <p className="CartMain-addressSaved">{deliveryAddress}</p>
+                {selectedSavedObj?.phone && (
+                  <p className="CartMain-addressMeta">
+                    {selectedSavedObj.fullName ? `${selectedSavedObj.fullName} • ` : ''}
+                    {selectedSavedObj.phone}
+                  </p>
+                )}
+              </div>
+            ) : (
+              <p className="CartMain-addressMeta">No saved address added yet.</p>
+            )}
+
+            {addressSavedMsg && (
+              <p className="CartMain-addressMsg">{addressSavedMsg}</p>
+            )}
+          </div>
+
           <header className="CartMain-cart-header">
             <h2 className="CartMain-title">
               <Icon name="cart" size={26} className="CartMain-title-icon" />
@@ -252,14 +634,18 @@ const CartMain = ({ onCheckout }) => {
             )}
           </header>
 
-          {items.length === 0 ? (
+          {loading ? (
+            <div className="CartMain-empty">
+              <h3>Loading your cart...</h3>
+            </div>
+          ) : items.length === 0 ? (
             <div className="CartMain-empty">
               <div className="CartMain-empty-emoji">🛒</div>
               <h3>Your cart is empty</h3>
-              <p>Add some delicious food to get started.</p>
-              <button type="button" className="CartMain-btn-primary" onClick={restore}>
-                Add Items Back
-              </button>
+              <p>Add some delicious food from our menu or wishlist to get started.</p>
+              <Link to="/" className="CartMain-btn-primary" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>
+                Browse Menu
+              </Link>
             </div>
           ) : (
             <ul className="CartMain-list">
@@ -341,9 +727,15 @@ const CartMain = ({ onCheckout }) => {
               <strong>{money(totals.total)}</strong>
             </div>
 
-            <button type="button" className="CartMain-checkout" onClick={openCheckout} disabled={!items.length}>
-              <Icon name="lock" size={18} /> Proceed to Checkout <Icon name="arrow" size={18} />
+            <button type="button" className="CartMain-checkout" onClick={openCheckout} disabled={!items.length || checkoutLoading}>
+              <Icon name="lock" size={18} /> {checkoutLoading ? 'Opening Razorpay...' : 'Proceed to Checkout'} <Icon name="arrow" size={18} />
             </button>
+
+            {checkoutError && (
+              <p className="CartMain-promo-msg CartMain-promo-msg-error" role="alert" style={{ marginTop: '10px' }}>
+                {checkoutError}
+              </p>
+            )}
 
             <div className="CartMain-secure">
               <span className="CartMain-secure-icon"><Icon name="shield" size={26} /></span>
@@ -383,82 +775,14 @@ const CartMain = ({ onCheckout }) => {
         </aside>
       </div>
 
-      {/* ===== Delivery banner ===== */}
-      <div className="CartMain-banner">
-        <div className="CartMain-banner-left">
-          <span className="CartMain-banner-icon"><Icon name="truck" size={44} /></span>
-          <div>
-            <h3 className="CartMain-banner-title">Fast &amp; Fresh <span>Delivery</span></h3>
-            <p className="CartMain-banner-text">Get your favorite food delivered at your doorstep!</p>
-          </div>
-        </div>
-        <div className="CartMain-banner-time">
-          <span className="CartMain-banner-clock"><Icon name="clock" size={34} /></span>
-          <div>
-            <strong>30-45 Min</strong>
-            <small>Delivery Time</small>
-          </div>
-        </div>
-        <button type="button" className="CartMain-banner-btn" onClick={scrollTop}>
-          Order Now <Icon name="arrow" size={18} />
-        </button>
-      </div>
-
-      {/* ===== Checkout modal ===== */}
+      {/* ===== Payment Processing / Success modal ===== */}
       {step && (
         <div className="CartMain-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget && step !== 'processing') setStep(null) }}>
-          <div className="CartMain-modal" role="dialog" aria-modal="true" aria-label="Checkout">
-            {step === 'form' && (
-              <form onSubmit={placeOrder} noValidate>
-                <div className="CartMain-modal-head">
-                  <h3>Delivery &amp; Payment</h3>
-                  <button type="button" className="CartMain-modal-close" onClick={() => setStep(null)} aria-label="Close">
-                    <Icon name="close" size={18} />
-                  </button>
-                </div>
-
-                <label className="CartMain-field">
-                  <span>Full Name</span>
-                  <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="John Doe" />
-                  {errors.name && <em>{errors.name}</em>}
-                </label>
-                <label className="CartMain-field">
-                  <span>Mobile Number</span>
-                  <input
-                    value={form.phone}
-                    inputMode="numeric"
-                    maxLength={10}
-                    onChange={(e) => setForm({ ...form, phone: e.target.value.replace(/\D/g, '') })}
-                    placeholder="10-digit mobile number"
-                  />
-                  {errors.phone && <em>{errors.phone}</em>}
-                </label>
-                <label className="CartMain-field">
-                  <span>Delivery Address</span>
-                  <textarea rows={3} value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} placeholder="House no, street, city, pincode" />
-                  {errors.address && <em>{errors.address}</em>}
-                </label>
-
-                <fieldset className="CartMain-pay">
-                  <legend>Payment Method</legend>
-                  {[['upi', 'UPI'], ['card', 'Credit / Debit Card'], ['cod', 'Cash on Delivery']].map(([val, label]) => (
-                    <label key={val} className={`CartMain-pay-option ${form.payment === val ? 'is-active' : ''}`}>
-                      <input type="radio" name="payment" value={val} checked={form.payment === val} onChange={() => setForm({ ...form, payment: val })} />
-                      {label}
-                    </label>
-                  ))}
-                </fieldset>
-
-                <button type="submit" className="CartMain-btn-primary CartMain-btn-block">
-                  Pay {money(totals.total)}
-                </button>
-              </form>
-            )}
-
+          <div className="CartMain-modal" role="dialog" aria-modal="true" aria-label="Order status">
             {step === 'processing' && (
               <div className="CartMain-state">
                 <div className="CartMain-spinner" />
-                <h3>Processing your order…</h3>
+                <h3>Verifying your payment…</h3>
                 <p>Please don&apos;t close this window.</p>
               </div>
             )}
@@ -468,10 +792,11 @@ const CartMain = ({ onCheckout }) => {
                 <div className="CartMain-success-icon"><Icon name="check" size={38} /></div>
                 <h3>Order placed successfully!</h3>
                 <p>Order ID <strong>{orderInfo.id}</strong></p>
+                {orderInfo.paymentId && <p>Payment ID <strong>{orderInfo.paymentId}</strong></p>}
                 <p>Amount paid <strong>{money(orderInfo.totals.total)}</strong></p>
                 <p>Estimated delivery in <strong>30-45 min</strong></p>
                 <button type="button" className="CartMain-btn-primary CartMain-btn-block" onClick={finish}>
-                  Done
+                  View My Orders
                 </button>
               </div>
             )}

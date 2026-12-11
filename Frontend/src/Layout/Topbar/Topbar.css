@@ -694,3 +694,184 @@ button.Topbar-dropdown-item {
     animation: none;
   }
 }
+
+/* ---------- Profile & Password Modals ---------- */
+.Topbar-modalOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.Topbar-modal {
+  width: 100%;
+  max-width: 440px;
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
+  border: 1px solid #f1f5f9;
+}
+
+.Topbar-modalHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.Topbar-modalTitleWrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.Topbar-modalTitleWrap h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--tb-navy);
+}
+
+.Topbar-modalIcon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #ff6b2c, #ff8f4c);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.Topbar-modalClose {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #64748b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.Topbar-modalClose:hover {
+  color: #0f172a;
+  background: #f8fafc;
+}
+
+.Topbar-modalMsg {
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+
+.Topbar-modalMsg.is-success {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.Topbar-modalMsg.is-error {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.Topbar-modalForm {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.Topbar-modalField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.Topbar-modalField label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.Topbar-modalField input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  font-size: 14px;
+  color: #0f172a;
+  outline: none;
+}
+
+.Topbar-modalField input:focus {
+  border-color: var(--tb-orange);
+  box-shadow: 0 0 0 3px rgba(242, 100, 10, 0.12);
+}
+
+.Topbar-modalField input:disabled {
+  background: #f8fafc;
+  color: #64748b;
+}
+
+.Topbar-modalPwWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.Topbar-modalPwWrap input {
+  padding-right: 40px;
+}
+
+.Topbar-modalPwWrap button {
+  position: absolute;
+  right: 10px;
+  border: none;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+}
+
+.Topbar-modalActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.Topbar-modalBtn {
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+}
+
+.Topbar-modalBtn.is-ghost {
+  background: #f1f5f9;
+  color: #334155;
+}
+
+.Topbar-modalBtn.is-primary {
+  background: linear-gradient(135deg, #ff6b2c, #f97316);
+  color: #ffffff;
+}
+
+.Topbar-modalBtn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}

@@ -1,146 +1,406 @@
-import React, { useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { getWishlistIds, toggleWishlistId, addToCartStorage } from '../../utils/shopStorage'
 import './DeliciousDetails.css'
-import mainImg from '../../assets/delicious-1.png'
-import related1 from '../../assets/delicious-2.png'
-import related2 from '../../assets/delicious-3.png'
-import related3 from '../../assets/delicious-5.png'
-import related4 from '../../assets/delicious-7.png'
 
-const product = {
-  name: 'Beef Burger',
-  price: 199,
-  oldPrice: 249,
-  summary:
-    'These are the ultimate steakhouse burgers. They are packed with flavor and reliably juicy, even when cooked to well-done.',
-  categories: ['Burgers', 'Happy Meal'],
-  tags: ['Burgers', 'Chicken', 'Food'],
+const API_ORIGIN = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/api\/?$/, '')
+
+const resolveImageUrl = (img) => {
+  if (!img) return ''
+  if (img.startsWith('http') || img.startsWith('data:') || img.startsWith('blob:')) return img
+  return `${API_ORIGIN}${img.startsWith('/') ? '' : '/'}${img}`
 }
 
-const tabs = [
-  {
-    label: 'Description',
-    text: 'A thick, seared beef patty in a soft toasted bun, layered with fresh greens, creamy sauce, peppers and a smoky glaze. Made to order and served hot.',
-  },
-  { label: 'Reviews (0)', text: 'There are no reviews yet. Order this burger and be the first to review it.' },
-  { label: 'Location', text: 'Select your location to see delivery availability.' },
-  { label: 'More Offers', text: 'There are no other offers for this item right now.' },
-  { label: 'Store Policies', text: 'Item will be shipped in 1-2 business days.' },
-  { label: 'Inquiries', text: 'Have a question about this item? Use the Ask a Question button above.' },
-]
+const toSlug = (text = '') =>
+  String(text)
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '')
 
-const related = [
-  { id: 1, name: 'Dancing Fajita', category: 'Specialities', price: 349, image: related1 },
-  { id: 2, name: 'Chicken Zone', category: 'Calzone', price: 299, image: related2 },
-  { id: 3, name: 'Lunch cum Hi-Tea Buffet', category: 'Hi Tea', price: 599, image: related3 },
-  { id: 4, name: 'Chicken Tikka Burger', category: 'Burgers', price: 179, image: related4 },
-]
-
-const money = (value) => `₹${value.toLocaleString('en-IN')}`
-
-const highlights = [
-  { title: 'The patty', text: 'Seasoned and seared for a crisp, brown crust and a juicy centre.' },
-  { title: 'The bun', text: 'Soft and lightly toasted, so it holds the sauce without turning soggy.' },
-  { title: 'The toppings', text: 'Crunchy greens, red peppers, creamy sauce and a smoky glaze.' },
-  { title: 'Best with', text: 'Hot, salted fries and a chilled drink.' },
-]
+const money = (value) => `₹${Number(value || 0).toLocaleString('en-IN')}`
 
 const DeliciousDetails = () => {
+  const { categorySlug, foodSlug } = useParams()
+  const [searchParams] = useSearchParams()
+  const idParam = searchParams.get('id') || ''
+
+  const [allFoods, setAllFoods] = useState([])
+  const [loading, setLoading] = useState(true)
   const [quantity, setQuantity] = useState(1)
   const [activeTab, setActiveTab] = useState(0)
-  const [zoomed, setZoomed] = useState(false)
+  const [activeImageIdx, setActiveImageIdx] = useState(0)
+  const [wishlistIds, setWishlistIds] = useState(() => getWishlistIds())
   const [message, setMessage] = useState('')
+  const [addedCount, setAddedCount] = useState(0)
+
+  useEffect(() => {
+    let active = true
+    setLoading(true)
+    setActiveImageIdx(0)
+    setQuantity(1)
+    setMessage('')
+    setAddedCount(0)
+
+    fetch(`${import.meta.env.VITE_API_URL}/foods`)
+      .then((res) => res.json())
+      .then((json) => {
+        if (!active) return
+        const list = (Array.isArray(json.data) ? json.data : []).filter(
+          (f) => f.status === 'Active'
+        )
+        setAllFoods(list)
+      })
+      .catch(() => {
+        if (active) setAllFoods([])
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [categorySlug, foodSlug, idParam])
+
+  useEffect(() => {
+    if (!message) return undefined
+    const timer = setTimeout(() => setMessage(''), 2800)
+    return () => clearTimeout(timer)
+  }, [message])
+
+  const food = useMemo(() => {
+    if (!allFoods.length) return null
+    if (idParam) {
+      const byId = allFoods.find((f) => f._id === idParam)
+      if (byId) return byId
+    }
+    if (foodSlug) {
+      const exact = allFoods.find(
+        (f) =>
+          toSlug(f.name) === foodSlug &&
+          (!categorySlug || toSlug(f.category || 'food') === categorySlug)
+      )
+      if (exact) return exact
+      const byName = allFoods.find((f) => toSlug(f.name) === foodSlug)
+      if (byName) return byName
+    }
+    return allFoods[0]
+  }, [allFoods, categorySlug, foodSlug, idParam])
+
+  const wishlisted = Boolean(food?._id && wishlistIds.includes(food._id))
+
+  const toggleWishlistItem = (targetFood) => {
+    const id = targetFood?._id || targetFood?.id
+    const name = targetFood?.name || 'Item'
+    if (!id) return
+    const { ids, added } = toggleWishlistId(id)
+    setWishlistIds(ids)
+    setMessage(added ? `${name} added to wishlist` : `${name} removed from wishlist`)
+  }
+
+  const images = useMemo(() => {
+    if (!food) return []
+    const rawList =
+      Array.isArray(food.images) && food.images.length > 0
+        ? food.images
+        : food.image
+        ? [food.image]
+        : []
+    return rawList.map(resolveImageUrl).filter(Boolean)
+  }, [food])
+
+  const related = useMemo(() => {
+    if (!food) return []
+    const others = allFoods.filter((f) => f._id !== food._id)
+    const sameCat = others.filter(
+      (f) => toSlug(f.category || '') === toSlug(food.category || '')
+    )
+    const diffCat = others.filter(
+      (f) => toSlug(f.category || '') !== toSlug(food.category || '')
+    )
+    return [...sameCat, ...diffCat].slice(0, 4).map((f) => {
+      const finalPrice =
+        f.discount > 0
+          ? Math.round(f.price * (1 - f.discount / 100))
+          : Number(f.price || 0)
+      const cSlug = toSlug(f.category || 'food')
+      const fSlug = toSlug(f.name || f._id)
+      return {
+        id: f._id,
+        name: f.name,
+        category: f.category || 'Special',
+        price: finalPrice,
+        discount: Number(f.discount || 0),
+        isVeg: f.isVeg !== false,
+        restaurantName: f.restaurant?.restaurantName || '',
+        image: resolveImageUrl((Array.isArray(f.images) && f.images[0]) || f.image),
+        url: `/${cSlug}/${fSlug}`,
+      }
+    })
+  }, [allFoods, food])
 
   const changeQuantity = (step) => setQuantity((q) => Math.max(1, q + step))
 
-  // Connect these messages to your cart logic
-  const addToCart = (name, count) => setMessage(`${count} × ${name} added to cart`)
+  const addToCart = (name, count) => {
+    if (food?._id) addToCartStorage(food._id, count)
+    setAddedCount((c) => c + count)
+    setMessage(`${count} × ${name} added to cart`)
+  }
+
+  if (loading) {
+    return (
+      <section className="DeliciousDetails">
+        <div className="DeliciousDetails-container">
+          <div className="DeliciousDetails-skeletonHero">
+            <div className="DeliciousDetails-skeletonBox is-media" />
+            <div className="DeliciousDetails-skeletonInfo">
+              <div className="DeliciousDetails-skeletonLine is-sm" />
+              <div className="DeliciousDetails-skeletonLine is-lg" />
+              <div className="DeliciousDetails-skeletonLine is-md" />
+              <div className="DeliciousDetails-skeletonLine is-btn" />
+            </div>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  if (!food) {
+    return (
+      <section className="DeliciousDetails">
+        <div className="DeliciousDetails-container">
+          <div className="DeliciousDetails-empty">
+            <h2>Dish Not Found</h2>
+            <p>This dish may no longer be available or has been moved.</p>
+            <Link to="/" className="DeliciousDetails-cart DeliciousDetails-emptyBtn">
+              Back to Home
+            </Link>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  const basePrice = Number(food.price || 0)
+  const discountPct = Number(food.discount || 0)
+  const finalPrice = discountPct > 0 ? Math.round(basePrice * (1 - discountPct / 100)) : basePrice
+  const savings = Math.max(0, basePrice - finalPrice)
+  const restName = food.restaurant?.restaurantName || 'Partner Kitchen'
+  const restCity = food.restaurant?.city || ''
+  const restSlug = toSlug(restName)
+  const catName = food.category || 'Food'
+  const mainImg = images[activeImageIdx] || images[0] || ''
+
+  const tabs = [
+    {
+      label: 'Description',
+      text:
+        food.description?.trim() ||
+        `${food.name} is freshly prepared to order by ${restName}${restCity ? ` in ${restCity}` : ''}, crafted with authentic spices and quality ingredients for maximum flavour.`,
+    },
+    {
+      label: 'Restaurant & Location',
+      text: `Prepared fresh at ${restName}${restCity ? ` (${restCity})` : ''}. Carefully packed to stay hot and fresh until doorstep delivery.`,
+    },
+    {
+      label: 'Offers & Savings',
+      text:
+        discountPct > 0
+          ? `Special ${discountPct}% OFF applied on ${food.name}! You save ${money(savings)} per serving (${money(savings * quantity)} on ${quantity} ${quantity === 1 ? 'item' : 'items'}).`
+          : `Freshly priced directly from ${restName} with zero hidden markups.`,
+    },
+  ]
+
+  const highlights = [
+    { title: 'Prepared By', text: restCity ? `${restName} • ${restCity}` : restName },
+    { title: 'Category', text: catName },
+    { title: 'Dietary Preference', text: food.isVeg !== false ? 'Pure Vegetarian' : 'Non-Vegetarian' },
+    { title: 'Rating & Availability', text: `★ ${food.rating || 4.5} • ${food.stock > 0 ? `${food.stock} servings ready` : 'Made fresh to order'}` },
+  ]
 
   return (
     <section className="DeliciousDetails">
       <div className="DeliciousDetails-container">
+        <nav className="DeliciousDetails-breadcrumb" aria-label="Breadcrumb">
+          <Link to="/">Home</Link>
+          <span aria-hidden="true">/</span>
+          <Link to={`/restaurant-list?category=${encodeURIComponent(catName)}`}>{catName}</Link>
+          <span aria-hidden="true">/</span>
+          <span>{food.name}</span>
+        </nav>
+
         <div className="DeliciousDetails-top">
+          {/* Left: Gallery */}
           <div className="DeliciousDetails-media">
-            <span className="DeliciousDetails-sale">Sale!</span>
+            {discountPct > 0 && (
+              <span className="DeliciousDetails-sale">{discountPct}% OFF</span>
+            )}
             <button
               type="button"
-              className="DeliciousDetails-zoom"
-              onClick={() => setZoomed(!zoomed)}
-              aria-label={zoomed ? 'Zoom out' : 'Zoom in'}
-              aria-pressed={zoomed}
+              className={`DeliciousDetails-wishlist ${wishlisted ? 'is-active' : ''}`}
+              onClick={() => toggleWishlistItem(food)}
+              aria-label={wishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
+              aria-pressed={wishlisted}
+              title={wishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
             >
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.2">
-                <circle cx="10" cy="10" r="6.5" />
-                <path d="M15 15l6 6" />
+              <svg viewBox="0 0 24 24" width="20" height="20" fill={wishlisted ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
               </svg>
             </button>
+
             <div className="DeliciousDetails-frame">
-              <img
-                src={mainImg}
-                alt={product.name}
-                className={`DeliciousDetails-image ${zoomed ? 'DeliciousDetails-imageZoomed' : ''}`}
-              />
+              {mainImg ? (
+                <img
+                  src={mainImg}
+                  alt={food.name}
+                  className="DeliciousDetails-image"
+                />
+              ) : (
+                <div className="DeliciousDetails-fallback">
+                  {(food.name || 'F').charAt(0).toUpperCase()}
+                </div>
+              )}
             </div>
+
+            {images.length > 1 && (
+              <div className="DeliciousDetails-thumbs">
+                {images.map((img, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => setActiveImageIdx(idx)}
+                    className={`DeliciousDetails-thumb ${idx === activeImageIdx ? 'is-active' : ''}`}
+                    aria-label={`View image ${idx + 1}`}
+                  >
+                    <img src={img} alt={`${food.name} ${idx + 1}`} />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
+          {/* Right: Info & Order Panel */}
           <div className="DeliciousDetails-info">
-            <h1 className="DeliciousDetails-title">{product.name}</h1>
-            <div className="DeliciousDetails-prices">
-              <span className="DeliciousDetails-price">{money(product.price)}</span>
-              <del className="DeliciousDetails-oldPrice">{money(product.oldPrice)}</del>
+            <div className="DeliciousDetails-tags">
+              <span className={`DeliciousDetails-vegBadge ${food.isVeg !== false ? 'is-veg' : 'is-nonveg'}`}>
+                <span className="DeliciousDetails-vegDot" />
+                {food.isVeg !== false ? 'Pure Veg' : 'Non-Veg'}
+              </span>
+              <Link
+                to={`/restaurant-list?category=${encodeURIComponent(catName)}`}
+                className="DeliciousDetails-catPill"
+              >
+                {catName}
+              </Link>
+              <span className="DeliciousDetails-ratingPill">★ {food.rating || 4.5}</span>
             </div>
-            <p className="DeliciousDetails-summary">{product.summary}</p>
-            <span className="DeliciousDetails-saving">You save {money(product.oldPrice - product.price)}</span>
+
+            <h1 className="DeliciousDetails-title">{food.name}</h1>
+
+            <p className="DeliciousDetails-restaurantLine">
+              Prepared by{' '}
+              <Link to={`/${restSlug}`} className="DeliciousDetails-restLink">
+                {restName}
+              </Link>
+              {restCity && <span className="DeliciousDetails-city"> • {restCity}</span>}
+            </p>
+
+            <div className="DeliciousDetails-priceBox">
+              <div className="DeliciousDetails-prices">
+                <span className="DeliciousDetails-price">{money(finalPrice)}</span>
+                {savings > 0 && (
+                  <del className="DeliciousDetails-oldPrice">{money(basePrice)}</del>
+                )}
+              </div>
+              {savings > 0 && (
+                <span className="DeliciousDetails-saving">
+                  You save {money(savings)} ({discountPct}% OFF)
+                </span>
+              )}
+            </div>
+
+            <p className="DeliciousDetails-summary">
+              {food.description?.trim() ||
+                `Freshly prepared ${food.name} from ${restName}${restCity ? `, ${restCity}` : ''}.`}
+            </p>
 
             <div className="DeliciousDetails-actions">
               <div className="DeliciousDetails-quantity">
-                <button type="button" className="DeliciousDetails-step" onClick={() => changeQuantity(-1)} aria-label="Decrease quantity">−</button>
+                <button
+                  type="button"
+                  className="DeliciousDetails-step"
+                  onClick={() => changeQuantity(-1)}
+                  aria-label="Decrease quantity"
+                >
+                  −
+                </button>
                 <span className="DeliciousDetails-count">{quantity}</span>
-                <button type="button" className="DeliciousDetails-step" onClick={() => changeQuantity(1)} aria-label="Increase quantity">+</button>
+                <button
+                  type="button"
+                  className="DeliciousDetails-step"
+                  onClick={() => changeQuantity(1)}
+                  aria-label="Increase quantity"
+                >
+                  +
+                </button>
               </div>
-              <button type="button" className="DeliciousDetails-cart" onClick={() => addToCart(product.name, quantity)}>
-                Add To Cart
+
+              <button
+                type="button"
+                className="DeliciousDetails-cart"
+                onClick={() => addToCart(food.name, quantity)}
+              >
+                Add to Cart • {money(finalPrice * quantity)}
               </button>
+
+              {addedCount > 0 && (
+                <Link to="/cart" className="DeliciousDetails-viewCartBtn">
+                  View Cart ({addedCount})
+                </Link>
+              )}
             </div>
-            <p className="DeliciousDetails-message" role="status">{message}</p>
 
-            <p className="DeliciousDetails-shipping">Item will be shipped in 1-2 business days</p>
-            <button type="button" className="DeliciousDetails-ask" onClick={() => setActiveTab(5)}>
-              <span className="DeliciousDetails-askIcon">?</span> Ask a Question
-            </button>
-
-            <p className="DeliciousDetails-meta">
-              <strong>Categories:</strong> {product.categories.join(', ')}
-            </p>
-            <p className="DeliciousDetails-meta">
-              <strong>Tags:</strong> {product.tags.join(', ')}
-            </p>
+            <div className="DeliciousDetails-quickFacts">
+              <div className="DeliciousDetails-fact">
+                <span className="DeliciousDetails-factLabel">Delivery</span>
+                <strong className="DeliciousDetails-factVal">25–35 mins</strong>
+              </div>
+              <div className="DeliciousDetails-fact">
+                <span className="DeliciousDetails-factLabel">Availability</span>
+                <strong className="DeliciousDetails-factVal">
+                  {food.stock > 0 ? `${food.stock} in stock` : 'Freshly made'}
+                </strong>
+              </div>
+              <div className="DeliciousDetails-fact">
+                <span className="DeliciousDetails-factLabel">Kitchen</span>
+                <strong className="DeliciousDetails-factVal">{restName}</strong>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div className="DeliciousDetails-tabs" role="tablist">
-          {tabs.map((tab, index) => (
-            <button
-              key={tab.label}
-              type="button"
-              role="tab"
-              aria-selected={activeTab === index}
-              className={`DeliciousDetails-tab ${activeTab === index ? 'DeliciousDetails-tabActive' : ''}`}
-              onClick={() => setActiveTab(index)}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-        <div className="DeliciousDetails-panel" role="tabpanel">
-          <h2 className="DeliciousDetails-heading">{tabs[activeTab].label}</h2>
-          <p className="DeliciousDetails-text">{tabs[activeTab].text}</p>
-          {activeTab === 0 && (
-            <>
-              <p className="DeliciousDetails-text">
-                Every bite brings together smoky, creamy, spicy and fresh flavours. It works as a quick lunch,
-                an evening treat or the centre of a meal shared with friends. Enjoy it soon after delivery,
-                while the patty is warm and the greens are still crisp.
-              </p>
+        {/* Tabs Section */}
+        <div className="DeliciousDetails-tabsSection">
+          <div className="DeliciousDetails-tabs" role="tablist">
+            {tabs.map((tab, index) => (
+              <button
+                key={tab.label}
+                type="button"
+                role="tab"
+                aria-selected={activeTab === index}
+                className={`DeliciousDetails-tab ${activeTab === index ? 'DeliciousDetails-tabActive' : ''}`}
+                onClick={() => setActiveTab(index)}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="DeliciousDetails-panel" role="tabpanel">
+            <h2 className="DeliciousDetails-heading">{tabs[activeTab].label}</h2>
+            <p className="DeliciousDetails-text">{tabs[activeTab].text}</p>
+            {activeTab === 0 && (
               <div className="DeliciousDetails-highlights">
                 {highlights.map((item) => (
                   <div className="DeliciousDetails-highlight" key={item.title}>
@@ -149,34 +409,76 @@ const DeliciousDetails = () => {
                   </div>
                 ))}
               </div>
-            </>
-          )}
+            )}
+          </div>
         </div>
 
-        <h2 className="DeliciousDetails-heading">Related Products</h2>
-        <div className="DeliciousDetails-grid">
-          {related.map((item) => (
-            <article className="DeliciousDetails-card" key={item.id}>
-              <button
-                type="button"
-                className="DeliciousDetails-cardCart"
-                onClick={() => addToCart(item.name, 1)}
-                aria-label={`Add ${item.name} to cart`}
+        {/* Related Dishes */}
+        {related.length > 0 && (
+          <div className="DeliciousDetails-relatedSection">
+            <div className="DeliciousDetails-relatedHead">
+              <h2 className="DeliciousDetails-heading">You May Also Like</h2>
+              <Link
+                to={`/restaurant-list?category=${encodeURIComponent(catName)}`}
+                className="DeliciousDetails-seeAll"
               >
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M3 4h2l2.5 11h11L21 7H6" />
-                  <circle cx="9" cy="20" r="1.5" />
-                  <circle cx="17" cy="20" r="1.5" />
-                </svg>
-              </button>
-              <img src={item.image} alt={item.name} className="DeliciousDetails-cardImage" />
-              <span className="DeliciousDetails-cardCategory">{item.category}</span>
-              <h3 className="DeliciousDetails-cardName">{item.name}</h3>
-              <span className="DeliciousDetails-cardPrice">{money(item.price)}</span>
-            </article>
-          ))}
-        </div>
+                Explore {catName} →
+              </Link>
+            </div>
+
+            <div className="DeliciousDetails-grid">
+              {related.map((item) => {
+                const isCardWishlisted = wishlistIds.includes(item.id)
+                return (
+                <article className="DeliciousDetails-card" key={item.id}>
+                  <button
+                    type="button"
+                    className={`DeliciousDetails-cardCart ${isCardWishlisted ? 'is-active' : ''}`}
+                    onClick={() => toggleWishlistItem(item)}
+                    aria-label={isCardWishlisted ? `Remove ${item.name} from wishlist` : `Add ${item.name} to wishlist`}
+                    aria-pressed={isCardWishlisted}
+                    title={isCardWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
+                  >
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill={isCardWishlisted ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                    </svg>
+                  </button>
+
+                  <Link to={item.url} className="DeliciousDetails-cardLink">
+                    <div className="DeliciousDetails-cardMedia">
+                      {item.image ? (
+                        <img src={item.image} alt={item.name} className="DeliciousDetails-cardImage" />
+                      ) : (
+                        <div className="DeliciousDetails-cardFallback">
+                          {(item.name || 'F').charAt(0).toUpperCase()}
+                        </div>
+                      )}
+                      {item.discount > 0 && (
+                        <span className="DeliciousDetails-cardOff">{item.discount}% OFF</span>
+                      )}
+                    </div>
+                    <div className="DeliciousDetails-cardBody">
+                      <span className="DeliciousDetails-cardCategory">{item.category}</span>
+                      <h3 className="DeliciousDetails-cardName">{item.name}</h3>
+                      {item.restaurantName && (
+                        <p className="DeliciousDetails-cardRest">{item.restaurantName}</p>
+                      )}
+                      <span className="DeliciousDetails-cardPrice">{money(item.price)}</span>
+                    </div>
+                  </Link>
+                </article>
+                )
+              })}
+            </div>
+          </div>
+        )}
       </div>
+
+      {message && (
+        <div className="DeliciousDetails-toast" role="status">
+          {message}
+        </div>
+      )}
     </section>
   )
 }

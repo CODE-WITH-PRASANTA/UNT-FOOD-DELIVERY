@@ -582,6 +582,28 @@
   font-variant-numeric: tabular-nums;
 }
 
+.FoodManagement-price-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.FoodManagement-price-original {
+  font-size: 12.5px;
+  color: #9ca3af;
+  font-variant-numeric: tabular-nums;
+}
+
+.FoodManagement-discount-pill {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: #15803d;
+  font-size: 12px;
+  font-weight: 700;
+}
+
 .FoodManagement-badge {
   display: inline-flex;
   align-items: center;
@@ -1374,4 +1396,16 @@
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+.FoodManagement-name-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.FoodManagement-rest-tag {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #64748b;
 }

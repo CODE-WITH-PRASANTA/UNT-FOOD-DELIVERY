@@ -1,98 +1,43 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { Link } from "react-router-dom";
-
 import {
   FiShoppingCart,
   FiTrash2,
   FiHeart,
   FiTag,
-  FiArrowRight,
 } from "react-icons/fi";
-
 import {
   FaStar,
   FaStarHalfAlt,
   FaRegStar,
   FaLeaf,
-  FaGift,
 } from "react-icons/fa";
-
+import {
+  getWishlistIds,
+  removeWishlistId,
+  clearWishlistIds,
+  addToCartStorage,
+} from "../../utils/shopStorage";
 import "./Wishlist.css";
 
-/* Replace the image URLs with your own local assets, e.g.
-   import pizza from "../../assets/pizza.jpg"  ->  image: pizza */
-const INITIAL_ITEMS = [
-  {
-    id: 1,
-    name: "Margherita Pizza",
-    description: "Classic cheese pizza with fresh basil.",
-    rating: 4.6,
-    reviews: "1.2k",
-    price: 239,
-    oldPrice: 299,
-    discount: "20% OFF",
-    available: true,
-    liked: true,
-    image:
-      "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=300&q=70",
-  },
-  {
-    id: 2,
-    name: "Cheese Burger",
-    description: "Juicy burger with melted cheese.",
-    rating: 4.5,
-    reviews: "980",
-    price: 169,
-    oldPrice: 199,
-    discount: "15% OFF",
-    available: true,
-    liked: false,
-    image:
-      "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=300&q=70",
-  },
-  {
-    id: 3,
-    name: "French Fries",
-    description: "Crispy golden fries.",
-    rating: 4.4,
-    reviews: "720",
-    price: 99,
-    oldPrice: null,
-    discount: null,
-    available: true,
-    liked: true,
-    image:
-      "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=300&q=70",
-  },
-  {
-    id: 4,
-    name: "Pasta Alfredo",
-    description: "Creamy white sauce pasta.",
-    rating: 4.6,
-    reviews: "850",
-    price: 249,
-    oldPrice: null,
-    discount: null,
-    available: true,
-    liked: false,
-    image:
-      "https://images.unsplash.com/photo-1645112411341-6c4fd023714a?auto=format&fit=crop&w=300&q=70",
-  },
-  {
-    id: 5,
-    name: "Cold Coffee",
-    description: "Chilled & refreshing coffee.",
-    rating: 4.5,
-    reviews: "671",
-    price: 99,
-    oldPrice: null,
-    discount: null,
-    available: true,
-    liked: true,
-    image:
-      "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=300&q=70",
-  },
-];
+const API_ORIGIN = (
+  import.meta.env.VITE_API_URL || "http://localhost:5000/api"
+).replace(/\/api\/?$/, "");
+
+const resolveImageUrl = (img) => {
+  if (!img) return "";
+  if (img.startsWith("http") || img.startsWith("data:") || img.startsWith("blob:")) {
+    return img;
+  }
+  return `${API_ORIGIN}${img.startsWith("/") ? "" : "/"}${img}`;
+};
+
+const toSlug = (text = "") =>
+  String(text)
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "");
 
 const FALLBACK_IMAGE =
   "data:image/svg+xml;utf8," +
@@ -100,11 +45,10 @@ const FALLBACK_IMAGE =
     "<svg xmlns='http://www.w3.org/2000/svg' width='300' height='200'><rect width='100%' height='100%' fill='#fff1e6'/><text x='50%' y='52%' text-anchor='middle' font-family='Arial' font-size='20' fill='#f26a1b'>UNT Food</text></svg>"
   );
 
-const formatPrice = (value) => `₹${value.toLocaleString("en-IN")}`;
+const formatPrice = (value) => `₹${Number(value || 0).toLocaleString("en-IN")}`;
 
 const renderStars = (rating) => {
   const stars = [];
-
   for (let i = 1; i <= 5; i += 1) {
     if (rating >= i) {
       stars.push(<FaStar key={i} />);
@@ -114,34 +58,116 @@ const renderStars = (rating) => {
       stars.push(<FaRegStar key={i} />);
     }
   }
-
   return stars;
 };
 
 const Wishlist = () => {
-  const [items, setItems] = useState(INITIAL_ITEMS);
+  const [wishlistIds, setWishlistIds] = useState(() => getWishlistIds());
+  const [allFoods, setAllFoods] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [toast, setToast] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    fetch(`${import.meta.env.VITE_API_URL}/foods`)
+      .then((res) => res.json())
+      .then((json) => {
+        if (!active) return;
+        const list = (Array.isArray(json.data) ? json.data : []).filter(
+          (f) => f.status === "Active"
+        );
+        setAllFoods(list);
+      })
+      .catch(() => {
+        if (active) setAllFoods([]);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    const sync = () => setWishlistIds(getWishlistIds());
+    window.addEventListener("unt-wishlist-changed", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("unt-wishlist-changed", sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!toast) return undefined;
+    const t = setTimeout(() => setToast(""), 2600);
+    return () => clearTimeout(t);
+  }, [toast]);
+
+  const items = useMemo(() => {
+    if (!wishlistIds.length || !allFoods.length) return [];
+    const byId = new Map(allFoods.map((f) => [f._id, f]));
+    return wishlistIds
+      .map((id) => byId.get(id))
+      .filter(Boolean)
+      .map((f) => {
+        const basePrice = Number(f.price || 0);
+        const disc = Number(f.discount || 0);
+        const finalPrice =
+          disc > 0 ? Math.round(basePrice * (1 - disc / 100)) : basePrice;
+        const rawImg =
+          (Array.isArray(f.images) && f.images[0]) || f.image || "";
+        const restName = f.restaurant?.restaurantName || "";
+        const restCity = f.restaurant?.city || "";
+        const catSlug = toSlug(f.category || "food");
+        const foodSlug = toSlug(f.name || f._id);
+
+        return {
+          id: f._id,
+          name: f.name,
+          category: f.category || "Special",
+          restaurantLabel: [restName, restCity].filter(Boolean).join(" • "),
+          description:
+            f.description?.trim() ||
+            `${f.category || "Dish"}${restName ? ` from ${restName}` : ""}`,
+          rating: Number(f.rating || 4.5),
+          reviews: f.reviews || "100+",
+          price: finalPrice,
+          oldPrice: disc > 0 ? basePrice : null,
+          discount: disc > 0 ? `${disc}% OFF` : null,
+          available: f.isAvailable !== false && (f.stock === undefined || f.stock > 0),
+          image: resolveImageUrl(rawImg) || FALLBACK_IMAGE,
+          url: `/${catSlug}/${foodSlug}`,
+        };
+      });
+  }, [wishlistIds, allFoods]);
 
   const totalItems = items.length;
-
   const totalPrice = useMemo(
     () => items.reduce((sum, item) => sum + item.price, 0),
     [items]
   );
 
-  const toggleLike = (id) => {
-    setItems((previous) =>
-      previous.map((item) =>
-        item.id === id ? { ...item, liked: !item.liked } : item
-      )
-    );
+  const removeItem = (id, name) => {
+    const next = removeWishlistId(id);
+    setWishlistIds(next);
+    if (name) setToast(`${name} removed from wishlist`);
   };
 
-  const removeItem = (id) => {
-    setItems((previous) => previous.filter((item) => item.id !== id));
+  const moveToCart = (item) => {
+    addToCartStorage(item.id, 1);
+    const next = removeWishlistId(item.id);
+    setWishlistIds(next);
+    setToast(`${item.name} moved to cart`);
   };
 
   const clearWishlist = () => {
-    setItems([]);
+    clearWishlistIds();
+    setWishlistIds([]);
+    setToast("Wishlist cleared");
   };
 
   return (
@@ -151,7 +177,7 @@ const Wishlist = () => {
         <div className="wishlist-list-card">
           <div className="wishlist-header">
             <h2 className="wishlist-title">
-              <FiShoppingCart className="wishlist-title-icon" />
+              <FiHeart className="wishlist-title-icon" />
               My Wishlist ({totalItems} {totalItems === 1 ? "Item" : "Items"})
             </h2>
 
@@ -166,14 +192,18 @@ const Wishlist = () => {
             </button>
           </div>
 
-          {totalItems === 0 ? (
+          {loading ? (
+            <div className="wishlist-empty">
+              <p className="wishlist-empty-text">Loading your wishlist...</p>
+            </div>
+          ) : totalItems === 0 ? (
             <div className="wishlist-empty">
               <div className="wishlist-empty-icon">
                 <FiHeart />
               </div>
               <h3 className="wishlist-empty-title">Your wishlist is empty</h3>
               <p className="wishlist-empty-text">
-                Save the dishes you love and they will show up here.
+                Tap the heart icon on any dish you love and it will show up here.
               </p>
               <Link to="/" className="wishlist-empty-btn">
                 Browse Menu
@@ -184,7 +214,7 @@ const Wishlist = () => {
               {items.map((item) => (
                 <li className="wishlist-item" key={item.id}>
                   {/* Image */}
-                  <div className="wishlist-item-image-wrap">
+                  <Link to={item.url} className="wishlist-item-image-wrap">
                     {item.discount && (
                       <span className="wishlist-discount-badge">
                         {item.discount}
@@ -200,11 +230,13 @@ const Wishlist = () => {
                         event.currentTarget.src = FALLBACK_IMAGE;
                       }}
                     />
-                  </div>
+                  </Link>
 
                   {/* Info */}
                   <div className="wishlist-item-info">
-                    <h3 className="wishlist-item-name">{item.name}</h3>
+                    <Link to={item.url} className="wishlist-item-nameLink">
+                      <h3 className="wishlist-item-name">{item.name}</h3>
+                    </Link>
 
                     <div className="wishlist-item-rating">
                       <span
@@ -216,9 +248,11 @@ const Wishlist = () => {
                       <span className="wishlist-rating-value">
                         {item.rating}
                       </span>
-                      <span className="wishlist-rating-count">
-                        ({item.reviews} Reviews)
-                      </span>
+                      {item.restaurantLabel && (
+                        <span className="wishlist-rating-count">
+                          • {item.restaurantLabel}
+                        </span>
+                      )}
                     </div>
 
                     <p className="wishlist-item-desc">{item.description}</p>
@@ -253,25 +287,20 @@ const Wishlist = () => {
                   <div className="wishlist-item-actions">
                     <button
                       type="button"
-                      className={`wishlist-heart-btn ${
-                        item.liked ? "wishlist-heart-btn-active" : ""
-                      }`}
-                      onClick={() => toggleLike(item.id)}
-                      aria-pressed={item.liked}
-                      aria-label={
-                        item.liked
-                          ? `Unlike ${item.name}`
-                          : `Like ${item.name}`
-                      }
+                      className="wishlist-move-btn"
+                      onClick={() => moveToCart(item)}
+                      disabled={!item.available}
                     >
-                      <FiHeart />
+                      <FiShoppingCart />
+                      <span>Move to Cart</span>
                     </button>
 
                     <button
                       type="button"
                       className="wishlist-delete-btn"
-                      onClick={() => removeItem(item.id)}
+                      onClick={() => removeItem(item.id, item.name)}
                       aria-label={`Remove ${item.name} from wishlist`}
+                      title="Remove from wishlist"
                     >
                       <FiTrash2 />
                     </button>
@@ -305,6 +334,11 @@ const Wishlist = () => {
             </span>
           </div>
 
+          <Link to="/cart" className="wishlist-summary-cart-btn">
+            <FiShoppingCart />
+            <span>View Cart</span>
+          </Link>
+
           <button
             type="button"
             className="wishlist-summary-clear-btn"
@@ -322,31 +356,18 @@ const Wishlist = () => {
             <div className="wishlist-note-text">
               <strong className="wishlist-note-title">Save for later!</strong>
               <span className="wishlist-note-desc">
-                Your favourite items are safe here.
+                Move any dish to your cart whenever you are ready to order.
               </span>
             </div>
           </div>
         </aside>
       </div>
 
-      {/* ================= BANNER ================= */}
-      <div className="wishlist-banner">
-        <div className="wishlist-banner-gift">
-          <FaGift />
+      {toast && (
+        <div className="wishlist-toast" role="status">
+          {toast}
         </div>
-
-        <div className="wishlist-banner-text">
-          <h3 className="wishlist-banner-title">Don&apos;t Miss Out!</h3>
-          <p className="wishlist-banner-desc">
-            Turn your wishlist into happiness. Shop now and enjoy great deals!
-          </p>
-        </div>
-
-        <Link to="/" className="wishlist-banner-btn">
-          <span>Continue Shopping</span>
-          <FiArrowRight />
-        </Link>
-      </div>
+      )}
     </section>
   );
 };

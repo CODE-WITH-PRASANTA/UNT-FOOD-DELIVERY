@@ -5,6 +5,7 @@ import {
   Link,
   useLocation,
 } from "react-router-dom";
+import { getWishlistIds, getCartTotalCount } from "../../utils/shopStorage";
 
 import {
   FiHome,
@@ -24,6 +25,16 @@ import { FaRegHandshake } from "react-icons/fa";
 import "./Navbar.css";
 import navLogo from "../../assets/footer.png";
 
+const API_ORIGIN = (
+  import.meta.env.VITE_API_URL || "http://localhost:5000/api"
+).replace(/\/api\/?$/, "");
+
+const resolveAvatarUrl = (img) => {
+  if (!img) return "";
+  if (img.startsWith("http") || img.startsWith("data:") || img.startsWith("blob:")) return img;
+  return `${API_ORIGIN}${img.startsWith("/") ? "" : "/"}${img}`;
+};
+
 const NAV_LINKS = [
   { id: "home", label: "Home", href: "/", icon: FiHome },
   { id: "about", label: "About", href: "/about", icon: FiUsers },
@@ -37,14 +48,26 @@ const NAV_LINKS = [
 ];
 
 const Navbar = ({
-  wishlistCount = 0,
-  cartCount = 0,
+  wishlistCount: propWishlistCount,
+  cartCount: propCartCount,
 }) => {
+  const [liveWishlistCount, setLiveWishlistCount] = useState(() => getWishlistIds().length);
+  const [liveCartCount, setLiveCartCount] = useState(() => getCartTotalCount());
+  const wishlistCount = propWishlistCount !== undefined ? propWishlistCount : liveWishlistCount;
+  const cartCount = propCartCount !== undefined ? propCartCount : liveCartCount;
   const [menuOpen, setMenuOpen] = useState(false);
   const [openLocation, setOpenLocation] = useState(false);
   const [locations, setLocations] = useState([]);
   const [location, setLocation] = useState(() => localStorage.getItem("unt_selected_location") || "Select Location");
   const [scrolled, setScrolled] = useState(false);
+  const [currentUser, setCurrentUser] = useState(() => {
+    try {
+      const raw = localStorage.getItem("account_session") || sessionStorage.getItem("account_session");
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  });
 
   const navbarRef = useRef(null);
   const locationRef = useRef(null);
@@ -52,18 +75,74 @@ const Navbar = ({
   const currentLocation = useLocation();
 
   useEffect(() => {
+    const syncCounts = () => {
+      setLiveWishlistCount(getWishlistIds().length);
+      setLiveCartCount(getCartTotalCount());
+    };
+    const syncUser = () => {
+      try {
+        const raw = localStorage.getItem("account_session") || sessionStorage.getItem("account_session");
+        setCurrentUser(raw ? JSON.parse(raw) : null);
+      } catch {
+        setCurrentUser(null);
+      }
+    };
+    window.addEventListener("unt-wishlist-changed", syncCounts);
+    window.addEventListener("unt-cart-changed", syncCounts);
+    window.addEventListener("unt-profile-updated", syncUser);
+    window.addEventListener("account-session-changed", syncUser);
+    window.addEventListener("storage", syncCounts);
+    window.addEventListener("storage", syncUser);
+    return () => {
+      window.removeEventListener("unt-wishlist-changed", syncCounts);
+      window.removeEventListener("unt-cart-changed", syncCounts);
+      window.removeEventListener("unt-profile-updated", syncUser);
+      window.removeEventListener("account-session-changed", syncUser);
+      window.removeEventListener("storage", syncCounts);
+      window.removeEventListener("storage", syncUser);
+    };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`${import.meta.env.VITE_API_URL}/auth/session`, {
+      method: "GET",
+      credentials: "include",
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (cancelled) return;
+        if (data?.success && data?.user) {
+          setCurrentUser(data.user);
+        } else {
+          setCurrentUser(null);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [currentLocation.pathname]);
+
+  useEffect(() => {
     fetch(`${import.meta.env.VITE_API_URL}/locations`)
       .then((res) => res.json())
       .then((json) => {
         if (json.success && Array.isArray(json.data)) {
-          const activeNames = [
+          const activeCities = [
             ...new Set(
               json.data
-                .filter((l) => l.status !== "Inactive" && (l.name || l.city))
-                .map((l) => l.name || l.city)
+                .filter((l) => l.status !== "Inactive" && l.city)
+                .map((l) => l.city.trim())
             ),
           ];
-          setLocations(activeNames);
+          setLocations(activeCities);
+          const stored = localStorage.getItem("unt_selected_location");
+          if (stored && !activeCities.some((c) => c.toLowerCase() === stored.toLowerCase())) {
+            localStorage.removeItem("unt_selected_location");
+            setLocation("Select Location");
+            window.dispatchEvent(new CustomEvent("unt-location-changed", { detail: "Select Location" }));
+          }
         }
       })
       .catch(() => setLocations([]));
@@ -155,8 +234,25 @@ const Navbar = ({
     setOpenLocation(false);
   };
 
+  useEffect(() => {
+    const onLocChange = (e) => {
+      const next = e.detail || localStorage.getItem("unt_selected_location") || "Select Location";
+      setLocation(next);
+    };
+    window.addEventListener("unt-location-changed", onLocChange);
+    return () => window.removeEventListener("unt-location-changed", onLocChange);
+  }, []);
+
   const selectLocation = (city) => {
-    setLocation(city);
+    if (!city || city === "All Locations" || city === "Select Location") {
+      localStorage.removeItem("unt_selected_location");
+      setLocation("Select Location");
+      window.dispatchEvent(new CustomEvent("unt-location-changed", { detail: "Select Location" }));
+    } else {
+      localStorage.setItem("unt_selected_location", city);
+      setLocation(city);
+      window.dispatchEvent(new CustomEvent("unt-location-changed", { detail: city }));
+    }
     setOpenLocation(false);
   };
 
@@ -281,52 +377,45 @@ const Navbar = ({
                         No locations available
                       </li>
                     ) : (
-                      locations.map((city) => (
-                        <li key={city}>
+                      <>
+                        <li>
                           <button
                             type="button"
                             className={`navbar-dropdown-option ${
-                              location === city
-                                ? "navbar-dropdown-option-active"
-                                : ""
+                              location === "Select Location" ? "navbar-dropdown-option-active" : ""
                             }`}
-                            onClick={() => {
-                              localStorage.setItem("unt_selected_location", city);
-                              selectLocation(city);
-                            }}
+                            onClick={() => selectLocation("All Locations")}
                           >
-                            {city}
+                            All Locations
                           </button>
                         </li>
-                      ))
+                        {locations.map((city) => (
+                          <li key={city}>
+                            <button
+                              type="button"
+                              className={`navbar-dropdown-option ${
+                                location === city
+                                  ? "navbar-dropdown-option-active"
+                                  : ""
+                              }`}
+                              onClick={() => selectLocation(city)}
+                            >
+                              {city}
+                            </button>
+                          </li>
+                        ))}
+                      </>
                     )}
                   </ul>
                 )}
               </div>
-
-              <span className="navbar-divider navbar-divider-small" />
-
-              {/* SINGLE MY ACCOUNT BUTTON */}
-              <Link
-                to="/account"
-                className={`navbar-account-link ${
-                  currentLocation.pathname === "/account"
-                    ? "navbar-account-active"
-                    : ""
-                }`}
-                onClick={closeMenu}
-              >
-                <FiUser className="navbar-link-icon" />
-
-                <span>My Account</span>
-              </Link>
 
             </div>
           </nav>
 
           <span className="navbar-divider navbar-divider-actions" />
 
-          {/* WISHLIST AND CART */}
+          {/* WISHLIST, CART AND USER NAME */}
           <div className="navbar-actions">
 
             <Link
@@ -365,6 +454,49 @@ const Navbar = ({
               <span className="navbar-action-text">
                 Cart
               </span>
+            </Link>
+
+            <Link
+              to={
+                currentUser
+                  ? currentUser.role === "restaurant" ||
+                    currentUser.role === "partner" ||
+                    currentUser.role === "admin"
+                    ? "/dashboard"
+                    : "/my-profile"
+                  : "/login"
+              }
+              className={`navbar-account-link navbar-user-pill ${
+                currentLocation.pathname === "/login" ||
+                currentLocation.pathname === "/dashboard" ||
+                currentLocation.pathname === "/my-profile"
+                  ? "navbar-account-active"
+                  : ""
+              }`}
+              onClick={closeMenu}
+              title={currentUser ? `Go to ${currentUser.name}'s Account` : "Login"}
+            >
+              {currentUser ? (
+                <>
+                  <span className="navbar-user-avatar">
+                    {resolveAvatarUrl(currentUser.avatar || currentUser.picture) ? (
+                      <img
+                        src={resolveAvatarUrl(currentUser.avatar || currentUser.picture)}
+                        alt={currentUser.name || "User"}
+                        className="navbar-user-avatar-img"
+                      />
+                    ) : (
+                      (currentUser.name || "U").charAt(0).toUpperCase()
+                    )}
+                  </span>
+                  <span className="navbar-user-name">{currentUser.name}</span>
+                </>
+              ) : (
+                <>
+                  <FiUser className="navbar-link-icon" />
+                  <span>Login</span>
+                </>
+              )}
             </Link>
 
             {/* MOBILE HAMBURGER */}

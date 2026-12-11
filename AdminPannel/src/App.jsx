@@ -15,6 +15,9 @@ import Dashboard from "./Pages/Dashboard/Dashboard";
 import AddLocation from "./Components/AddLocation/AddLocation";
 import ManageLocation from "./Components/ManageLocation/ManageLocation";
 import AddCatagory from "./Components/AddCatagory/AddCatagory";
+import CatagoryManagement from "./Components/CatagoryManagement/CatagoryManagement";
+import OrdersManage from "./Components/OrdersManage/OrdersManage";
+import FoodCategoryAdd from "./Components/FoodCategoryAdd/FoodCategoryAdd";
 import AddDeliveryBoy from "./Components/AddDeliveryBoy/AddDeliveryBoy";
 import BlogAdd from "./Components/BlogAdd/BlogAdd";
 import ManageBlog from "./Components/ManageBlog/ManageBlog";
@@ -56,10 +59,13 @@ const App = () => {
             <Route path="/locations" element={<ManageLocation/>} />
 
             <Route path="/categories" element={<AddCatagory/>} />
+            <Route path="/category-add" element={<FoodCategoryAdd/>} />
+            <Route path="/category-manage" element={<CatagoryManagement/>} />
 
             <Route path="/delivery-boys" element={<AddDeliveryBoy/>} />
 
             <Route path="/wallets" element={<WalletManagement/>} />
+            <Route path="/orders" element={<OrdersManage/>} />
 
             <Route path="/blogs/categories" element={<BlogCategory/>} />
             <Route path="/blogs/add" element={<BlogAdd/>} />

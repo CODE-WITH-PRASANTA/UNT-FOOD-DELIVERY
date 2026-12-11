@@ -1,7 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import './HomePopularResturant.css'
 
-/* ---------- restaurant photos ---------- */
+/* ---------- fallback card media when restaurant has no uploaded image ---------- */
 import popular1 from '../../assets/popular-1.jpg'
 import popular2 from '../../assets/popular-2.jpg'
 import popular3 from '../../assets/popular-3.jpg'
@@ -11,7 +11,6 @@ import popular6 from '../../assets/popular-6.jpg'
 import popular7 from '../../assets/popular-7.jpg'
 import popular8 from '../../assets/popular-8.jpg'
 
-/* ---------- small round restaurant logos ---------- */
 import hotel1 from '../../assets/hotel-1.jpg'
 import hotel2 from '../../assets/hotel-2.jpg'
 import hotel3 from '../../assets/hotel-3.jpg'
@@ -25,24 +24,24 @@ import hotel8 from '../../assets/hotel-8.jpg'
 import banner1 from '../../assets/image-1.png'
 import banner2 from '../../assets/img-2.png'
 
-const restaurants = [
-  { id: 1, slug: 'organic-arcadian-food', name: 'Organic Arcadian Food', time: '12:01 am - 11:59 pm', address: 'Link road, Model Town,', rating: 0, image: popular1, logo: hotel1, logoBg: '#f6f06a' },
-  { id: 2, slug: 'aromi-lounge', name: 'Aromi Lounge', time: '2:00 pm - 12:00 am', address: '1784 Willow Creek Drive,', rating: 0, image: popular2, logo: hotel2, logoBg: '#e8c3a4' },
-  { id: 3, slug: 'tasty-food-pizza', name: 'Tasty Food Pizza', time: '12:03 am - 11:59 pm', address: '47 W 13th St, New York,', rating: 0, image: popular3, logo: hotel3, logoBg: '#dcdcdc' },
-  { id: 4, slug: 'food-chef-italian', name: 'Food Chef Italian', time: '12:01 am - 11:59 pm', address: 'Suite# 3, Abu Dhabi,', rating: 0, image: popular4, logo: hotel4, logoBg: '#f7c6c0' },
-  { id: 5, slug: 'toni-food-hub', name: 'Toni Food Hub', time: '12:10 am - 11:00 pm', address: 'Street 5, Oaxaca, Sonora,', rating: 0, image: popular5, logo: hotel5, logoBg: '#d62a2a' },
-  { id: 6, slug: 'masterchef-chinese-food', name: 'Masterchef Chinese Food', time: '12:09 am - 11:52 pm', address: 'Suite# 2 Street 5 Main', rating: 0, image: popular6, logo: hotel6, logoBg: '#e4e4e4' },
-  { id: 7, slug: 'burgervil-food-processer', name: 'Burgervil Food Processer', time: '8:00 am - 5:00 pm', address: 'Suite# 6, Abu Dhabi, UAE,', rating: 0, image: popular7, logo: hotel7, logoBg: '#e9a93a' },
-  { id: 8, slug: 'fun-chicken-meals', name: 'Fun Chicken Meals', time: '12:05 am - 11:59 pm', address: 'Street 6 Park Avenue,', rating: 0, image: popular8, logo: hotel8, logoBg: '#f9c9d8' },
-]
+const FALLBACK_IMAGES = [popular1, popular2, popular3, popular4, popular5, popular6, popular7, popular8]
+const FALLBACK_LOGOS = [hotel1, hotel2, hotel3, hotel4, hotel5, hotel6, hotel7, hotel8]
+const LOGO_BGS = ['#f6f06a', '#e8c3a4', '#dcdcdc', '#f7c6c0', '#d62a2a', '#e4e4e4', '#e9a93a', '#f9c9d8']
 
 const banners = [
   { id: 1, image: banner1, alt: 'Super delicious burger, this weekend only' },
   { id: 2, image: banner2, alt: 'Super delicious pizza menu, limited offer' },
 ]
 
+const toSlug = (text = '') =>
+  text
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '')
+
 /* ---------- reveal-on-scroll hook ---------- */
-const useInView = () => {
+const useInView = (depsKey = 0) => {
   const ref = useRef(null)
   const [inView, setInView] = useState(false)
 
@@ -60,11 +59,11 @@ const useInView = () => {
           observer.disconnect()
         }
       },
-      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+      { threshold: 0.05, rootMargin: '0px 0px -20px 0px' }
     )
     observer.observe(el)
     return () => observer.disconnect()
-  }, [])
+  }, [depsKey])
 
   return [ref, inView]
 }
@@ -101,7 +100,7 @@ const RestaurantCard = ({ data, index }) => (
     className="HomePopularResturant-item"
     style={{ '--HomePopularResturant-delay': `${index * 0.1}s` }}
   >
-    <a className="HomePopularResturant-card" href={`/restaurant/${data.slug}`} draggable="false">
+    <a className="HomePopularResturant-card" href={`/${data.slug}`} draggable="false">
       <div className="HomePopularResturant-card-media">
         <img
           className="HomePopularResturant-card-img"
@@ -160,13 +159,84 @@ const RestaurantCard = ({ data, index }) => (
 )
 
 const HomePopularResturant = () => {
-  const [topRef, topInView] = useInView()
-  const [bannerRef, bannerInView] = useInView()
-  const [bottomRef, bottomInView] = useInView()
-  const [headRef, headInView] = useInView()
+  const [restaurants, setRestaurants] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [selectedLocation, setSelectedLocation] = useState(
+    () => localStorage.getItem('unt_selected_location') || 'Select Location'
+  )
 
-  const firstRow = restaurants.slice(0, 4)
-  const secondRow = restaurants.slice(4, 8)
+  useEffect(() => {
+    let active = true
+    setLoading(true)
+    fetch(`${import.meta.env.VITE_API_URL}/restaurants`)
+      .then((res) => res.json())
+      .then((json) => {
+        if (!active) return
+        const list = Array.isArray(json.data) ? json.data : []
+        const approved = list.filter((r) => r.status === 'Approved')
+        const mapped = approved.map((r, idx) => ({
+          id: r._id,
+          slug: toSlug(r.restaurantName || r.restaurantRef || r._id),
+          name: r.restaurantName || 'Restaurant',
+          city: r.city || '',
+          time: '9:00 am - 11:00 pm',
+          address: [r.address, r.city].filter(Boolean).join(', ') || r.city || 'India',
+          rating: 5,
+          image: FALLBACK_IMAGES[idx % FALLBACK_IMAGES.length],
+          logo: FALLBACK_LOGOS[idx % FALLBACK_LOGOS.length],
+          logoBg: LOGO_BGS[idx % LOGO_BGS.length],
+        }))
+        setRestaurants(mapped)
+      })
+      .catch(() => {
+        if (active) setRestaurants([])
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  useEffect(() => {
+    const syncLocation = (e) => {
+      const next = e?.detail || localStorage.getItem('unt_selected_location') || 'Select Location'
+      setSelectedLocation(next)
+    }
+    window.addEventListener('unt-location-changed', syncLocation)
+    window.addEventListener('storage', syncLocation)
+    return () => {
+      window.removeEventListener('unt-location-changed', syncLocation)
+      window.removeEventListener('storage', syncLocation)
+    }
+  }, [])
+
+  const filteredRestaurants = useMemo(() => {
+    if (!selectedLocation || selectedLocation === 'Select Location' || selectedLocation === 'All Locations') {
+      return restaurants
+    }
+    const q = selectedLocation.trim().toLowerCase()
+    return restaurants.filter(
+      (r) =>
+        (r.city || '').toLowerCase().includes(q) ||
+        (r.address || '').toLowerCase().includes(q)
+    )
+  }, [restaurants, selectedLocation])
+
+  const firstRow = filteredRestaurants.slice(0, 4)
+  const secondRow = filteredRestaurants.slice(4, 8)
+
+  const [topRef, topInView] = useInView(filteredRestaurants.length)
+  const [bannerRef, bannerInView] = useInView(filteredRestaurants.length)
+  const [bottomRef, bottomInView] = useInView(filteredRestaurants.length)
+  const [headRef, headInView] = useInView(filteredRestaurants.length)
+
+  const clearLocationFilter = () => {
+    localStorage.removeItem('unt_selected_location')
+    setSelectedLocation('Select Location')
+    window.dispatchEvent(new CustomEvent('unt-location-changed', { detail: 'Select Location' }))
+  }
 
   return (
     <section className="HomePopularResturant" aria-label="Popular restaurants">
@@ -176,54 +246,89 @@ const HomePopularResturant = () => {
           ref={headRef}
           className={`HomePopularResturant-heading ${headInView ? 'HomePopularResturant-inview' : ''}`}
         >
-          <span className="HomePopularResturant-eyebrow">Top Restaurants</span>
+          <span className="HomePopularResturant-eyebrow">
+            {selectedLocation && selectedLocation !== 'Select Location'
+              ? `Top Restaurants in ${selectedLocation}`
+              : 'Top Restaurants'}
+          </span>
           <h2 className="HomePopularResturant-title">Popular Restaurant</h2>
           <span className="HomePopularResturant-divider" aria-hidden="true" />
         </div>
 
-        {/* ---------- first 4 cards ---------- */}
-        <div
-          ref={topRef}
-          className={`HomePopularResturant-grid ${topInView ? 'HomePopularResturant-inview' : ''}`}
-        >
-          {firstRow.map((r, i) => (
-            <RestaurantCard key={r.id} data={r} index={i} />
-          ))}
-        </div>
-
-        {/* ---------- middle banners ---------- */}
-        <div
-          ref={bannerRef}
-          className={`HomePopularResturant-banners ${bannerInView ? 'HomePopularResturant-inview' : ''}`}
-        >
-          {banners.map((b, i) => (
+        {!loading && filteredRestaurants.length === 0 ? (
+          <div style={{ textAlign: 'center', padding: '40px 20px', color: '#64748b' }}>
+            <p style={{ margin: '0 0 14px', fontSize: '15px' }}>
+              {selectedLocation && selectedLocation !== 'Select Location'
+                ? `No approved restaurants found in "${selectedLocation}".`
+                : 'No restaurants available right now.'}
+            </p>
+            {selectedLocation && selectedLocation !== 'Select Location' && (
+              <button
+                type="button"
+                onClick={clearLocationFilter}
+                style={{
+                  padding: '10px 20px',
+                  borderRadius: '10px',
+                  border: 'none',
+                  background: '#ff6b2c',
+                  color: '#fff',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                Show All Locations
+              </button>
+            )}
+          </div>
+        ) : (
+          <>
+            {/* ---------- first 4 cards ---------- */}
             <div
-              className="HomePopularResturant-item"
-              key={b.id}
-              style={{ '--HomePopularResturant-delay': `${i * 0.15}s` }}
+              ref={topRef}
+              className={`HomePopularResturant-grid ${topInView ? 'HomePopularResturant-inview' : ''}`}
             >
-              <figure className="HomePopularResturant-banner">
-                <img
-                  className="HomePopularResturant-banner-img"
-                  src={b.image}
-                  alt={b.alt}
-                  loading="lazy"
-                />
-                <span className="HomePopularResturant-banner-shine" aria-hidden="true" />
-              </figure>
+              {firstRow.map((r, i) => (
+                <RestaurantCard key={r.id} data={r} index={i} />
+              ))}
             </div>
-          ))}
-        </div>
 
-        {/* ---------- last 4 cards ---------- */}
-        <div
-          ref={bottomRef}
-          className={`HomePopularResturant-grid ${bottomInView ? 'HomePopularResturant-inview' : ''}`}
-        >
-          {secondRow.map((r, i) => (
-            <RestaurantCard key={r.id} data={r} index={i} />
-          ))}
-        </div>
+            {/* ---------- middle banners ---------- */}
+            <div
+              ref={bannerRef}
+              className={`HomePopularResturant-banners ${bannerInView ? 'HomePopularResturant-inview' : ''}`}
+            >
+              {banners.map((b, i) => (
+                <div
+                  className="HomePopularResturant-item"
+                  key={b.id}
+                  style={{ '--HomePopularResturant-delay': `${i * 0.15}s` }}
+                >
+                  <figure className="HomePopularResturant-banner">
+                    <img
+                      className="HomePopularResturant-banner-img"
+                      src={b.image}
+                      alt={b.alt}
+                      loading="lazy"
+                    />
+                    <span className="HomePopularResturant-banner-shine" aria-hidden="true" />
+                  </figure>
+                </div>
+              ))}
+            </div>
+
+            {/* ---------- last 4 cards ---------- */}
+            {secondRow.length > 0 && (
+              <div
+                ref={bottomRef}
+                className={`HomePopularResturant-grid ${bottomInView ? 'HomePopularResturant-inview' : ''}`}
+              >
+                {secondRow.map((r, i) => (
+                  <RestaurantCard key={r.id} data={r} index={i} />
+                ))}
+              </div>
+            )}
+          </>
+        )}
       </div>
     </section>
   )

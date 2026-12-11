@@ -1,0 +1,242 @@
+.MyOrders {
+  padding: 6px 4px 32px;
+  max-width: 1080px;
+  font-family: "Poppins", "Inter", system-ui, sans-serif;
+}
+
+.MyOrders__header {
+  margin-bottom: 14px;
+}
+
+.MyOrders__title {
+  margin: 0;
+  font-size: 23px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.MyOrders__subtitle {
+  margin: 3px 0 0;
+  font-size: 13.5px;
+  color: #64748b;
+}
+
+.MyOrders__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.MyOrders__tab {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #475569;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.MyOrders__tab.is-active {
+  background: #ff7a00;
+  border-color: #ff7a00;
+  color: #ffffff;
+}
+
+.MyOrders__empty {
+  padding: 44px 20px;
+  text-align: center;
+  background: #ffffff;
+  border: 1.5px dashed #cbd5e1;
+  border-radius: 16px;
+  color: #64748b;
+}
+
+.MyOrders__empty h3 {
+  margin: 10px 0 4px;
+  color: #0f172a;
+}
+
+.MyOrders__empty p {
+  margin: 0;
+  font-size: 13.5px;
+}
+
+.MyOrders__list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.MyOrders__card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 13px 16px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  text-decoration: none;
+  color: inherit;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.03);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.MyOrders__card:hover {
+  border-color: #fb923c;
+  box-shadow: 0 8px 20px rgba(234, 88, 12, 0.08);
+  transform: translateY(-1px);
+}
+
+.MyOrders__rowTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.MyOrders__idWrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.MyOrders__orderNo {
+  font-size: 14px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.MyOrders__date {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.MyOrders__status {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: #f1f5f9;
+  color: #334155;
+}
+
+.MyOrders__status.is-delivered {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.MyOrders__status.is-cancelled,
+.MyOrders__status.is-refunded {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.MyOrders__status.is-confirmed,
+.MyOrders__status.is-pending,
+.MyOrders__status.is-preparing,
+.MyOrders__status.is-out_for_delivery {
+  background: #fff7ed;
+  color: #ea580c;
+}
+
+.MyOrders__rowBottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.MyOrders__summaryText {
+  font-size: 13px;
+  color: #475569;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.MyOrders__right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.MyOrders__amount {
+  font-size: 15px;
+  font-weight: 800;
+  color: #15803d;
+}
+
+.MyOrders__arrow {
+  color: #94a3b8;
+}
+
+.MyOrders__badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.MyOrders__payFailedBadge {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.MyOrders__payBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ff7a00, #ea580c);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(234, 88, 12, 0.24);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.MyOrders__payBtn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+}
+
+.MyOrders__payBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.MyOrders__toast {
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+
+.MyOrders__toast.is-success {
+  background: #dcfce7;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+}
+
+.MyOrders__toast.is-error {
+  background: #fee2e2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+}

@@ -21,6 +21,7 @@ import {
   FiUser,
   FiChevronDown,
   FiX,
+  FiShoppingBag,
 } from "react-icons/fi";
 
 import logo from "../../assets/footer.png";
@@ -42,9 +43,14 @@ const menuItems = [
     ],
   },
   {
-    text: "Category Management",
-    path: "/categories",
+    type: "dropdown",
+    text: "Hotel Type Management",
     icon: <FiTag size={19} />,
+    children: [
+      { text: "Hotel Type", path: "/categories", icon: <FiTag size={15} /> },
+      { text: "Add Category", path: "/category-add", icon: <FiPlusCircle size={15} /> },
+      { text: "Category Manage", path: "/category-manage", icon: <FiList size={15} /> },
+    ],
   },
 
   {
@@ -68,6 +74,11 @@ const menuItems = [
     text: "Wallet Management",
     path: "/wallets",
     icon: <FiCreditCard size={19} />,
+  },
+  {
+    text: "Orders",
+    path: "/orders",
+    icon: <FiShoppingBag size={19} />,
   },
   {
     type: "dropdown",

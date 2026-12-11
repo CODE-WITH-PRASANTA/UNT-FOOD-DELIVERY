@@ -192,3 +192,110 @@
 }
 .FoodDetailsMain-viewMore:hover { filter: brightness(1.08); }
 .FoodDetailsMain-moreWrap { display: flex; justify-content: center; margin-top: 36px; }
+
+.FoodDetailsMain-heroGallery {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.FoodDetailsMain-heroFallback {
+  width: 260px;
+  height: 220px;
+  border-radius: 14px;
+  background: #fff7ed;
+  color: #ff6b2c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 54px;
+  font-weight: 800;
+}
+
+.FoodDetailsMain-heroThumbs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.FoodDetailsMain-heroThumb {
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 2px solid transparent;
+  cursor: pointer;
+  background: #f3f4f6;
+}
+
+.FoodDetailsMain-heroThumb.is-active {
+  border-color: #ff6b2c;
+}
+
+.FoodDetailsMain-heroThumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.FoodDetailsMain-topTags {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.FoodDetailsMain-catPill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.FoodDetailsMain-offPill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #ff6b2c;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.FoodDetailsMain-priceRow {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 8px 0;
+}
+
+.FoodDetailsMain-heroPrice {
+  font-size: 24px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.FoodDetailsMain-heroOriginal {
+  font-size: 15px;
+  color: #9ca3af;
+}
+
+.FoodDetailsMain-heroCart {
+  margin-top: 14px;
+}
+
+.FoodDetailsMain-heroAddBtn {
+  padding: 10px 24px;
+  border-radius: 10px;
+  border: none;
+  background: linear-gradient(135deg, #ff6b2c, #f97316);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}

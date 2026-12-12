@@ -629,7 +629,7 @@ const NotificationsSpark = ({ tone }) => {
 /*  Main component                                                     */
 /* ------------------------------------------------------------------ */
 const Notifications = () => {
-  const [items, setItems] = useState(INITIAL_ITEMS)
+  const [items, setItems] = useState([])
   const [query, setQuery] = useState('')
   const [typeFilter, setTypeFilter] = useState('all')
   const [statusFilter, setStatusFilter] = useState('all')

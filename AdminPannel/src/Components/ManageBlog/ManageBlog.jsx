@@ -140,7 +140,7 @@ const PAGE_SIZE = 8
 const API_ORIGIN = import.meta.env.VITE_API_URL.replace(/\/api\/?$/, '')
 
 const resolveImageUrl = (img) => {
-  if (!img) return 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&w=300&q=60'
+  if (!img) return ''
   if (img.startsWith('http') || img.startsWith('data:') || img.startsWith('blob:')) return img
   return `${API_ORIGIN}${img.startsWith('/') ? '' : '/'}${img}`
 }

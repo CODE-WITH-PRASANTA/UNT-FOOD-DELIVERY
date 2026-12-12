@@ -772,7 +772,45 @@ const RefundOrdersSpark = ({ tone }) => {
 const DEFAULT_FILTERS = { reason: 'all', min: '', max: '', sort: 'newest' }
 
 const RefundOrders = () => {
-  const [orders, setOrders] = useState(INITIAL_ORDERS)
+  const [orders, setOrders] = useState([])
+
+  useEffect(() => {
+    let active = true
+    let restId = ''
+    try {
+      const raw = localStorage.getItem('account_session') || sessionStorage.getItem('account_session')
+      const u = raw ? JSON.parse(raw) : null
+      if (u?.role === 'restaurant' && u?.restaurant) {
+        restId = typeof u.restaurant === 'object' ? u.restaurant._id : u.restaurant
+      }
+    } catch {
+      restId = ''
+    }
+    const url = restId
+      ? `${import.meta.env.VITE_API_URL}/orders?status=refunded&restaurant=${encodeURIComponent(restId)}`
+      : `${import.meta.env.VITE_API_URL}/orders?status=refunded`
+    fetch(url, { credentials: 'include' })
+      .then((r) => r.json())
+      .then((json) => {
+        if (!active || !json?.success) return
+        const mapped = (Array.isArray(json.data) ? json.data : []).map((o, idx) => ({
+          id: idx + 1,
+          no: o.orderNumber || o._id.slice(-6).toUpperCase(),
+          customer: o.customerName || 'Customer',
+          item: (o.items || []).map((i) => `${i.name} x${i.qty}`).join(', ') || 'Order',
+          qty: (o.items || []).reduce((s, i) => s + (i.qty || 1), 0),
+          amount: Number(o.totalAmount || 0),
+          reason: 'Refund requested',
+          at: new Date(o.createdAt).getTime(),
+          status: 'refunded',
+        }))
+        setOrders(mapped)
+      })
+      .catch(() => {
+        if (active) setOrders([])
+      })
+    return () => { active = false }
+  }, [])
   const [tab, setTab] = useState('all')
   const [query, setQuery] = useState('')
   const [page, setPage] = useState(1)
@@ -852,7 +890,7 @@ const RefundOrders = () => {
   const reasonOptions = useMemo(
     () => [
       { value: 'all', label: 'All reasons' },
-      ...[...new Set(INITIAL_ORDERS.map((o) => o.reason))].map((r) => ({ value: r, label: r })),
+      ...[...new Set(orders.map((o) => o.reason))].map((r) => ({ value: r, label: r })),
     ],
     []
   )

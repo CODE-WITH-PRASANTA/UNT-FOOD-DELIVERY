@@ -799,7 +799,61 @@ const CustomersSpark = ({ tone }) => {
 /*  Main component                                                     */
 /* ------------------------------------------------------------------ */
 const Customers = () => {
-  const [customers, setCustomers] = useState(INITIAL_CUSTOMERS)
+  const [customers, setCustomers] = useState([])
+
+  useEffect(() => {
+    let active = true
+    let restId = ''
+    try {
+      const raw = localStorage.getItem('account_session') || sessionStorage.getItem('account_session')
+      const u = raw ? JSON.parse(raw) : null
+      if (u?.role === 'restaurant' && u?.restaurant) {
+        restId = typeof u.restaurant === 'object' ? u.restaurant._id : u.restaurant
+      }
+    } catch {
+      restId = ''
+    }
+    const url = restId
+      ? `${import.meta.env.VITE_API_URL}/orders?restaurant=${encodeURIComponent(restId)}`
+      : `${import.meta.env.VITE_API_URL}/orders`
+    fetch(url, { credentials: 'include' })
+      .then((r) => r.json())
+      .then((json) => {
+        if (!active || !json?.success) return
+        const byKey = new Map()
+        for (const o of Array.isArray(json.data) ? json.data : []) {
+          const key = (o.customerEmail || o.customerPhone || o.customerName || o._id).toLowerCase()
+          const existing = byKey.get(key)
+          const ts = new Date(o.createdAt).getTime()
+          if (existing) {
+            existing.orders += 1
+            existing.spent += Number(o.totalAmount || 0)
+            if (ts > existing.lastOrder) existing.lastOrder = ts
+          } else {
+            byKey.set(key, {
+              id: byKey.size + 1,
+              name: o.customerName || 'Customer',
+              email: o.customerEmail || '—',
+              phone: o.customerPhone || '—',
+              city: o.deliveryAddress || '—',
+              orders: 1,
+              spent: Number(o.totalAmount || 0),
+              joined: ts,
+              lastOrder: ts,
+              status: 'active',
+              plan: 'Regular',
+              avatar: '',
+              color: '#ea580c',
+            })
+          }
+        }
+        setCustomers(Array.from(byKey.values()))
+      })
+      .catch(() => {
+        if (active) setCustomers([])
+      })
+    return () => { active = false }
+  }, [])
   const [query, setQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
   const [planFilter, setPlanFilter] = useState('all')

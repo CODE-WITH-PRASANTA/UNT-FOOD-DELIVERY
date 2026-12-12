@@ -103,9 +103,51 @@ const Coins = () => (
 );
 
 const MyWalletTwo = () => {
-  const [transactions, setTransactions] = useState(INITIAL_TX);
-  const [totals, setTotals] = useState({ added: 8750, spent: 6320, cashback: 750 });
-  const [balance, setBalance] = useState(12450);
+  const [transactions, setTransactions] = useState([]);
+  const [totals, setTotals] = useState({ added: 0, spent: 0, cashback: 0 });
+  const [balance, setBalance] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    let restId = "";
+    try {
+      const raw = localStorage.getItem("account_session") || sessionStorage.getItem("account_session");
+      const u = raw ? JSON.parse(raw) : null;
+      if (u?.role === "restaurant" && u?.restaurant) {
+        restId = typeof u.restaurant === "object" ? u.restaurant._id : u.restaurant;
+      }
+    } catch {
+      restId = "";
+    }
+    const url = restId
+      ? `${import.meta.env.VITE_API_URL}/orders?restaurant=${encodeURIComponent(restId)}`
+      : `${import.meta.env.VITE_API_URL}/orders`;
+    fetch(url, { credentials: "include" })
+      .then((r) => r.json())
+      .then((json) => {
+        if (!active || !json?.success) return;
+        const paidOrders = (Array.isArray(json.data) ? json.data : []).filter(
+          (o) => o.paymentStatus === "paid"
+        );
+        const mapped = paidOrders.map((o) => ({
+          id: o._id,
+          type: "credit",
+          title: `Order #${o.orderNumber || o._id.slice(-6).toUpperCase()}`,
+          date: new Date(o.createdAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }),
+          amount: Number(o.restaurantEarning ?? o.totalAmount ?? 0),
+          status: "Completed",
+        }));
+        const earned = mapped.reduce((s, t) => s + t.amount, 0);
+        const commission = paidOrders.reduce((s, o) => s + Number(o.commissionAmount || 0), 0);
+        setTransactions(mapped);
+        setBalance(earned);
+        setTotals({ added: earned, spent: commission, cashback: 0 });
+      })
+      .catch(() => {
+        if (active) setTransactions([]);
+      });
+    return () => { active = false; };
+  }, []);
   const [filter, setFilter] = useState("All");
   const [showAll, setShowAll] = useState(false);
   const [ddOpen, setDdOpen] = useState(false);

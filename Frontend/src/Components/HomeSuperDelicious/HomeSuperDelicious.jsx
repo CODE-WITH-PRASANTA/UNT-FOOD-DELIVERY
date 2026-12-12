@@ -5,11 +5,8 @@ import React, {
   useCallback,
   useRef,
 } from 'react'
+import { Link } from 'react-router-dom'
 import './HomeSuperDelicious.css'
-
-/* ---------- bottom banners ---------- */
-import banner1 from '../../assets/image-1.png'
-import banner2 from '../../assets/img-2.png'
 
 const API_ORIGIN = import.meta.env.VITE_API_URL.replace(/\/api\/?$/, '')
 
@@ -30,11 +27,6 @@ const toSlug = (text = '') =>
     .trim()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/(^-|-$)/g, '')
-
-const banners = [
-  { id: 1, image: banner1, alt: 'Super delicious pizza menu, limited offer' },
-  { id: 2, image: banner2, alt: 'Super delicious burger, this weekend only' },
-]
 
 const ChevronIcon = ({ dir = 'right' }) => (
   <svg
@@ -288,9 +280,9 @@ const HomeSuperDelicious = () => {
                     key={isClone ? `clone-${item.id}` : item.id}
                     aria-hidden={isClone}
                   >
-                    <a
+                    <Link
                       className="HomeSuperDelicious-card"
-                      href={item.url}
+                      to={item.url}
                       tabIndex={isClone ? -1 : 0}
                       draggable="false"
                     >
@@ -299,8 +291,8 @@ const HomeSuperDelicious = () => {
                           {item.discount}% OFF
                         </span>
                       )}
-                      <span className="HomeSuperDelicious-card-media">
-                        {item.image ? (
+                      {item.image && (
+                        <span className="HomeSuperDelicious-card-media">
                           <img
                             className="HomeSuperDelicious-card-img"
                             src={item.image}
@@ -308,30 +300,13 @@ const HomeSuperDelicious = () => {
                             decoding="async"
                             draggable="false"
                           />
-                        ) : (
-                          <span
-                            style={{
-                              width: '100%',
-                              height: '100%',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              fontSize: '30px',
-                              fontWeight: 700,
-                              color: '#ff6b2c',
-                              background: '#fff7ed',
-                              borderRadius: '14px',
-                            }}
-                          >
-                            {(item.name || '?').charAt(0).toUpperCase()}
-                          </span>
-                        )}
-                      </span>
+                        </span>
+                      )}
                       <h3 className="HomeSuperDelicious-card-title">{item.name}</h3>
                       <span className="HomeSuperDelicious-card-badge">
                         ₹{item.price.toLocaleString('en-IN')}
                       </span>
-                    </a>
+                    </Link>
                   </li>
                 )
               })}
@@ -339,20 +314,6 @@ const HomeSuperDelicious = () => {
           </div>
         )}
 
-        {/* ---------- bottom banners (static) ---------- */}
-        <div className="HomeSuperDelicious-banners">
-          {banners.map((b) => (
-            <figure className="HomeSuperDelicious-banner" key={b.id}>
-              <img
-                className="HomeSuperDelicious-banner-img"
-                src={b.image}
-                alt={b.alt}
-                loading="lazy"
-              />
-              <span className="HomeSuperDelicious-banner-shine" aria-hidden="true" />
-            </figure>
-          ))}
-        </div>
       </div>
     </section>
   )

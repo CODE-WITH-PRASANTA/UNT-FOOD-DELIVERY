@@ -1,13 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import Breadcrumb from "../../Components/Breadcrumb/Breadcrumb";
-import fallbackBlogImg from "../../assets/pexels-abhinav-goswami-291528.jpg";
 import "./BlogDetails.css";
 
 const API_ORIGIN = import.meta.env.VITE_API_URL.replace(/\/api\/?$/, "");
 
 const resolveBlogImage = (img) => {
-  if (!img) return fallbackBlogImg;
+  if (!img) return "";
   if (img.startsWith("http") || img.startsWith("data:") || img.startsWith("blob:")) return img;
   return `${API_ORIGIN}${img.startsWith("/") ? "" : "/"}${img}`;
 };

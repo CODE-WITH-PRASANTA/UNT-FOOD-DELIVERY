@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import "./BlogMain.css";
 
-import fallbackBlogImg from "../../assets/pexels-abhinav-goswami-291528.jpg";
 import adImg from "../../assets/sd.png"; // advertisement image (shown as it is, nothing on top)
 import sideDonut from "../../assets/side-donut-1.png";
 
@@ -10,7 +9,7 @@ const PAGE_SIZE = 8;
 const API_ORIGIN = import.meta.env.VITE_API_URL.replace(/\/api\/?$/, "");
 
 const resolveBlogImage = (img) => {
-  if (!img) return fallbackBlogImg;
+  if (!img) return "";
   if (img.startsWith("http") || img.startsWith("data:") || img.startsWith("blob:")) return img;
   return `${API_ORIGIN}${img.startsWith("/") ? "" : "/"}${img}`;
 };

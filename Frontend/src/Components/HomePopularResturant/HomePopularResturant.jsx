@@ -1,37 +1,15 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import './HomePopularResturant.css'
 
-/* ---------- fallback card media when restaurant has no uploaded image ---------- */
-import popular1 from '../../assets/popular-1.jpg'
-import popular2 from '../../assets/popular-2.jpg'
-import popular3 from '../../assets/popular-3.jpg'
-import popular4 from '../../assets/popular-4.jpg'
-import popular5 from '../../assets/popular-5.jpg'
-import popular6 from '../../assets/popular-6.jpg'
-import popular7 from '../../assets/popular-7.jpg'
-import popular8 from '../../assets/popular-8.jpg'
+const API_ORIGIN = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/api\/?$/, '')
 
-import hotel1 from '../../assets/hotel-1.jpg'
-import hotel2 from '../../assets/hotel-2.jpg'
-import hotel3 from '../../assets/hotel-3.jpg'
-import hotel4 from '../../assets/hotel-4.jpg'
-import hotel5 from '../../assets/hotel-5.jpg'
-import hotel6 from '../../assets/hotel-6.jpg'
-import hotel7 from '../../assets/hotel-7.jpg'
-import hotel8 from '../../assets/hotel-8.jpg'
+const resolveImageUrl = (img) => {
+  if (!img) return ''
+  if (img.startsWith('http') || img.startsWith('data:') || img.startsWith('blob:')) return img
+  return `${API_ORIGIN}${img.startsWith('/') ? '' : '/'}${img}`
+}
 
-/* ---------- middle banners ---------- */
-import banner1 from '../../assets/image-1.png'
-import banner2 from '../../assets/img-2.png'
-
-const FALLBACK_IMAGES = [popular1, popular2, popular3, popular4, popular5, popular6, popular7, popular8]
-const FALLBACK_LOGOS = [hotel1, hotel2, hotel3, hotel4, hotel5, hotel6, hotel7, hotel8]
-const LOGO_BGS = ['#f6f06a', '#e8c3a4', '#dcdcdc', '#f7c6c0', '#d62a2a', '#e4e4e4', '#e9a93a', '#f9c9d8']
-
-const banners = [
-  { id: 1, image: banner1, alt: 'Super delicious burger, this weekend only' },
-  { id: 2, image: banner2, alt: 'Super delicious pizza menu, limited offer' },
-]
+const LOGO_BGS = ['#ffedd5', '#fee2e2', '#dcfce7', '#e0f2fe', '#fef3c7', '#f3e8ff']
 
 const toSlug = (text = '') =>
   text
@@ -102,13 +80,29 @@ const RestaurantCard = ({ data, index }) => (
   >
     <a className="HomePopularResturant-card" href={`/${data.slug}`} draggable="false">
       <div className="HomePopularResturant-card-media">
-        <img
-          className="HomePopularResturant-card-img"
-          src={data.image}
-          alt={data.name}
-          loading="lazy"
-          draggable="false"
-        />
+        {data.image ? (
+          <img
+            className="HomePopularResturant-card-img"
+            src={data.image}
+            alt={data.name}
+            loading="lazy"
+            draggable="false"
+          />
+        ) : (
+          <div
+            className="HomePopularResturant-card-img"
+            style={{
+              display: 'grid',
+              placeItems: 'center',
+              background: 'linear-gradient(135deg, #fff7ed, #ffedd5)',
+              color: '#ea580c',
+              fontSize: '42px',
+              fontWeight: 800,
+            }}
+          >
+            {(data.name || 'R').charAt(0).toUpperCase()}
+          </div>
+        )}
         <span className="HomePopularResturant-card-edge" aria-hidden="true" />
         <span className="HomePopularResturant-card-cta">
           View Menu <ArrowIcon />
@@ -168,11 +162,25 @@ const HomePopularResturant = () => {
   useEffect(() => {
     let active = true
     setLoading(true)
-    fetch(`${import.meta.env.VITE_API_URL}/restaurants`)
-      .then((res) => res.json())
-      .then((json) => {
+    Promise.all([
+      fetch(`${import.meta.env.VITE_API_URL}/restaurants`).then((res) => res.json()),
+      fetch(`${import.meta.env.VITE_API_URL}/foods`).then((res) => res.json()),
+    ])
+      .then(([restJson, foodJson]) => {
         if (!active) return
-        const list = Array.isArray(json.data) ? json.data : []
+        const list = Array.isArray(restJson.data) ? restJson.data : []
+        const foodsList = (Array.isArray(foodJson.data) ? foodJson.data : []).filter(
+          (f) => f.status === 'Active'
+        )
+        const foodImgByRest = new Map()
+        for (const f of foodsList) {
+          const rId = typeof f.restaurant === 'object' ? f.restaurant?._id : f.restaurant
+          if (rId && !foodImgByRest.has(rId)) {
+            const raw = (Array.isArray(f.images) && f.images[0]) || f.image || ''
+            if (raw) foodImgByRest.set(rId, resolveImageUrl(raw))
+          }
+        }
+
         const approved = list.filter((r) => r.status === 'Approved')
         const mapped = approved.map((r, idx) => ({
           id: r._id,
@@ -182,8 +190,7 @@ const HomePopularResturant = () => {
           time: '9:00 am - 11:00 pm',
           address: [r.address, r.city].filter(Boolean).join(', ') || r.city || 'India',
           rating: 5,
-          image: FALLBACK_IMAGES[idx % FALLBACK_IMAGES.length],
-          logo: FALLBACK_LOGOS[idx % FALLBACK_LOGOS.length],
+          image: foodImgByRest.get(r._id) || '',
           logoBg: LOGO_BGS[idx % LOGO_BGS.length],
         }))
         setRestaurants(mapped)
@@ -289,30 +296,6 @@ const HomePopularResturant = () => {
             >
               {firstRow.map((r, i) => (
                 <RestaurantCard key={r.id} data={r} index={i} />
-              ))}
-            </div>
-
-            {/* ---------- middle banners ---------- */}
-            <div
-              ref={bannerRef}
-              className={`HomePopularResturant-banners ${bannerInView ? 'HomePopularResturant-inview' : ''}`}
-            >
-              {banners.map((b, i) => (
-                <div
-                  className="HomePopularResturant-item"
-                  key={b.id}
-                  style={{ '--HomePopularResturant-delay': `${i * 0.15}s` }}
-                >
-                  <figure className="HomePopularResturant-banner">
-                    <img
-                      className="HomePopularResturant-banner-img"
-                      src={b.image}
-                      alt={b.alt}
-                      loading="lazy"
-                    />
-                    <span className="HomePopularResturant-banner-shine" aria-hidden="true" />
-                  </figure>
-                </div>
               ))}
             </div>
 

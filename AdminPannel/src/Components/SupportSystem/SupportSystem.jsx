@@ -243,7 +243,31 @@ const SupportSystemDropdown = ({
 
 /* ---------------- Main Component ---------------- */
 const SupportSystem = () => {
-  const [tickets, setTickets] = useState(INITIAL_TICKETS);
+  const [tickets, setTickets] = useState([]);
+
+  useEffect(() => {
+    let active = true;
+    fetch(`${import.meta.env.VITE_API_URL}/contacts`, { credentials: "include" })
+      .then((r) => r.json())
+      .then((json) => {
+        if (!active || !json?.success) return;
+        const list = (Array.isArray(json.data) ? json.data : []).map((c, idx) => ({
+          id: c._id || `TKT-${idx + 1}`,
+          subject: c.subject || "Customer Inquiry",
+          customer: c.name || "User",
+          email: c.email || "",
+          message: c.message || "",
+          priority: "Medium",
+          status: c.status === "Resolved" ? "Resolved" : "Open",
+          date: c.createdAt ? new Date(c.createdAt).toISOString().slice(0, 10) : "",
+        }));
+        setTickets(list);
+      })
+      .catch(() => {
+        if (active) setTickets([]);
+      });
+    return () => { active = false; };
+  }, []);
   const [search, setSearch] = useState("");
   const [priority, setPriority] = useState("All");
   const [status, setStatus] = useState("All");

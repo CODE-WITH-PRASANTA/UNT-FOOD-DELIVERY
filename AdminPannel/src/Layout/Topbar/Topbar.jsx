@@ -7,22 +7,14 @@ import "./Topbar.css";
 
 const AUTH_KEY = "isAdminAuthenticated";
 
-const DEFAULT_AVATAR =
-  "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80";
-
-// Static admin profile (replace with real data later)
 const currentProfile = {
   name: "Admin User",
   email: "admin@unt.com",
   role: "Super Admin",
-  avatar: DEFAULT_AVATAR,
+  avatar: "",
 };
 
-const notifications = [
-  { id: 1, text: "New order", highlight: "#UNT-9402", suffix: "placed.", time: "5 mins ago" },
-  { id: 2, text: "New restaurant partner request received.", time: "10 mins ago" },
-  { id: 3, text: "Welcome to the UNT Admin Panel.", time: "Just now" },
-];
+const notifications = [];
 
 const Topbar = ({ toggleSidebar, isMobileOpen = false }) => {
   const navigate = useNavigate();
@@ -194,15 +186,27 @@ const Topbar = ({ toggleSidebar, isMobileOpen = false }) => {
               }}
             >
               <div className="Topbar-avatar-wrapper">
-                <img
-                  src={currentProfile.avatar}
-                  alt="Admin Profile"
-                  className="Topbar-avatar"
-                  onError={(e) => {
-                    e.currentTarget.onerror = null;
-                    e.currentTarget.src = DEFAULT_AVATAR;
-                  }}
-                />
+                {currentProfile.avatar ? (
+                  <img
+                    src={currentProfile.avatar}
+                    alt="Admin Profile"
+                    className="Topbar-avatar"
+                  />
+                ) : (
+                  <div
+                    className="Topbar-avatar"
+                    style={{
+                      display: "grid",
+                      placeItems: "center",
+                      background: "linear-gradient(135deg, #ff7a00, #ea580c)",
+                      color: "#fff",
+                      fontWeight: 800,
+                      fontSize: "14px",
+                    }}
+                  >
+                    {(currentProfile.name || "A").charAt(0).toUpperCase()}
+                  </div>
+                )}
                 <span className="Topbar-status-indicator" />
               </div>
 

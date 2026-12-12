@@ -131,7 +131,7 @@ const Login = () => {
             <div className="Login-success-icon-wrapper">
               <FiCheckCircle size={74} className="Login-success-icon" />
             </div>
-            <h2 className="Login-success-title">Welcome back, {DEMO_USER}</h2>
+            <h2 className="Login-success-title">Welcome back, {formData.identifier || "Admin"}</h2>
             <p className="Login-success-subtitle">
               Opening {BRAND_NAME} Kitchen &amp; Dispatch Hub
             </p>

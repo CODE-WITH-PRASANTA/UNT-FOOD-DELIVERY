@@ -72,6 +72,26 @@ export const login = async (req, res) => {
       return res.status(400).json({ success: false, message: "Credentials and password are required" });
     }
 
+    const adminEmail = (process.env.ADMIN_EMAIL || "").trim().toLowerCase();
+    const adminUsername = (process.env.ADMIN_USERNAME || "").trim().toLowerCase();
+    const adminPassword = process.env.ADMIN_PASSWORD || "";
+    if (
+      adminPassword &&
+      (loginId === adminEmail || loginId === adminUsername) &&
+      password === adminPassword
+    ) {
+      const adminUser = {
+        id: "env-admin",
+        name: process.env.ADMIN_NAME || "Admin",
+        username: adminUsername,
+        email: adminEmail,
+        role: "admin",
+      };
+      const token = signToken({ _id: adminUser.id, role: "admin" });
+      setAuthCookie(res, token, req.body.remember !== false);
+      return res.json({ success: true, token, user: adminUser });
+    }
+
     const user = await User.findOne({
       $or: [{ email: loginId }, { username: new RegExp(`^${loginId}$`, "i") }],
     });
@@ -273,6 +293,19 @@ export const getSession = async (req, res) => {
       return res.json({ success: true, authenticated: false, user: null });
     }
     const decoded = jwt.verify(token, JWT_SECRET);
+    if (decoded.id === "env-admin" && decoded.role === "admin") {
+      return res.json({
+        success: true,
+        authenticated: true,
+        user: {
+          id: "env-admin",
+          name: process.env.ADMIN_NAME || "Admin",
+          username: (process.env.ADMIN_USERNAME || "").trim().toLowerCase(),
+          email: (process.env.ADMIN_EMAIL || "").trim().toLowerCase(),
+          role: "admin",
+        },
+      });
+    }
     const user = await User.findById(decoded.id).select("-password");
     if (!user) {
       return res.json({ success: true, authenticated: false, user: null });

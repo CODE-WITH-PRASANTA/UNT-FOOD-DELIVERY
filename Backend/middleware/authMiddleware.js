@@ -15,6 +15,17 @@ export const protect = async (req, res, next) => {
     }
 
     const decoded = jwt.verify(token, JWT_SECRET);
+    if (decoded.id === "env-admin" && decoded.role === "admin") {
+      req.user = {
+        _id: "env-admin",
+        id: "env-admin",
+        name: process.env.ADMIN_NAME || "Admin",
+        username: (process.env.ADMIN_USERNAME || "").trim().toLowerCase(),
+        email: (process.env.ADMIN_EMAIL || "").trim().toLowerCase(),
+        role: "admin",
+      };
+      return next();
+    }
     const user = await User.findById(decoded.id).select("-password");
     if (!user) {
       return res.status(401).json({ success: false, message: "User not found" });

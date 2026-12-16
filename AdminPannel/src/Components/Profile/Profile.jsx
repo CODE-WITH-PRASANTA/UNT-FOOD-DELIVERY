@@ -670,7 +670,7 @@ const Profile = () => {
 
   return (
     <div className="Profile">
-      <input ref={fileRef} type="file" accept="image/png,image/jpeg" hidden onChange={onFileInput} />
+      <input ref={fileRef} type="file" accept="image/*" hidden onChange={onFileInput} />
 
       <main className="Profile-main">
         <div className="Profile-tabs" role="tablist" aria-label="Profile sections">

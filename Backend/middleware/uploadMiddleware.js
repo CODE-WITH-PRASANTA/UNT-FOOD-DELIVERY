@@ -8,15 +8,42 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const BACKEND_ROOT = path.resolve(__dirname, "..");
 
-const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/svg+xml", "image/webp"];
+const IMAGE_EXTS = /\.(jpe?g|png|gif|webp|avif|svg|bmp|ico|tiff?|heic|heif|jfif|pjpeg|pjp|apng)$/i;
+
+const isImageFile = (file) =>
+  Boolean(file?.mimetype?.startsWith("image/") || IMAGE_EXTS.test(file?.originalname || ""));
+
+const saveProcessedImage = async ({ file, uploadDir, baseName, unique, width, height, fit = "cover" }) => {
+  const isSvg = file.mimetype === "image/svg+xml" || /\.svg$/i.test(file.originalname || "");
+  if (isSvg) {
+    const filename = `${baseName}-${unique}.svg`;
+    await fs.promises.writeFile(path.join(uploadDir, filename), file.buffer);
+    return filename;
+  }
+
+  try {
+    const filename = `${baseName}-${unique}.webp`;
+    await sharp(file.buffer)
+      .resize(width, height, { fit, withoutEnlargement: true })
+      .webp({ quality: 85 })
+      .toFile(path.join(uploadDir, filename));
+    return filename;
+  } catch {
+    const ext = path.extname(file.originalname || "").toLowerCase() || ".png";
+    const safeExt = /^\.[a-z0-9]{1,8}$/i.test(ext) ? ext : ".png";
+    const filename = `${baseName}-${unique}${safeExt}`;
+    await fs.promises.writeFile(path.join(uploadDir, filename), file.buffer);
+    return filename;
+  }
+};
 
 const createUploader = (maxSizeBytes) =>
   multer({
     storage: multer.memoryStorage(),
     limits: { fileSize: maxSizeBytes },
     fileFilter: (req, file, cb) => {
-      if (!ALLOWED_TYPES.includes(file.mimetype)) {
-        return cb(new Error("Only JPG, PNG, SVG, or WebP images are allowed"));
+      if (!isImageFile(file)) {
+        return cb(new Error("Only image files are allowed"));
       }
       cb(null, true);
     },
@@ -38,21 +65,14 @@ const createImageProcessor = ({ folder, nameField, width, height }) => {
         .replace(/(^-|-$)/g, "") || folder;
 
       const unique = `${Date.now()}-${Math.round(Math.random() * 1e6)}`;
-
-      if (req.file.mimetype === "image/svg+xml") {
-        const filename = `${rawName}-${unique}.svg`;
-        await fs.promises.writeFile(path.join(uploadDir, filename), req.file.buffer);
-        req.uploadedImagePath = `/uploads/${folder}/${filename}`;
-        return next();
-      }
-
-      const filename = `${rawName}-${unique}.webp`;
-      const outputPath = path.join(uploadDir, filename);
-
-      await sharp(req.file.buffer)
-        .resize(width, height, { fit: "cover", withoutEnlargement: true })
-        .webp({ quality: 85 })
-        .toFile(outputPath);
+      const filename = await saveProcessedImage({
+        file: req.file,
+        uploadDir,
+        baseName: rawName,
+        unique,
+        width,
+        height,
+      });
 
       req.uploadedImagePath = `/uploads/${folder}/${filename}`;
       next();
@@ -121,18 +141,15 @@ const createMultiImageProcessor = ({ folder, nameField, width, height }) => {
 
       for (const file of files) {
         const unique = `${Date.now()}-${Math.round(Math.random() * 1e6)}`;
-        if (file.mimetype === "image/svg+xml") {
-          const filename = `${baseName}-${unique}.svg`;
-          await fs.promises.writeFile(path.join(uploadDir, filename), file.buffer);
-          req.uploadedImagePaths.push(`/uploads/${folder}/${filename}`);
-        } else {
-          const filename = `${baseName}-${unique}.webp`;
-          await sharp(file.buffer)
-            .resize(width, height, { fit: "cover", withoutEnlargement: true })
-            .webp({ quality: 85 })
-            .toFile(path.join(uploadDir, filename));
-          req.uploadedImagePaths.push(`/uploads/${folder}/${filename}`);
-        }
+        const filename = await saveProcessedImage({
+          file,
+          uploadDir,
+          baseName,
+          unique,
+          width,
+          height,
+        });
+        req.uploadedImagePaths.push(`/uploads/${folder}/${filename}`);
       }
       next();
     } catch (error) {
@@ -165,7 +182,6 @@ export const processComboPackImages = createMultiImageProcessor({
   height: 500,
 });
 
-const DOC_ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
 const RESTAURANT_UPLOAD_DIR = path.join(BACKEND_ROOT, "uploads", "restaurant");
 fs.mkdirSync(RESTAURANT_UPLOAD_DIR, { recursive: true });
 
@@ -173,12 +189,14 @@ export const uploadRestaurantDocs = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 2 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
-    if (!DOC_ALLOWED_TYPES.includes(file.mimetype)) {
-      return cb(new Error("Only PDF, JPG, PNG, or WebP files are allowed"));
+    const isPdf = file.mimetype === "application/pdf" || /\.pdf$/i.test(file.originalname || "");
+    if (!isPdf && !isImageFile(file)) {
+      return cb(new Error("Only PDF or image files are allowed"));
     }
     cb(null, true);
   },
 }).fields([
+  { name: "restaurantImage", maxCount: 1 },
   { name: "fssaiDoc", maxCount: 1 },
   { name: "gstDoc", maxCount: 1 },
   { name: "panDoc", maxCount: 1 },
@@ -201,16 +219,20 @@ export const processRestaurantDocs = async (req, res, next) => {
       if (!file) continue;
       const unique = `${Date.now()}-${Math.round(Math.random() * 1e6)}`;
 
-      if (file.mimetype === "application/pdf") {
+      if (file.mimetype === "application/pdf" || /\.pdf$/i.test(file.originalname || "")) {
         const filename = `${baseName}-${field}-${unique}.pdf`;
         await fs.promises.writeFile(path.join(RESTAURANT_UPLOAD_DIR, filename), file.buffer);
         req.uploadedDocs[field] = `/uploads/restaurant/${filename}`;
       } else {
-        const filename = `${baseName}-${field}-${unique}.webp`;
-        await sharp(file.buffer)
-          .resize(1200, 1200, { fit: "inside", withoutEnlargement: true })
-          .webp({ quality: 85 })
-          .toFile(path.join(RESTAURANT_UPLOAD_DIR, filename));
+        const filename = await saveProcessedImage({
+          file,
+          uploadDir: RESTAURANT_UPLOAD_DIR,
+          baseName: `${baseName}-${field}`,
+          unique,
+          width: 1200,
+          height: 1200,
+          fit: "inside",
+        });
         req.uploadedDocs[field] = `/uploads/restaurant/${filename}`;
       }
     }

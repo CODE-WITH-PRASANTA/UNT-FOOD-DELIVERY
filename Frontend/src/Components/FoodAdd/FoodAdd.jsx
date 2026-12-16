@@ -307,7 +307,7 @@ const FoodAdd = () => {
               <div className="FoodAdd__dropPlaceholder">
                 <FiUploadCloud size={36} />
                 <span>Click to upload multiple images</span>
-                <small>JPG, PNG, WEBP &bull; Max 2MB each</small>
+                <small>Any image format &bull; Max 2MB each</small>
               </div>
             </div>
 

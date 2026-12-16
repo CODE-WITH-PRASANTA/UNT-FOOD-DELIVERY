@@ -86,8 +86,13 @@ const FONT_SIZES = [12, 14, 16, 18, 20, 24, 28, 32].map((n) => ({
   label: `${n}`,
 }));
 
+const IMAGE_EXTS = /\.(jpe?g|png|gif|webp|avif|svg|bmp|ico|tiff?|heic|heif|jfif|apng)$/i;
+const isImageFile = (file) =>
+  Boolean(file && ((file.type && file.type.startsWith("image/")) || IMAGE_EXTS.test(file.name || "")));
+const isPdfFile = (file) =>
+  Boolean(file && (file.type === "application/pdf" || /\.pdf$/i.test(file.name || "")));
+
 const FILE_RULES = {
-  types: ["application/pdf", "image/jpeg", "image/jpg", "image/png"],
   maxBytes: 2 * 1024 * 1024,
 };
 
@@ -121,6 +126,7 @@ const INITIAL_FORM = {
 };
 
 const INITIAL_FILES = {
+  restaurantImage: null,
   fssaiDoc: null,
   gstDoc: null,
   panDoc: null,
@@ -688,7 +694,7 @@ const HireResturantUpload = ({ name, label, file, error, onSelect, onRemove }) =
         <input
           ref={inputRef}
           type="file"
-          accept=".pdf,.jpg,.jpeg,.png"
+          accept=".pdf,image/*"
           className="HireResturant-uploadInput"
           onChange={(e) => {
             pick(e.target.files[0]);
@@ -719,10 +725,124 @@ const HireResturantUpload = ({ name, label, file, error, onSelect, onRemove }) =
           <>
             <Icon name="upload" size={34} className="HireResturant-uploadIcon" />
             <p className="HireResturant-uploadClick">Click to upload file</p>
-            <p className="HireResturant-uploadHint">Supports: PDF, JPG, PNG (Max Size: 2MB)</p>
+            <p className="HireResturant-uploadHint">Supports: PDF or Any Image (Max Size: 2MB)</p>
           </>
         )}
       </div>
+      <HireResturantError message={error} />
+    </div>
+  );
+};
+
+/* =====================================================
+   Premium Restaurant Cover Image Upload (with live preview)
+   ===================================================== */
+const HireResturantImageUpload = ({ file, existingUrl, error, onSelect, onRemove }) => {
+  const inputRef = useRef(null);
+  const [drag, setDrag] = useState(false);
+  const [objectUrl, setObjectUrl] = useState("");
+
+  useEffect(() => {
+    if (!file) {
+      setObjectUrl("");
+      return undefined;
+    }
+    const url = URL.createObjectURL(file);
+    setObjectUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
+
+  const resolvedExisting = useMemo(() => {
+    if (!existingUrl) return "";
+    if (/^https?:\/\//i.test(existingUrl)) return existingUrl;
+    const base = (import.meta.env.VITE_API_URL || "").replace(/\/api\/?$/, "");
+    const normalized = existingUrl.startsWith("/") ? existingUrl : `/${existingUrl}`;
+    return `${base}${normalized}`;
+  }, [existingUrl]);
+
+  const previewSrc = objectUrl || resolvedExisting;
+  const pick = (f) => f && onSelect("restaurantImage", f);
+
+  return (
+    <div className="HireResturant-field HireResturant-field--full" data-field="restaurantImage">
+      <HireResturantLabel icon="image" text="Restaurant Cover Image" htmlFor="restaurantImageInput" />
+      <input
+        id="restaurantImageInput"
+        ref={inputRef}
+        type="file"
+        accept="image/*"
+        className="HireResturant-uploadInput"
+        onChange={(e) => {
+          pick(e.target.files[0]);
+          e.target.value = "";
+        }}
+      />
+
+      {previewSrc ? (
+        <div className={`HireResturant-coverPreview ${error ? "HireResturant-coverPreview--error" : ""}`}>
+          <img src={previewSrc} alt="Restaurant cover preview" className="HireResturant-coverImg" />
+          <div className="HireResturant-coverShade" aria-hidden="true" />
+          <div className="HireResturant-coverBar">
+            <div className="HireResturant-coverMeta">
+              <span className="HireResturant-coverPill">
+                <Icon name="check" size={13} />
+                {file ? file.name : "Current Cover Photo"}
+              </span>
+              {file && <span className="HireResturant-coverSize">{formatBytes(file.size)}</span>}
+            </div>
+            <div className="HireResturant-coverActions">
+              <button
+                type="button"
+                className="HireResturant-coverBtn"
+                onClick={() => inputRef.current && inputRef.current.click()}
+              >
+                <Icon name="upload" size={14} />
+                <span>Change</span>
+              </button>
+              {file && (
+                <button
+                  type="button"
+                  className="HireResturant-coverBtn HireResturant-coverBtn--danger"
+                  onClick={() => onRemove("restaurantImage")}
+                  aria-label="Remove Restaurant Image"
+                >
+                  <Icon name="trash" size={14} />
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div
+          className={`HireResturant-coverDrop ${drag ? "HireResturant-coverDrop--drag" : ""} ${
+            error ? "HireResturant-coverDrop--error" : ""
+          }`}
+          role="button"
+          tabIndex={0}
+          onClick={() => inputRef.current && inputRef.current.click()}
+          onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && inputRef.current.click()}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDrag(true);
+          }}
+          onDragLeave={() => setDrag(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setDrag(false);
+            pick(e.dataTransfer.files[0]);
+          }}
+        >
+          <span className="HireResturant-coverIcon">
+            <Icon name="upload" size={24} />
+          </span>
+          <div className="HireResturant-coverText">
+            <p className="HireResturant-coverTitle">Upload Restaurant Cover Photo</p>
+            <p className="HireResturant-coverSub">
+              Drag &amp; drop or <span>browse</span> • Shown on homepage &amp; menu header (Any image, Max 2MB)
+            </p>
+          </div>
+        </div>
+      )}
       <HireResturantError message={error} />
     </div>
   );
@@ -1034,6 +1154,7 @@ const HireResturant = () => {
         confirmPassword: "",
       });
       setExistingDocs({
+        restaurantImage: r.restaurantImage || "",
         fssaiDoc: r.fssaiDoc || "",
         gstDoc: r.gstDoc || "",
         panDoc: r.panDoc || "",
@@ -1092,8 +1213,12 @@ const HireResturant = () => {
   };
 
   const handleFileSelect = (name, file) => {
-    if (!FILE_RULES.types.includes(file.type)) {
-      setErrors((p) => ({ ...p, [name]: "Only PDF, JPG or PNG files are allowed" }));
+    const valid = name === "restaurantImage" ? isImageFile(file) : isImageFile(file) || isPdfFile(file);
+    if (!valid) {
+      setErrors((p) => ({
+        ...p,
+        [name]: name === "restaurantImage" ? "Only image files are allowed" : "Only PDF or image files are allowed",
+      }));
       return;
     }
     if (file.size > FILE_RULES.maxBytes) {
@@ -1117,7 +1242,7 @@ const HireResturant = () => {
     const order = [
       "restaurantName", "ownerName", "supportNumber", "email", "category", "address", "city", "pinCode",
       "description", "fssaiNumber", "gstNumber", "panNumber", "bankDetails", "accountHolder", "ifscCode",
-      "fssaiDoc", "gstDoc", "panDoc", "bankDoc", "loginId", "password", "confirmPassword",
+      "restaurantImage", "fssaiDoc", "gstDoc", "panDoc", "bankDoc", "loginId", "password", "confirmPassword",
     ];
     const first = order.find((k) => errs[k]);
     if (!first || !rootRef.current) return;
@@ -1201,6 +1326,13 @@ const HireResturant = () => {
           </header>
 
           <div className="HireResturant-fields">
+            <HireResturantImageUpload
+              file={files.restaurantImage}
+              existingUrl={existingDocs.restaurantImage}
+              error={errors.restaurantImage}
+              onSelect={handleFileSelect}
+              onRemove={handleFileRemove}
+            />
             <HireResturantText
               name="restaurantName"
               label="Restaurant Name"
@@ -1360,37 +1492,6 @@ const HireResturant = () => {
               onChange={handleChange}
               error={errors.panNumber}
             />
-            <HireResturantText
-              name="bankDetails"
-              label="Bank Details"
-              labelIcon="bank"
-              inputIcon="bank"
-              inputMode="numeric"
-              placeholder="Enter Bank Details"
-              value={form.bankDetails}
-              onChange={handleChange}
-              error={errors.bankDetails}
-            />
-            <HireResturantText
-              name="accountHolder"
-              label="Account Holder Name"
-              labelIcon="user"
-              inputIcon="user"
-              placeholder="Enter Account Holder Name"
-              value={form.accountHolder}
-              onChange={handleChange}
-              error={errors.accountHolder}
-            />
-            <HireResturantText
-              name="ifscCode"
-              label="IFSC Code"
-              labelIcon="bank"
-              inputIcon="bank"
-              placeholder="Enter IFSC Code"
-              value={form.ifscCode}
-              onChange={handleChange}
-              error={errors.ifscCode}
-            />
 
             <div className="HireResturant-field" data-field="commissionPercent">
               <HireResturantLabel icon="tag" text="UNT Online Commission (%)" htmlFor="commissionPercent" />
@@ -1409,6 +1510,52 @@ const HireResturant = () => {
                 />
               </div>
               <HireResturantError message={errors.commissionPercent} />
+            </div>
+
+            <div className="HireResturant-bankBox">
+              <div className="HireResturant-bankHead">
+                <span className="HireResturant-bankBadge">
+                  <Icon name="bank" size={16} />
+                </span>
+                <div>
+                  <h3 className="HireResturant-bankTitle">Bank Account Details</h3>
+                  <p className="HireResturant-bankSub">Used for restaurant order settlements and payouts</p>
+                </div>
+              </div>
+              <div className="HireResturant-fields">
+                <HireResturantText
+                  name="bankDetails"
+                  label="Bank Account Number"
+                  labelIcon="bank"
+                  inputIcon="bank"
+                  inputMode="numeric"
+                  placeholder="Enter Bank Account Number"
+                  value={form.bankDetails}
+                  onChange={handleChange}
+                  error={errors.bankDetails}
+                  full
+                />
+                <HireResturantText
+                  name="accountHolder"
+                  label="Account Holder Name"
+                  labelIcon="user"
+                  inputIcon="user"
+                  placeholder="Enter Account Holder Name"
+                  value={form.accountHolder}
+                  onChange={handleChange}
+                  error={errors.accountHolder}
+                />
+                <HireResturantText
+                  name="ifscCode"
+                  label="IFSC Code"
+                  labelIcon="bank"
+                  inputIcon="bank"
+                  placeholder="Enter IFSC Code"
+                  value={form.ifscCode}
+                  onChange={handleChange}
+                  error={errors.ifscCode}
+                />
+              </div>
             </div>
 
             {UPLOADS.map((u) => (

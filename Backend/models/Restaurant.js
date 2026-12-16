@@ -20,6 +20,7 @@ const restaurantSchema = new mongoose.Schema(
     bankDetails: { type: String, default: "", trim: true },
     accountHolder: { type: String, default: "", trim: true },
     ifscCode: { type: String, default: "", trim: true },
+    restaurantImage: { type: String, default: "" },
     fssaiDoc: { type: String, default: "" },
     gstDoc: { type: String, default: "" },
     panDoc: { type: String, default: "" },

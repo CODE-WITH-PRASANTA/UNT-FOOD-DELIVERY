@@ -20,7 +20,7 @@ const generateTempPassword = () => {
   return `Unt@${code}${Math.floor(10 + Math.random() * 89)}`;
 };
 
-const DOC_FIELDS = ["fssaiDoc", "gstDoc", "panDoc", "bankDoc"];
+const DOC_FIELDS = ["restaurantImage", "fssaiDoc", "gstDoc", "panDoc", "bankDoc"];
 
 const cleanupUploadedDocs = async (docsObj = {}) => {
   for (const field of DOC_FIELDS) {
@@ -96,6 +96,7 @@ export const createRestaurant = async (req, res) => {
       bankDetails: req.body.bankDetails?.trim() || "",
       accountHolder: req.body.accountHolder?.trim() || "",
       ifscCode: req.body.ifscCode?.trim() || "",
+      restaurantImage: uploadedDocs.restaurantImage || "",
       fssaiDoc: uploadedDocs.fssaiDoc || "",
       gstDoc: uploadedDocs.gstDoc || "",
       panDoc: uploadedDocs.panDoc || "",

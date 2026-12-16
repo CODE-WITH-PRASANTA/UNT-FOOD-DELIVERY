@@ -290,9 +290,11 @@ const RestaurantList = ({ stickyTop = 78 }) => {
             const minPrice = prices.length > 0 ? Math.min(...prices) : 0
             const isPureVeg =
               restFoods.length > 0 ? restFoods.every((f) => f.isVeg !== false) : true
-            const rawImg = firstFood
-              ? (Array.isArray(firstFood.images) && firstFood.images[0]) || firstFood.image
-              : ''
+            const rawImg =
+              r.restaurantImage ||
+              (firstFood
+                ? (Array.isArray(firstFood.images) && firstFood.images[0]) || firstFood.image
+                : '')
             const restSlug = toSlug(r.restaurantName || r._id)
 
             return {

@@ -19,7 +19,12 @@ import './AddCatagory.css'
 
 const AddCatagoryEmptyForm = { name: '', subtitle: '', image: null, imageFile: null, emoji: null }
 
-const AddCatagoryAllowedTypes = ['image/jpeg', 'image/png', 'image/svg+xml', 'image/webp']
+const isImageFile = (file) =>
+  Boolean(
+    file &&
+      ((file.type && file.type.startsWith('image/')) ||
+        /\.(jpe?g|png|gif|webp|avif|svg|bmp|ico|tiff?|heic|heif|jfif|apng)$/i.test(file.name || ''))
+  )
 const AddCatagoryMaxSize = 2 * 1024 * 1024 // 2 MB
 const PAGE_SIZE_GRID = 8
 const PAGE_SIZE_LIST = 6
@@ -97,8 +102,8 @@ const AddCatagory = () => {
   const processFile = (file) => {
     if (!file) return
 
-    if (!AddCatagoryAllowedTypes.includes(file.type)) {
-      setErrors((prev) => ({ ...prev, image: 'Only JPG, PNG, SVG or WebP files are allowed' }))
+    if (!isImageFile(file)) {
+      setErrors((prev) => ({ ...prev, image: 'Only image files are allowed' }))
       return
     }
     if (file.size > AddCatagoryMaxSize) {
@@ -351,7 +356,7 @@ const AddCatagory = () => {
                 ref={fileRef}
                 id="AddCatagory-file"
                 type="file"
-                accept=".jpg,.jpeg,.png,.svg,image/jpeg,image/png,image/svg+xml"
+                accept="image/*"
                 className="AddCatagory__fileInput"
                 onChange={handleFileChange}
               />
@@ -401,7 +406,7 @@ const AddCatagory = () => {
                   <FiImage className="AddCatagory__dropIcon" />
                   <strong className="AddCatagory__dropTitle">Click to upload image</strong>
                   <span className="AddCatagory__dropSub">or drag and drop</span>
-                  <small className="AddCatagory__dropHint">Supports: JPG, PNG, SVG</small>
+                  <small className="AddCatagory__dropHint">Supports: Any image format (Max 2MB)</small>
                 </div>
               )}
 

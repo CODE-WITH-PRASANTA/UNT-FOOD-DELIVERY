@@ -366,7 +366,7 @@ const Testimonial = () => {
     const file = e.target.files && e.target.files[0]
     if (!file) return
     if (!file.type.startsWith('image/')) {
-      setErrors((er) => ({ ...er, image: 'Please choose an image file (JPG, PNG or WebP).' }))
+      setErrors((er) => ({ ...er, image: 'Please choose an image file.' }))
       return
     }
     if (file.size > 5 * 1024 * 1024) {

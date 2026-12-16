@@ -1139,3 +1139,215 @@
   padding: 6px 10px;
   border-radius: 8px;
 }
+
+/* ---------------- Bank Account Details section ---------------- */
+.HireResturant-bankBox {
+  grid-column: 1 / -1;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 18px;
+}
+
+.HireResturant-bankHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px dashed #cbd5e1;
+}
+
+.HireResturant-bankBadge {
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  color: #15803d;
+  background: #dcfce7;
+  border: 1px solid #bbf7d0;
+}
+
+.HireResturant-bankTitle {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--rr-navy);
+}
+
+.HireResturant-bankSub {
+  margin: 2px 0 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--rr-muted);
+}
+
+/* ---------------- Premium Restaurant Cover Upload ---------------- */
+.HireResturant-coverDrop {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 20px;
+  border-radius: 16px;
+  border: 1.5px dashed #fdba74;
+  background: linear-gradient(135deg, #fffaf5 0%, #fff4e8 100%);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.HireResturant-coverDrop:hover,
+.HireResturant-coverDrop--drag {
+  border-color: #f97316;
+  background: linear-gradient(135deg, #fff5eb 0%, #ffedd5 100%);
+  box-shadow: 0 10px 24px rgba(249, 115, 22, 0.12);
+  transform: translateY(-1px);
+}
+
+.HireResturant-coverDrop--error {
+  border-color: #ef4444;
+  background: #fef2f2;
+}
+
+.HireResturant-coverIcon {
+  flex: 0 0 auto;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  color: #ffffff;
+  background: linear-gradient(135deg, #ff8a3d, #ea580c);
+  box-shadow: 0 8px 18px rgba(234, 88, 12, 0.28);
+}
+
+.HireResturant-coverText {
+  min-width: 0;
+}
+
+.HireResturant-coverTitle {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--rr-navy);
+}
+
+.HireResturant-coverSub {
+  margin: 3px 0 0;
+  font-size: 12.2px;
+  color: var(--rr-muted);
+}
+
+.HireResturant-coverSub span {
+  color: #ea580c;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.HireResturant-coverPreview {
+  position: relative;
+  height: 190px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1.5px solid #fed7aa;
+  background: #0f172a;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.1);
+}
+
+.HireResturant-coverPreview--error {
+  border-color: #ef4444;
+}
+
+.HireResturant-coverImg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.HireResturant-coverShade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.05) 35%, rgba(15, 23, 42, 0.72) 100%);
+  pointer-events: none;
+}
+
+.HireResturant-coverBar {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.HireResturant-coverMeta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.HireResturant-coverPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #0f172a;
+  font-size: 12px;
+  font-weight: 700;
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.HireResturant-coverPill svg {
+  color: #16a34a;
+  flex-shrink: 0;
+}
+
+.HireResturant-coverSize {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
+  background: rgba(15, 23, 42, 0.55);
+  padding: 4px 8px;
+  border-radius: 999px;
+}
+
+.HireResturant-coverActions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.HireResturant-coverBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 0;
+  background: rgba(255, 255, 255, 0.95);
+  color: #0f172a;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.HireResturant-coverBtn:hover {
+  transform: translateY(-1px);
+  background: #ffffff;
+}
+
+.HireResturant-coverBtn--danger {
+  padding: 6px 9px;
+  color: #dc2626;
+}

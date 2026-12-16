@@ -251,12 +251,18 @@ const BlogAdd = () => {
     }
   }, [editBlogFromState, editIdFromQuery]);
 
+  const isImageFile = (file) =>
+    Boolean(
+      file &&
+        ((file.type && file.type.startsWith("image/")) ||
+          /\.(jpe?g|png|gif|webp|avif|svg|bmp|ico|tiff?|heic|heif|jfif|apng)$/i.test(file.name || ""))
+    );
+
   /* ---------- Image upload ---------- */
   const handleFile = (file) => {
     if (!file) return;
-    const allowed = ["image/jpeg", "image/png", "image/webp"];
-    if (!allowed.includes(file.type)) {
-      setError("Only JPG, PNG or WEBP images are allowed.");
+    if (!isImageFile(file)) {
+      setError("Only image files are allowed.");
       return;
     }
     if (file.size > MAX_SIZE) {
@@ -438,11 +444,11 @@ const BlogAdd = () => {
               <p className="BlogAdd-dropzone-text">
                 <span className="BlogAdd-dropzone-link">Click to upload</span> or drag and drop
               </p>
-              <p className="BlogAdd-dropzone-sub">Supports: JPG, PNG, WEBP | Max Size: 5MB</p>
+              <p className="BlogAdd-dropzone-sub">Supports: Any image format | Max Size: 5MB</p>
               <input
                 ref={fileRef}
                 type="file"
-                accept="image/jpeg,image/png,image/webp"
+                accept="image/*"
                 className="BlogAdd-file-input"
                 onChange={(e) => handleFile(e.target.files[0])}
               />

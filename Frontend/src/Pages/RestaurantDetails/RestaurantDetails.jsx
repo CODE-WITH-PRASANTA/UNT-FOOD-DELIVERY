@@ -146,7 +146,9 @@ const RestaurantDetails = () => {
   }
 
   const heroImg = resolveImageUrl(
-    (foods[0] && ((Array.isArray(foods[0].images) && foods[0].images[0]) || foods[0].image)) || ""
+    restaurant.restaurantImage ||
+      (foods[0] && ((Array.isArray(foods[0].images) && foods[0].images[0]) || foods[0].image)) ||
+      ""
   );
 
   return (

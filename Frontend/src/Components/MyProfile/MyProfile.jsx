@@ -181,7 +181,7 @@ const MyProfile = () => {
               >
                 Upload New Photo
               </button>
-              <small className="MyProfile__hint">JPG, PNG, WEBP &bull; Max 2MB</small>
+              <small className="MyProfile__hint">Any image format &bull; Max 2MB</small>
             </div>
 
             <div className="MyProfile__fields">

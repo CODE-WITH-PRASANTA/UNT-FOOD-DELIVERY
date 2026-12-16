@@ -200,7 +200,12 @@ const CODE_OPTIONS = [
 const PAGE_SIZE_OPTIONS = [5, 10, 20, 50].map((n) => ({ value: n, label: String(n) }))
 
 const MAX_SIZE = 2 * 1024 * 1024
-const ALLOWED = ['image/jpeg', 'image/png', 'image/webp']
+const isImageFile = (file) =>
+  Boolean(
+    file &&
+      ((file.type && file.type.startsWith('image/')) ||
+        /\.(jpe?g|png|gif|webp|avif|svg|bmp|ico|tiff?|heic|heif|jfif|apng)$/i.test(file.name || ''))
+  )
 const API_ORIGIN = import.meta.env.VITE_API_URL.replace(/\/api\/?$/, '')
 
 const resolveImageUrl = (img) => {
@@ -309,7 +314,7 @@ const initials = (name) =>
 
 const readImage = (file) =>
   new Promise((resolve, reject) => {
-    if (!ALLOWED.includes(file.type)) return reject(new Error('Only JPG, PNG or WEBP images are allowed'))
+    if (!isImageFile(file)) return reject(new Error('Only image files are allowed'))
     if (file.size > MAX_SIZE) return reject(new Error('Image must be 2MB or smaller'))
     const reader = new FileReader()
     reader.onload = () => resolve(reader.result)
@@ -739,7 +744,7 @@ const ImageUploader = ({ inputId, value, name = '', onSelect, onRemove, error })
           id={inputId}
           className="AddDeliveryBoy__file-input"
           type="file"
-          accept=".jpg,.jpeg,.png,.webp"
+          accept="image/*"
           onChange={(e) => {
             handleFiles(e.target.files)
             e.target.value = ''
@@ -1322,8 +1327,8 @@ const AddDeliveryBoy = () => {
   }
   const handleImage = (file) => {
     if (!file) return
-    if (!ALLOWED.includes(file.type)) {
-      setImageError('Only JPG, PNG or WEBP images are allowed')
+    if (!isImageFile(file)) {
+      setImageError('Only image files are allowed')
       return
     }
     if (file.size > MAX_SIZE) {

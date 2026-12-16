@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import './HomePopularResturant.css'
 
 const API_ORIGIN = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/api\/?$/, '')
@@ -9,8 +10,6 @@ const resolveImageUrl = (img) => {
   return `${API_ORIGIN}${img.startsWith('/') ? '' : '/'}${img}`
 }
 
-const LOGO_BGS = ['#ffedd5', '#fee2e2', '#dcfce7', '#e0f2fe', '#fef3c7', '#f3e8ff']
-
 const toSlug = (text = '') =>
   text
     .toLowerCase()
@@ -18,8 +17,7 @@ const toSlug = (text = '') =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/(^-|-$)/g, '')
 
-/* ---------- reveal-on-scroll hook ---------- */
-const useInView = (depsKey = 0) => {
+const useInView = (depsKey) => {
   const ref = useRef(null)
   const [inView, setInView] = useState(false)
 
@@ -37,7 +35,7 @@ const useInView = (depsKey = 0) => {
           observer.disconnect()
         }
       },
-      { threshold: 0.05, rootMargin: '0px 0px -20px 0px' }
+      { threshold: 0.08 }
     )
     observer.observe(el)
     return () => observer.disconnect()
@@ -48,37 +46,43 @@ const useInView = (depsKey = 0) => {
 
 /* ---------- icons ---------- */
 const ClockIcon = () => (
-  <svg className="HomePopularResturant-icon-clock" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-    <circle cx="12" cy="12" r="11" fill="currentColor" />
-    <path d="M12 6v6.2l4 2.3" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="10" />
+    <path d="M12 6v6l4 2" />
   </svg>
 )
 
-const PlaneIcon = () => (
-  <svg className="HomePopularResturant-icon-plane" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
-    <path fill="currentColor" d="M2.2 21.3 23 12 2.2 2.7 2.2 10l14.9 2-14.9 2z" />
+const PinIcon = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+    <circle cx="12" cy="10" r="3" />
   </svg>
 )
 
 const StarIcon = () => (
-  <svg className="HomePopularResturant-star-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
-    <path fill="currentColor" d="M12 17.3 18.2 21l-1.6-7L22 9.2l-7.2-.6L12 2 9.2 8.6 2 9.2 7.4 14 5.8 21z" />
+  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M12 17.3 18.2 21l-1.6-7L22 9.2l-7.2-.6L12 2 9.2 8.6 2 9.2 7.4 14 5.8 21z" />
   </svg>
 )
 
 const ArrowIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M5 12h14M13 6l6 6-6 6" />
   </svg>
 )
+
+const stripHtml = (html) => {
+  if (!html) return ''
+  return String(html).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
+}
 
 /* ---------- single restaurant card ---------- */
 const RestaurantCard = ({ data, index }) => (
   <div
     className="HomePopularResturant-item"
-    style={{ '--HomePopularResturant-delay': `${index * 0.1}s` }}
+    style={{ '--HomePopularResturant-delay': `${index * 0.08}s` }}
   >
-    <a className="HomePopularResturant-card" href={`/${data.slug}`} draggable="false">
+    <Link className="HomePopularResturant-card" to={`/${data.slug}`} draggable="false">
       <div className="HomePopularResturant-card-media">
         {data.image ? (
           <img
@@ -89,66 +93,62 @@ const RestaurantCard = ({ data, index }) => (
             draggable="false"
           />
         ) : (
-          <div
-            className="HomePopularResturant-card-img"
-            style={{
-              display: 'grid',
-              placeItems: 'center',
-              background: 'linear-gradient(135deg, #fff7ed, #ffedd5)',
-              color: '#ea580c',
-              fontSize: '42px',
-              fontWeight: 800,
-            }}
-          >
-            {(data.name || 'R').charAt(0).toUpperCase()}
+          <div className="HomePopularResturant-card-fallback">
+            <span>{(data.name || 'R').charAt(0).toUpperCase()}</span>
           </div>
         )}
-        <span className="HomePopularResturant-card-edge" aria-hidden="true" />
+
+        <span className="HomePopularResturant-card-shade" aria-hidden="true" />
+
+        {data.category && (
+          <span className="HomePopularResturant-card-catPill">{data.category}</span>
+        )}
+
+        <span className="HomePopularResturant-card-ratingPill">
+          <StarIcon /> {data.rating.toFixed(1)}
+        </span>
+
         <span className="HomePopularResturant-card-cta">
           View Menu <ArrowIcon />
         </span>
       </div>
 
       <div className="HomePopularResturant-card-body">
+        <div className="HomePopularResturant-card-headRow">
+          <h3 className="HomePopularResturant-card-title" title={data.name}>
+            {data.name}
+          </h3>
+          {data.dishCount > 0 && (
+            <span className="HomePopularResturant-card-dishes">
+              {data.dishCount} {data.dishCount === 1 ? 'Dish' : 'Dishes'}
+            </span>
+          )}
+        </div>
+
+        {data.description && (
+          <p className="HomePopularResturant-card-desc">{data.description}</p>
+        )}
+
         <p className="HomePopularResturant-card-time">
           <ClockIcon />
           <span>{data.time}</span>
         </p>
 
-        <h3 className="HomePopularResturant-card-title" title={data.name}>
-          {data.name}
-        </h3>
-
-        <div className="HomePopularResturant-card-stars" aria-label={`Rated ${data.rating} out of 5`}>
-          {[1, 2, 3, 4, 5].map((n) => (
-            <span
-              key={n}
-              className={`HomePopularResturant-star ${n <= data.rating ? 'HomePopularResturant-star-filled' : ''}`}
-              style={{ '--HomePopularResturant-star-delay': `${n * 0.06}s` }}
-            >
-              <StarIcon />
+        <div className="HomePopularResturant-card-footer">
+          <div className="HomePopularResturant-card-loc">
+            <span className="HomePopularResturant-card-pin">
+              <PinIcon />
             </span>
-          ))}
+            <span className="HomePopularResturant-card-address" title={data.address}>
+              {data.address}
+            </span>
+          </div>
+          <span className="HomePopularResturant-card-go" aria-hidden="true">
+            <ArrowIcon />
+          </span>
         </div>
       </div>
-
-      <div className="HomePopularResturant-card-footer">
-        <PlaneIcon />
-        <span className="HomePopularResturant-card-address" title={data.address}>
-          {data.address}
-        </span>
-      </div>
-
-      <span className="HomePopularResturant-card-logo" style={{ background: data.logoBg }}>
-        <img
-          className="HomePopularResturant-card-logo-img"
-          src={data.logo}
-          alt={`${data.name} logo`}
-          loading="lazy"
-          draggable="false"
-        />
-      </span>
-    </a>
+    </Link>
   </div>
 )
 
@@ -173,25 +173,30 @@ const HomePopularResturant = () => {
           (f) => f.status === 'Active'
         )
         const foodImgByRest = new Map()
+        const dishCountByRest = new Map()
         for (const f of foodsList) {
           const rId = typeof f.restaurant === 'object' ? f.restaurant?._id : f.restaurant
-          if (rId && !foodImgByRest.has(rId)) {
+          if (!rId) continue
+          dishCountByRest.set(rId, (dishCountByRest.get(rId) || 0) + 1)
+          if (!foodImgByRest.has(rId)) {
             const raw = (Array.isArray(f.images) && f.images[0]) || f.image || ''
             if (raw) foodImgByRest.set(rId, resolveImageUrl(raw))
           }
         }
 
         const approved = list.filter((r) => r.status === 'Approved')
-        const mapped = approved.map((r, idx) => ({
+        const mapped = approved.map((r) => ({
           id: r._id,
           slug: toSlug(r.restaurantName || r.restaurantRef || r._id),
           name: r.restaurantName || 'Restaurant',
+          category: r.category || '',
+          description: stripHtml(r.description),
           city: r.city || '',
           time: '9:00 am - 11:00 pm',
           address: [r.address, r.city].filter(Boolean).join(', ') || r.city || 'India',
-          rating: 5,
-          image: foodImgByRest.get(r._id) || '',
-          logoBg: LOGO_BGS[idx % LOGO_BGS.length],
+          rating: 5.0,
+          dishCount: dishCountByRest.get(r._id) || 0,
+          image: resolveImageUrl(r.restaurantImage) || foodImgByRest.get(r._id) || '',
         }))
         setRestaurants(mapped)
       })
@@ -223,38 +228,28 @@ const HomePopularResturant = () => {
     if (!selectedLocation || selectedLocation === 'Select Location' || selectedLocation === 'All Locations') {
       return restaurants
     }
-    const q = selectedLocation.trim().toLowerCase()
-    return restaurants.filter(
-      (r) =>
-        (r.city || '').toLowerCase().includes(q) ||
-        (r.address || '').toLowerCase().includes(q)
-    )
+    const target = selectedLocation.trim().toLowerCase()
+    return restaurants.filter((r) => {
+      const c = (r.city || '').trim().toLowerCase()
+      const addr = (r.address || '').trim().toLowerCase()
+      return c === target || c.includes(target) || target.includes(c) || addr.includes(target)
+    })
   }, [restaurants, selectedLocation])
 
-  const firstRow = filteredRestaurants.slice(0, 4)
-  const secondRow = filteredRestaurants.slice(4, 8)
+  const clearLocationFilter = () => {
+    localStorage.setItem('unt_selected_location', 'All Locations')
+    setSelectedLocation('All Locations')
+    window.dispatchEvent(new CustomEvent('unt-location-changed', { detail: 'All Locations' }))
+  }
 
   const [topRef, topInView] = useInView(filteredRestaurants.length)
-  const [bannerRef, bannerInView] = useInView(filteredRestaurants.length)
-  const [bottomRef, bottomInView] = useInView(filteredRestaurants.length)
-  const [headRef, headInView] = useInView(filteredRestaurants.length)
-
-  const clearLocationFilter = () => {
-    localStorage.removeItem('unt_selected_location')
-    setSelectedLocation('Select Location')
-    window.dispatchEvent(new CustomEvent('unt-location-changed', { detail: 'Select Location' }))
-  }
 
   return (
     <section className="HomePopularResturant" aria-label="Popular restaurants">
       <div className="HomePopularResturant-container">
-        {/* ---------- heading ---------- */}
-        <div
-          ref={headRef}
-          className={`HomePopularResturant-heading ${headInView ? 'HomePopularResturant-inview' : ''}`}
-        >
+        <div className="HomePopularResturant-header">
           <span className="HomePopularResturant-eyebrow">
-            {selectedLocation && selectedLocation !== 'Select Location'
+            {selectedLocation && selectedLocation !== 'Select Location' && selectedLocation !== 'All Locations'
               ? `Top Restaurants in ${selectedLocation}`
               : 'Top Restaurants'}
           </span>
@@ -263,8 +258,8 @@ const HomePopularResturant = () => {
         </div>
 
         {!loading && filteredRestaurants.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '40px 20px', color: '#64748b' }}>
-            <p style={{ margin: '0 0 14px', fontSize: '15px' }}>
+          <div className="HomePopularResturant-empty">
+            <p>
               {selectedLocation && selectedLocation !== 'Select Location'
                 ? `No approved restaurants found in "${selectedLocation}".`
                 : 'No restaurants available right now.'}
@@ -272,45 +267,22 @@ const HomePopularResturant = () => {
             {selectedLocation && selectedLocation !== 'Select Location' && (
               <button
                 type="button"
+                className="HomePopularResturant-emptyBtn"
                 onClick={clearLocationFilter}
-                style={{
-                  padding: '10px 20px',
-                  borderRadius: '10px',
-                  border: 'none',
-                  background: '#ff6b2c',
-                  color: '#fff',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                }}
               >
                 Show All Locations
               </button>
             )}
           </div>
         ) : (
-          <>
-            {/* ---------- first 4 cards ---------- */}
-            <div
-              ref={topRef}
-              className={`HomePopularResturant-grid ${topInView ? 'HomePopularResturant-inview' : ''}`}
-            >
-              {firstRow.map((r, i) => (
-                <RestaurantCard key={r.id} data={r} index={i} />
-              ))}
-            </div>
-
-            {/* ---------- last 4 cards ---------- */}
-            {secondRow.length > 0 && (
-              <div
-                ref={bottomRef}
-                className={`HomePopularResturant-grid ${bottomInView ? 'HomePopularResturant-inview' : ''}`}
-              >
-                {secondRow.map((r, i) => (
-                  <RestaurantCard key={r.id} data={r} index={i} />
-                ))}
-              </div>
-            )}
-          </>
+          <div
+            ref={topRef}
+            className={`HomePopularResturant-grid ${topInView ? 'HomePopularResturant-inview' : ''}`}
+          >
+            {filteredRestaurants.map((r, i) => (
+              <RestaurantCard key={r.id} data={r} index={i} />
+            ))}
+          </div>
         )}
       </div>
     </section>

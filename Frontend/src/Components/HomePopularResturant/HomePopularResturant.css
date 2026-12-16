@@ -1,30 +1,20 @@
-@import url('https://fonts.googleapis.com/css2?family=Kurale&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap');
 
-/* ============ Theme (same as your reference page) ============ */
 .HomePopularResturant {
-  --HomePopularResturant-green: #2f6b05;
-  --HomePopularResturant-green-light: #43870e;
-  --HomePopularResturant-maroon: #4a1306;
-  --HomePopularResturant-dark: #2a1206;
-  --HomePopularResturant-yellow: #ffc800;
-  --HomePopularResturant-gray: #7a7570;
-  --HomePopularResturant-line: #e4dfd8;
-  --HomePopularResturant-white: #ffffff;
+  --hpr-ink: #0f172a;
+  --hpr-muted: #64748b;
+  --hpr-orange: #ff7a00;
+  --hpr-orange-dark: #ea580c;
+  --hpr-peach: #fff7ed;
+  --hpr-green: #16a34a;
+  --hpr-line: #e2e8f0;
 
-  --HomePopularResturant-gap: 30px;
-  --HomePopularResturant-footer-h: 58px;
-  --HomePopularResturant-logo: 62px;
-
-  position: relative;
   width: 100%;
-  padding: 60px 24px 80px;
-  font-family: 'Kurale', serif;
-  color: var(--HomePopularResturant-dark);
-  background:
-    radial-gradient(circle at 50% 0%, rgba(255, 200, 0, 0.1), transparent 45%),
-    var(--HomePopularResturant-white);
+  padding: 56px 24px 68px;
+  font-family: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--hpr-ink);
+  background: radial-gradient(circle at 50% 0%, #fff7ed 0%, #ffffff 420px);
   box-sizing: border-box;
-  overflow: hidden;
 }
 
 .HomePopularResturant *,
@@ -35,88 +25,59 @@
 
 .HomePopularResturant-container {
   width: 100%;
-  max-width: 1620px;
+  max-width: 1320px;
   margin: 0 auto;
 }
 
-/* ============ Heading ============ */
-.HomePopularResturant-heading {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+/* ============ Header ============ */
+.HomePopularResturant-header {
   text-align: center;
-  margin-bottom: 56px;
-  opacity: 0;
-  transform: translateY(30px);
-  transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.HomePopularResturant-heading.HomePopularResturant-inview {
-  opacity: 1;
-  transform: none;
+  margin-bottom: 36px;
 }
 
 .HomePopularResturant-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
-  font-size: clamp(1.1rem, 2vw, 1.6rem);
-  font-style: italic;
-  color: var(--HomePopularResturant-green);
-}
-
-.HomePopularResturant-eyebrow::before,
-.HomePopularResturant-eyebrow::after {
-  content: '';
-  width: clamp(24px, 5vw, 56px);
-  height: 2px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, transparent, var(--HomePopularResturant-yellow));
-}
-
-.HomePopularResturant-eyebrow::after {
-  transform: scaleX(-1);
+  display: inline-block;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: var(--hpr-peach);
+  border: 1px solid #fed7aa;
+  color: var(--hpr-orange-dark);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
 }
 
 .HomePopularResturant-title {
-  margin: 6px 0 0;
-  font-size: clamp(2rem, 5.2vw, 4rem);
-  font-weight: 400;
-  font-style: italic;
-  line-height: 1.15;
-  color: var(--HomePopularResturant-maroon);
+  margin: 10px 0 0;
+  font-size: clamp(1.85rem, 3.6vw, 2.6rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--hpr-ink);
 }
 
 .HomePopularResturant-divider {
   display: block;
-  width: 90px;
+  width: 64px;
   height: 4px;
-  margin-top: 16px;
-  border-radius: 4px;
-  background: linear-gradient(90deg, var(--HomePopularResturant-yellow), var(--HomePopularResturant-green));
+  margin: 12px auto 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ff9a3c, var(--hpr-orange-dark));
 }
 
-/* ============ Grids ============ */
+/* ============ Grid ============ */
 .HomePopularResturant-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--HomePopularResturant-gap);
+  gap: 24px;
 }
 
-.HomePopularResturant-banners {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--HomePopularResturant-gap);
-  margin: var(--HomePopularResturant-gap) 0;
-}
-
-/* scroll reveal (applied on the wrapper so hover transforms stay free) */
 .HomePopularResturant-item {
   opacity: 0;
-  transform: translateY(46px);
+  transform: translateY(18px);
   transition:
-    opacity 0.8s ease var(--HomePopularResturant-delay, 0s),
-    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--HomePopularResturant-delay, 0s);
+    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1) var(--HomePopularResturant-delay, 0s),
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) var(--HomePopularResturant-delay, 0s);
 }
 
 .HomePopularResturant-inview .HomePopularResturant-item {
@@ -130,39 +91,31 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  overflow: hidden;
-  border: 1px solid var(--HomePopularResturant-line);
-  border-radius: 16px;
+  padding: 10px;
+  border: 1px solid #f1f5f9;
+  border-radius: 22px;
   text-decoration: none;
   color: inherit;
-  background: var(--HomePopularResturant-white);
-  box-shadow: 0 6px 18px rgba(42, 18, 6, 0.06);
-  -webkit-user-drag: none;
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
   transition:
-    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.45s ease,
-    border-color 0.45s ease;
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.32s ease,
+    border-color 0.32s ease;
 }
 
 .HomePopularResturant-card:hover {
-  transform: translateY(-10px);
-  border-color: var(--HomePopularResturant-green);
-  box-shadow:
-    0 0 0 2px var(--HomePopularResturant-green),
-    0 26px 46px rgba(47, 107, 5, 0.25);
+  transform: translateY(-6px);
+  border-color: #fed7aa;
+  box-shadow: 0 20px 38px rgba(234, 88, 12, 0.14);
 }
 
-.HomePopularResturant-card:focus-visible {
-  outline: 3px solid var(--HomePopularResturant-green);
-  outline-offset: 3px;
-}
-
-/* ---- image + torn paint edge ---- */
 .HomePopularResturant-card-media {
   position: relative;
   overflow: hidden;
-  aspect-ratio: 3 / 2;
-  background: #1b1b1b;
+  height: 235px;
+  border-radius: 16px;
+  background: #f8fafc;
 }
 
 .HomePopularResturant-card-img {
@@ -170,63 +123,85 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  pointer-events: none;
-  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), filter 0.5s ease;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .HomePopularResturant-card:hover .HomePopularResturant-card-img {
-  transform: scale(1.1);
-  filter: saturate(1.12) brightness(1.05);
+  transform: scale(1.06);
 }
 
-/* dark fade on hover so the button reads well */
-.HomePopularResturant-card-media::before {
-  content: '';
+.HomePopularResturant-card-fallback {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%);
+  color: var(--hpr-orange-dark);
+  font-size: 2.8rem;
+  font-weight: 800;
+}
+
+.HomePopularResturant-card-shade {
   position: absolute;
   inset: 0;
-  z-index: 1;
-  background: linear-gradient(180deg, transparent 45%, rgba(42, 18, 6, 0.55) 100%);
-  opacity: 0;
-  transition: opacity 0.5s ease;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.05) 40%, rgba(15, 23, 42, 0.62) 100%);
+  opacity: 0.65;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
 }
 
-.HomePopularResturant-card:hover .HomePopularResturant-card-media::before {
+.HomePopularResturant-card:hover .HomePopularResturant-card-shade {
   opacity: 1;
 }
 
-/* white brush-stroke edge at the bottom of the image */
-.HomePopularResturant-card-edge {
+.HomePopularResturant-card-catPill {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
+  top: 10px;
+  left: 10px;
   z-index: 2;
-  height: 11%;
-  min-height: 18px;
-  max-height: 32px;
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 30' preserveAspectRatio='none'%3E%3Cpath fill='%23ffffff' d='M0 30V18L8 10 14 20 22 8 30 16 40 6 47 17 55 11 64 21 72 9 80 18 88 7 97 16 105 12 113 22 121 8 130 17 139 10 147 19 156 6 164 15 172 11 181 21 190 9 199 17 207 7 216 16 224 12 233 22 241 8 250 18 258 10 266 20 274 7 283 16 291 12 300 21 308 9 317 17 325 6 333 15 341 11 350 20 358 8 367 18 375 10 383 19 392 9 400 16V30Z'/%3E%3C/svg%3E");
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--hpr-ink);
+  font-size: 0.72rem;
+  font-weight: 700;
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.12);
 }
 
-/* "View Menu" chip appears on hover */
-.HomePopularResturant-card-cta {
+.HomePopularResturant-card-ratingPill {
   position: absolute;
-  left: 16px;
-  bottom: 30px;
-  z-index: 3;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
-  border-radius: 50px;
-  font-size: 0.95rem;
-  color: var(--HomePopularResturant-dark);
-  background: linear-gradient(135deg, #ffd93d, var(--HomePopularResturant-yellow));
-  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.3);
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(22, 163, 74, 0.94);
+  color: #ffffff;
+  font-size: 0.74rem;
+  font-weight: 700;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.16);
+}
+
+.HomePopularResturant-card-cta {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.96);
+  color: var(--hpr-orange-dark);
+  font-size: 0.78rem;
+  font-weight: 700;
   opacity: 0;
-  transform: translateY(16px);
-  transition: opacity 0.4s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateY(6px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
 }
 
 .HomePopularResturant-card:hover .HomePopularResturant-card-cta {
@@ -234,292 +209,164 @@
   transform: none;
 }
 
-/* ---- body ---- */
+/* ============ Card Body ============ */
 .HomePopularResturant-card-body {
+  display: flex;
+  flex-direction: column;
   flex: 1;
-  padding: 14px 24px 30px;
+  min-height: 165px;
+  padding: 18px 10px 8px;
 }
 
-.HomePopularResturant-card-time {
+.HomePopularResturant-card-headRow {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin: 0 0 10px;
-  font-size: 1.05rem;
-  font-style: italic;
-  color: var(--HomePopularResturant-gray);
-}
-
-.HomePopularResturant-icon-clock {
-  flex-shrink: 0;
-  color: var(--HomePopularResturant-yellow);
+  justify-content: space-between;
+  gap: 8px;
 }
 
 .HomePopularResturant-card-title {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--hpr-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.HomePopularResturant-card-dishes {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--hpr-peach);
+  color: var(--hpr-orange-dark);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.HomePopularResturant-card-desc {
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: #64748b;
   display: -webkit-box;
-  -webkit-line-clamp: 1;
+  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  margin: 0 0 10px;
-  font-size: clamp(1.2rem, 1.7vw, 1.6rem);
-  font-weight: 400;
-  line-height: 1.3;
-  color: var(--HomePopularResturant-dark);
-  transition: color 0.35s ease;
 }
 
-.HomePopularResturant-card:hover .HomePopularResturant-card-title {
-  color: var(--HomePopularResturant-green);
-}
-
-/* ---- stars (gray, turn gold on hover) ---- */
-.HomePopularResturant-card-stars {
-  display: flex;
-  gap: 4px;
-}
-
-.HomePopularResturant-star {
+.HomePopularResturant-card-time {
   display: inline-flex;
-  color: #84817e;
-  transition: color 0.4s ease var(--HomePopularResturant-star-delay, 0s), transform 0.4s ease var(--HomePopularResturant-star-delay, 0s);
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 0;
+  font-size: 0.85rem;
+  color: var(--hpr-muted);
+  font-weight: 500;
 }
 
-.HomePopularResturant-star-filled,
-.HomePopularResturant-card:hover .HomePopularResturant-star {
-  color: var(--HomePopularResturant-yellow);
+.HomePopularResturant-card-time svg {
+  color: var(--hpr-orange);
+  flex-shrink: 0;
 }
 
-.HomePopularResturant-card:hover .HomePopularResturant-star {
-  transform: scale(1.18) rotate(-8deg);
-}
-
-/* ---- footer / address ---- */
 .HomePopularResturant-card-footer {
   display: flex;
   align-items: center;
-  gap: 12px;
-  height: var(--HomePopularResturant-footer-h);
-  padding: 0 calc(var(--HomePopularResturant-logo) + 36px) 0 24px;
-  border-top: 1px solid var(--HomePopularResturant-line);
-  color: var(--HomePopularResturant-gray);
-  transition: background 0.4s ease;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid #f1f5f9;
 }
 
-.HomePopularResturant-card:hover .HomePopularResturant-card-footer {
-  background: rgba(47, 107, 5, 0.05);
+.HomePopularResturant-card-loc {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
 }
 
-.HomePopularResturant-icon-plane {
+.HomePopularResturant-card-pin {
+  color: var(--hpr-orange-dark);
+  display: inline-flex;
   flex-shrink: 0;
-  color: var(--HomePopularResturant-yellow);
-  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.HomePopularResturant-card:hover .HomePopularResturant-icon-plane {
-  transform: translate(5px, -5px) rotate(-12deg);
 }
 
 .HomePopularResturant-card-address {
+  font-size: 0.86rem;
+  color: #475569;
+  font-weight: 500;
   overflow: hidden;
-  font-size: 1.05rem;
-  white-space: nowrap;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-/* ---- round logo that sits on the divider line ---- */
-.HomePopularResturant-card-logo {
-  position: absolute;
-  right: 18px;
-  bottom: calc(var(--HomePopularResturant-footer-h) - (var(--HomePopularResturant-logo) / 2));
-  z-index: 4;
-  display: block;
-  width: var(--HomePopularResturant-logo);
-  height: var(--HomePopularResturant-logo);
-  overflow: hidden;
-  border: 3px solid var(--HomePopularResturant-white);
+.HomePopularResturant-card-go {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
-  box-shadow: 0 8px 18px rgba(42, 18, 6, 0.22);
-  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.4s ease;
+  display: grid;
+  place-items: center;
+  background: var(--hpr-peach);
+  color: var(--hpr-orange-dark);
+  transition: transform 0.25s ease, background 0.25s ease, color 0.25s ease;
 }
 
-.HomePopularResturant-card-logo-img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  pointer-events: none;
+.HomePopularResturant-card:hover .HomePopularResturant-card-go {
+  background: var(--hpr-orange);
+  color: #ffffff;
+  transform: translateX(2px);
 }
 
-.HomePopularResturant-card:hover .HomePopularResturant-card-logo {
-  transform: scale(1.14) rotate(8deg);
-  box-shadow: 0 12px 24px rgba(47, 107, 5, 0.4);
+/* ============ Empty State ============ */
+.HomePopularResturant-empty {
+  text-align: center;
+  padding: 44px 20px;
+  border-radius: 22px;
+  background: var(--hpr-peach);
+  border: 1.5px dashed #fdba74;
+  color: #475569;
 }
 
-/* ============ Banners ============ */
-.HomePopularResturant-banner {
-  position: relative;
-  margin: 0;
-  overflow: hidden;
-  aspect-ratio: 2.14 / 1;
-  border-radius: 20px;
-  background: var(--HomePopularResturant-dark);
-  box-shadow: 0 14px 30px rgba(42, 18, 6, 0.22);
-  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.5s ease;
+.HomePopularResturant-empty p {
+  margin: 0 0 14px;
+  font-size: 1rem;
 }
 
-.HomePopularResturant-banner-img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.HomePopularResturant-banner-shine {
-  position: absolute;
-  top: 0;
-  left: -70%;
-  width: 45%;
-  height: 100%;
-  pointer-events: none;
-  background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.3), transparent);
-  transform: skewX(-20deg);
-}
-
-.HomePopularResturant-banner:hover {
-  transform: translateY(-8px);
-  box-shadow: 0 28px 50px rgba(42, 18, 6, 0.35);
-}
-
-.HomePopularResturant-banner:hover .HomePopularResturant-banner-img {
-  transform: scale(1.06);
-}
-
-.HomePopularResturant-banner:hover .HomePopularResturant-banner-shine {
-  left: 140%;
-  transition: left 0.9s ease;
+.HomePopularResturant-emptyBtn {
+  padding: 10px 22px;
+  border-radius: 999px;
+  border: 0;
+  background: linear-gradient(135deg, #ff8a3d, var(--hpr-orange-dark));
+  color: #ffffff;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.92rem;
+  cursor: pointer;
 }
 
 /* ============ Responsive ============ */
-@media (max-width: 1399px) {
-  .HomePopularResturant {
-    --HomePopularResturant-gap: 24px;
-  }
-
-  .HomePopularResturant-card-body {
-    padding: 12px 18px 28px;
-  }
-
-  .HomePopularResturant-card-footer {
-    padding-left: 18px;
+@media (max-width: 1180px) {
+  .HomePopularResturant-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 1199px) {
-  .HomePopularResturant {
-    --HomePopularResturant-gap: 20px;
-    --HomePopularResturant-logo: 54px;
-    --HomePopularResturant-footer-h: 54px;
-  }
-
-  .HomePopularResturant-card-time,
-  .HomePopularResturant-card-address {
-    font-size: 0.95rem;
-  }
-
-  .HomePopularResturant-card-logo {
-    right: 12px;
-  }
-
-  .HomePopularResturant-card-footer {
-    padding-right: calc(var(--HomePopularResturant-logo) + 26px);
-  }
-}
-
-@media (max-width: 991px) {
-  .HomePopularResturant {
-    padding: 56px 18px 64px;
-    --HomePopularResturant-logo: 60px;
-    --HomePopularResturant-footer-h: 58px;
-  }
-
-  .HomePopularResturant-heading {
-    margin-bottom: 40px;
-  }
-
+@media (max-width: 860px) {
   .HomePopularResturant-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 22px;
-  }
-
-  .HomePopularResturant-banners {
-    gap: 22px;
-    margin: 22px 0;
-  }
-
-  .HomePopularResturant-card-time,
-  .HomePopularResturant-card-address {
-    font-size: 1.02rem;
   }
 }
 
-@media (max-width: 767px) {
-  .HomePopularResturant-banners {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 575px) {
+@media (max-width: 560px) {
   .HomePopularResturant {
-    padding: 44px 14px 54px;
-    --HomePopularResturant-logo: 56px;
-    --HomePopularResturant-footer-h: 54px;
-  }
-
-  .HomePopularResturant-heading {
-    margin-bottom: 30px;
+    padding: 40px 16px 52px;
   }
 
   .HomePopularResturant-grid {
     grid-template-columns: 1fr;
-    gap: 20px;
-  }
-
-  .HomePopularResturant-card-body {
-    padding: 12px 18px 28px;
-  }
-
-  .HomePopularResturant-banner {
-    border-radius: 16px;
-  }
-}
-
-/* touch screens: no sticky hover lift */
-@media (hover: none) {
-  .HomePopularResturant-card:hover,
-  .HomePopularResturant-banner:hover {
-    transform: none;
-  }
-
-  .HomePopularResturant-card-cta {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-/* Respect users who prefer less motion */
-@media (prefers-reduced-motion: reduce) {
-  .HomePopularResturant-heading,
-  .HomePopularResturant-item {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-
-  .HomePopularResturant-card,
-  .HomePopularResturant-card-img,
-  .HomePopularResturant-banner,
-  .HomePopularResturant-banner-img {
-    transition-duration: 0.01ms !important;
   }
 }

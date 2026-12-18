@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import {
   FiMapPin,
   FiPlus,
@@ -30,6 +31,11 @@ const emptyForm = {
 };
 
 const SavedAddress = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
+  const cameFromCart = searchParams.get("from") === "cart" || location.state?.from === "/cart";
+
   const [addresses, setAddresses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -124,6 +130,9 @@ const SavedAddress = () => {
         type: "success",
         text: editingId ? "Address updated successfully." : "Address saved successfully.",
       });
+      if (cameFromCart) {
+        navigate("/cart");
+      }
     } catch (err) {
       setStatusMsg({ type: "error", text: err.message || "Error saving address." });
     } finally {

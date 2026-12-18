@@ -105,7 +105,7 @@ const RestaurantCard = ({ data, index }) => (
         )}
 
         <span className="HomePopularResturant-card-ratingPill">
-          <StarIcon /> {data.rating.toFixed(1)}
+          <StarIcon /> {data.rating > 0 ? data.rating.toFixed(1) : 'New'}
         </span>
 
         <span className="HomePopularResturant-card-cta">
@@ -174,10 +174,17 @@ const HomePopularResturant = () => {
         )
         const foodImgByRest = new Map()
         const dishCountByRest = new Map()
+        const ratingSumByRest = new Map()
+        const ratingCountByRest = new Map()
         for (const f of foodsList) {
           const rId = typeof f.restaurant === 'object' ? f.restaurant?._id : f.restaurant
           if (!rId) continue
           dishCountByRest.set(rId, (dishCountByRest.get(rId) || 0) + 1)
+          const fRating = Number(f.rating || 0)
+          if (fRating > 0) {
+            ratingSumByRest.set(rId, (ratingSumByRest.get(rId) || 0) + fRating)
+            ratingCountByRest.set(rId, (ratingCountByRest.get(rId) || 0) + 1)
+          }
           if (!foodImgByRest.has(rId)) {
             const raw = (Array.isArray(f.images) && f.images[0]) || f.image || ''
             if (raw) foodImgByRest.set(rId, resolveImageUrl(raw))
@@ -185,19 +192,24 @@ const HomePopularResturant = () => {
         }
 
         const approved = list.filter((r) => r.status === 'Approved')
-        const mapped = approved.map((r) => ({
-          id: r._id,
-          slug: toSlug(r.restaurantName || r.restaurantRef || r._id),
-          name: r.restaurantName || 'Restaurant',
-          category: r.category || '',
-          description: stripHtml(r.description),
-          city: r.city || '',
-          time: '9:00 am - 11:00 pm',
-          address: [r.address, r.city].filter(Boolean).join(', ') || r.city || 'India',
-          rating: 5.0,
-          dishCount: dishCountByRest.get(r._id) || 0,
-          image: resolveImageUrl(r.restaurantImage) || foodImgByRest.get(r._id) || '',
-        }))
+        const mapped = approved.map((r) => {
+          const rSum = ratingSumByRest.get(r._id) || 0
+          const rCnt = ratingCountByRest.get(r._id) || 0
+          const avgRating = rCnt > 0 ? Math.round((rSum / rCnt) * 10) / 10 : 0
+          return {
+            id: r._id,
+            slug: toSlug(r.restaurantName || r.restaurantRef || r._id),
+            name: r.restaurantName || 'Restaurant',
+            category: r.category || '',
+            description: stripHtml(r.description),
+            city: r.city || '',
+            time: '9:00 am - 11:00 pm',
+            address: [r.address, r.city].filter(Boolean).join(', ') || r.city || 'India',
+            rating: avgRating,
+            dishCount: dishCountByRest.get(r._id) || 0,
+            image: resolveImageUrl(r.restaurantImage) || foodImgByRest.get(r._id) || '',
+          }
+        })
         setRestaurants(mapped)
       })
       .catch(() => {

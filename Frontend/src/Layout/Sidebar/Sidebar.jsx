@@ -19,6 +19,7 @@ import {
   FiUser,
   FiMapPin,
   FiLock,
+  FiStar,
 } from "react-icons/fi";
 
 import logo from "../../assets/footer.png";
@@ -37,6 +38,7 @@ const restaurantMenuItems = [
     children: [
       { text: "Add New Food", path: "/food-add", icon: <FiPlusCircle size={15} /> },
       { text: "Food Manage", path: "/food-management", icon: <FiCoffee size={15} /> },
+      { text: "Food Reviews", path: "/food-reviews", icon: <FiStar size={15} /> },
       { text: "Add Combo Pack", path: "/combopack-add", icon: <FiPlusCircle size={15} /> },
       { text: "Combo Pack Manage", path: "/combopack-management", icon: <FiPackage size={15} /> },
     ],
@@ -70,9 +72,19 @@ const restaurantMenuItems = [
     path: "/my-wallet",
     icon: <FiCreditCard size={19} />,
   },
+  {
+    text: "Promo Codes",
+    path: "/promo-codes",
+    icon: <FiTag size={19} />,
+  },
 ];
 
 const userMenuItems = [
+  {
+    text: "Dashboard",
+    path: "/my-dashboard",
+    icon: <FiGrid size={19} />,
+  },
   {
     text: "My Profile",
     path: "/my-profile",

@@ -28,6 +28,9 @@ import Account from "./Components/Account/Account";
 import RestaurantList from "./Components/RestaurantList/RestaurantList";
 import DeliciousDetails from "./Components/DeliciousDetails/DeliciousDetails";
 import RestaurantDetails from "./Pages/RestaurantDetails/RestaurantDetails";
+import FoodReviews from "./Components/FoodReviews/FoodReviews";
+import PromoCodes from "./Components/PromoCodes/PromoCodes";
+import UserDashboard from "./Components/UserDashboard/UserDashboard";
 
 // Dashboard Layout
 import MainLayout from "./Layout/MainLayout/MainLayout";
@@ -69,6 +72,7 @@ const DASHBOARD_ROUTES = [
   "/mainlayout",
   "/dashboard",
   "/food-management",
+  "/food-reviews",
   "/food-add",
   "/combopack-add",
   "/combopack-management",
@@ -78,6 +82,7 @@ const DASHBOARD_ROUTES = [
   "/analytics",
   "/customers",
   "/my-wallet",
+  "/promo-codes",
 ];
 
 const AppContent = () => {
@@ -143,6 +148,7 @@ const AppContent = () => {
               <Route path="/mainlayout/*" element={<Dashboard />} />
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/food-management" element={<FoodManagement />} />
+              <Route path="/food-reviews" element={<FoodReviews />} />
               <Route path="/food-add" element={<FoodAdd />} />
               <Route path="/combopack-add" element={<CombopackAdd />} />
               <Route path="/combopack-management" element={<CombopackManagement />} />
@@ -153,11 +159,13 @@ const AppContent = () => {
               <Route path="/analytics" element={<Analytics />} />
               <Route path="/customers" element={<Customers />} />
               <Route path="/my-wallet" element={<MyWallet />} />
+              <Route path="/promo-codes" element={<PromoCodes />} />
             </Route>
           </Route>
 
           <Route element={<ProtectedRoute allowedRoles={["user", "customer"]} />}>
             <Route element={<UserAccountLayout />}>
+              <Route path="/my-dashboard" element={<UserDashboard />} />
               <Route path="/saved-address" element={<SavedAddress />} />
               <Route path="/my-orders" element={<MyOrders />} />
               <Route path="/my-orders/:orderId" element={<OrderDetails />} />

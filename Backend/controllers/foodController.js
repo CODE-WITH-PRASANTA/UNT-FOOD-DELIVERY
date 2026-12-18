@@ -1,5 +1,6 @@
 import jwt from "jsonwebtoken";
 import Food from "../models/Food.js";
+import FoodReview from "../models/FoodReview.js";
 import User from "../models/User.js";
 import { deleteUploadedFile } from "../middleware/uploadMiddleware.js";
 
@@ -11,13 +12,36 @@ const cleanupFiles = async (paths = []) => {
   }
 };
 
+const attachLiveRatings = async (items) => {
+  if (!Array.isArray(items) || items.length === 0) return items;
+  const ids = items.map((i) => i._id);
+  const stats = await FoodReview.aggregate([
+    { $match: { food: { $in: ids }, isPublished: true } },
+    { $group: { _id: "$food", avg: { $avg: "$rating" }, count: { $sum: 1 } } },
+  ]);
+  const map = new Map(
+    stats.map((s) => [
+      String(s._id),
+      { rating: Math.round(Number(s.avg || 0) * 10) / 10, count: String(s.count || 0) },
+    ])
+  );
+  return items.map((item) => {
+    const obj = typeof item.toObject === "function" ? item.toObject() : { ...item };
+    const st = map.get(String(obj._id));
+    obj.rating = st ? st.rating : 0;
+    obj.reviews = st ? st.count : "0";
+    return obj;
+  });
+};
+
 export const getFoods = async (req, res) => {
   try {
     const filter = {};
     if (req.query.restaurant) filter.restaurant = req.query.restaurant;
-    const items = await Food.find(filter)
-      .populate("restaurant", "restaurantName city")
+    const rawItems = await Food.find(filter)
+      .populate("restaurant", "restaurantName city address category pinCode")
       .sort({ createdAt: -1 });
+    const items = await attachLiveRatings(rawItems);
     res.json({ success: true, count: items.length, data: items });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -26,10 +50,14 @@ export const getFoods = async (req, res) => {
 
 export const getFoodById = async (req, res) => {
   try {
-    const item = await Food.findById(req.params.id).populate("restaurant", "restaurantName city");
-    if (!item) {
+    const rawItem = await Food.findById(req.params.id).populate(
+      "restaurant",
+      "restaurantName city address category pinCode"
+    );
+    if (!rawItem) {
       return res.status(404).json({ success: false, message: "Food not found" });
     }
+    const [item] = await attachLiveRatings([rawItem]);
     res.json({ success: true, data: item });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -228,6 +256,21 @@ export const toggleFoodFeatured = async (req, res) => {
     item.featured = !item.featured;
     await item.save();
     res.json({ success: true, message: "Featured status updated", data: item });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+export const toggleFoodSponsored = async (req, res) => {
+  try {
+    const item = await Food.findById(req.params.id);
+    if (!item) {
+      return res.status(404).json({ success: false, message: "Food not found" });
+    }
+    item.sponsored =
+      typeof req.body?.sponsored === "boolean" ? req.body.sponsored : !item.sponsored;
+    await item.save();
+    res.json({ success: true, message: "Sponsored status updated", data: item });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }

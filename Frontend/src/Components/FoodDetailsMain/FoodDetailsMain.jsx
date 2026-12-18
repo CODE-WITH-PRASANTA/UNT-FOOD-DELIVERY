@@ -173,7 +173,9 @@ const FoodDetailsMain = ({ food, allFoods = [], loading }) => {
           </div>
 
           <div className="FoodDetailsMain-stats">
-            <span className="FoodDetailsMain-rating">★ {food.rating || 4.5}</span>
+            <span className="FoodDetailsMain-rating">
+              ★ {Number(food.rating || 0) > 0 ? Number(food.rating).toFixed(1) : 'New'}
+            </span>
             <span className="FoodDetailsMain-stat">
               {(food.stock ?? 0) > 0 ? `In Stock (${food.stock} left)` : 'Out of Stock'}
             </span>

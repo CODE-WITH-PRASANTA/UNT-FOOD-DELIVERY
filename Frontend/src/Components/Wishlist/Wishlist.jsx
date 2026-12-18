@@ -133,7 +133,7 @@ const Wishlist = () => {
           description:
             f.description?.trim() ||
             `${f.category || "Dish"}${restName ? ` from ${restName}` : ""}`,
-          rating: Number(f.rating || 4.5),
+          rating: Number(f.rating || 0),
           reviews: f.reviews || "100+",
           price: finalPrice,
           oldPrice: disc > 0 ? basePrice : null,
@@ -246,7 +246,7 @@ const Wishlist = () => {
                         {renderStars(item.rating)}
                       </span>
                       <span className="wishlist-rating-value">
-                        {item.rating}
+                        {item.rating > 0 ? item.rating.toFixed(1) : 'New'}
                       </span>
                       {item.restaurantLabel && (
                         <span className="wishlist-rating-count">

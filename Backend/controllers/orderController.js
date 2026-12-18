@@ -1,7 +1,33 @@
 import crypto from "crypto";
+import jwt from "jsonwebtoken";
 import Order from "../models/Order.js";
 import Restaurant from "../models/Restaurant.js";
 import Food from "../models/Food.js";
+import PromoCode from "../models/PromoCode.js";
+import User from "../models/User.js";
+
+const JWT_SECRET = process.env.JWT_SECRET || "unt_food_delivery_super_secret_key_2026";
+
+const getRequesterUser = async (req) => {
+  if (req.user) return req.user;
+  const cookieToken = req.cookies?.unt_token;
+  const authHeader = req.headers?.authorization || "";
+  const token = cookieToken || (authHeader.startsWith("Bearer ") ? authHeader.slice(7) : null);
+  if (!token) return null;
+  try {
+    const decoded = jwt.verify(token, JWT_SECRET);
+    if (decoded?.id === "env-admin") return { role: "admin" };
+    if (!decoded?.id) return null;
+    return await User.findById(decoded.id).select("_id role");
+  } catch {
+    return null;
+  }
+};
+
+const isRestrictedOrderRole = (user) => {
+  const role = String(user?.role || "").toLowerCase();
+  return role === "restaurant" || role === "partner" || role === "admin";
+};
 
 const settleOnlineCommission = async (order) => {
   if (
@@ -60,6 +86,13 @@ export const getOrderById = async (req, res) => {
 
 export const createOrder = async (req, res) => {
   try {
+    const requester = await getRequesterUser(req);
+    if (isRestrictedOrderRole(requester)) {
+      return res.status(403).json({
+        success: false,
+        message: "Restaurant accounts cannot place food orders. Please login with a customer account.",
+      });
+    }
     const {
       customerName,
       customerEmail,
@@ -124,6 +157,13 @@ export const createOrder = async (req, res) => {
       user: req.user ? req.user._id : null,
     });
 
+    if (order.couponCode) {
+      await PromoCode.updateOne(
+        { code: order.couponCode.trim().toUpperCase() },
+        { $inc: { usedCount: 1 } }
+      );
+    }
+
     if (order.paymentMethod !== "COD" && order.paymentStatus === "paid" && order.restaurant) {
       await settleOnlineCommission(order);
     }
@@ -166,6 +206,13 @@ export const updateOrderStatus = async (req, res) => {
 
 export const createRazorpayOrder = async (req, res) => {
   try {
+    const requester = await getRequesterUser(req);
+    if (isRestrictedOrderRole(requester)) {
+      return res.status(403).json({
+        success: false,
+        message: "Restaurant accounts cannot place food orders. Please login with a customer account.",
+      });
+    }
     const amountRupees = Number(req.body.amount);
     if (!Number.isFinite(amountRupees) || amountRupees <= 0) {
       return res.status(400).json({ success: false, message: "Valid order amount is required" });
@@ -207,6 +254,13 @@ export const createRazorpayOrder = async (req, res) => {
 
 export const verifyRazorpayAndCreateOrder = async (req, res) => {
   try {
+    const requester = await getRequesterUser(req);
+    if (isRestrictedOrderRole(requester)) {
+      return res.status(403).json({
+        success: false,
+        message: "Restaurant accounts cannot place food orders. Please login with a customer account.",
+      });
+    }
     const {
       razorpay_order_id,
       razorpay_payment_id,
@@ -305,6 +359,13 @@ export const verifyRazorpayAndCreateOrder = async (req, res) => {
       restaurantEarning,
       user: req.user ? req.user._id : null,
     });
+
+    if (order.couponCode) {
+      await PromoCode.updateOne(
+        { code: order.couponCode.trim().toUpperCase() },
+        { $inc: { usedCount: 1 } }
+      );
+    }
 
     if (order.restaurant) {
       await settleOnlineCommission(order);

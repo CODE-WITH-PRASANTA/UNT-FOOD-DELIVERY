@@ -112,12 +112,25 @@ const INITIAL_CUSTOMERS = buildCustomers()
 /* ------------------------------------------------------------------ */
 /*  Helpers                                                            */
 /* ------------------------------------------------------------------ */
-const fmtDate = (d) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
-const fmtTime = (d) => d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
-const fmtMoney = (n) => `₹${Math.round(n).toLocaleString('en-IN')}`
-const fmtNum = (n) => n.toLocaleString('en-IN')
-const toInput = (d) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+const asDate = (d) => {
+  if (!d) return null
+  const parsed = d instanceof Date ? d : new Date(d)
+  return Number.isNaN(parsed.getTime()) ? null : parsed
+}
+const fmtDate = (d) => {
+  const dt = asDate(d)
+  return dt ? dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—'
+}
+const fmtTime = (d) => {
+  const dt = asDate(d)
+  return dt ? dt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : ''
+}
+const fmtMoney = (n) => `₹${Math.round(n || 0).toLocaleString('en-IN')}`
+const fmtNum = (n) => Number(n || 0).toLocaleString('en-IN')
+const toInput = (d) => {
+  const dt = asDate(d) || new Date()
+  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`
+}
 const fromInput = (s) => {
   const [y, m, d] = s.split('-').map(Number)
   return new Date(y, m - 1, d)
@@ -410,13 +423,14 @@ const CustomersCheck = ({ checked, indeterminate = false, onChange, label }) => 
   )
 }
 
-const CustomersAvatar = ({ customer, size = 'md' }) => {
-  const [a, b] = AVATAR_COLORS[customer.colorIdx]
-  return customer.avatar ? (
-    <img className={`Customers-avatar Customers-avatar--${size}`} src={customer.avatar} alt={customer.name} />
+const CustomersAvatar = ({ customer = {}, size = 'md' }) => {
+  const idx = Math.abs(Number(customer?.colorIdx) || 0) % AVATAR_COLORS.length
+  const [a, b] = AVATAR_COLORS[idx] || AVATAR_COLORS[0]
+  return customer?.avatar ? (
+    <img className={`Customers-avatar Customers-avatar--${size}`} src={customer.avatar} alt={customer.name || 'Customer'} />
   ) : (
     <span className={`Customers-avatar Customers-avatar--${size}`} style={{ background: `linear-gradient(135deg, ${a}, ${b})` }} aria-hidden="true">
-      {initials(customer.name)}
+      {initials(customer?.name || 'Customer')}
     </span>
   )
 }

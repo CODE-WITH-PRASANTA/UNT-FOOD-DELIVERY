@@ -1,0 +1,314 @@
+.UserDashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  color: #0f172a;
+}
+
+.UserDashboard-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 26px 28px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 65%, #334155 100%);
+  color: #ffffff;
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.14);
+}
+
+.UserDashboard-eyebrow {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(249, 115, 22, 0.2);
+  border: 1px solid rgba(251, 146, 60, 0.4);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #fdba74;
+  margin-bottom: 8px;
+}
+
+.UserDashboard-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.UserDashboard-sub {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  color: #cbd5e1;
+}
+
+.UserDashboard-orderBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 20px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #ff8a3d, #ea580c);
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 8px 18px rgba(234, 88, 12, 0.24);
+}
+
+.UserDashboard-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.UserDashboard-kpi {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 16px 18px;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.03);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.UserDashboard-kpi:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px rgba(15, 23, 42, 0.07);
+}
+
+.UserDashboard-kpiIcon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.UserDashboard-kpiIcon.is-orange { background: #fff7ed; color: #ea580c; }
+.UserDashboard-kpiIcon.is-blue { background: #eff6ff; color: #2563eb; }
+.UserDashboard-kpiIcon.is-green { background: #f0fdf4; color: #16a34a; }
+.UserDashboard-kpiIcon.is-purple { background: #faf5ff; color: #9333ea; }
+
+.UserDashboard-kpiLabel {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.UserDashboard-kpiVal {
+  display: block;
+  margin-top: 2px;
+  font-size: 22px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.UserDashboard-grid {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 18px;
+  align-items: start;
+}
+
+.UserDashboard-side {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.UserDashboard-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 18px 20px;
+}
+
+.UserDashboard-cardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.UserDashboard-cardHead h2 {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.UserDashboard-link,
+.UserDashboard-linkInline {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #ea580c;
+  text-decoration: none;
+}
+
+.UserDashboard-muted {
+  margin: 0;
+  font-size: 13.5px;
+  color: #64748b;
+}
+
+.UserDashboard-empty {
+  text-align: center;
+  padding: 28px 16px;
+  background: #f8fafc;
+  border-radius: 14px;
+  border: 1px dashed #cbd5e1;
+}
+
+.UserDashboard-empty p {
+  margin: 0 0 12px;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.UserDashboard-orderList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.UserDashboard-orderRow {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.UserDashboard-orderRow:hover {
+  border-color: #fdba74;
+  background: #fffaf5;
+}
+
+.UserDashboard-orderNum {
+  display: block;
+  font-size: 14px;
+  color: #0f172a;
+}
+
+.UserDashboard-orderMeta {
+  display: block;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.UserDashboard-orderRight {
+  text-align: right;
+}
+
+.UserDashboard-orderRight strong {
+  display: block;
+  font-size: 14.5px;
+  color: #0f172a;
+}
+
+.UserDashboard-status {
+  display: inline-block;
+  margin-top: 3px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: capitalize;
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.UserDashboard-status.is-delivered { background: #dcfce7; color: #15803d; }
+.UserDashboard-status.is-confirmed,
+.UserDashboard-status.is-preparing { background: #dbeafe; color: #1d4ed8; }
+.UserDashboard-status.is-cancelled { background: #fee2e2; color: #b91c1c; }
+
+.UserDashboard-addrBadge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fff7ed;
+  color: #ea580c;
+  font-size: 11px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.UserDashboard-addr strong {
+  display: block;
+  font-size: 14.5px;
+  color: #0f172a;
+}
+
+.UserDashboard-addr p {
+  margin: 4px 0;
+  font-size: 13px;
+  color: #475569;
+  line-height: 1.45;
+}
+
+.UserDashboard-addr small {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.UserDashboard-quickLinks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.UserDashboard-quickLink {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.UserDashboard-quickLink:hover {
+  border-color: #fdba74;
+  background: #fff7ed;
+  color: #ea580c;
+}
+
+@media (max-width: 1024px) {
+  .UserDashboard-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .UserDashboard-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .UserDashboard-kpis,
+  .UserDashboard-quickLinks {
+    grid-template-columns: 1fr;
+  }
+}

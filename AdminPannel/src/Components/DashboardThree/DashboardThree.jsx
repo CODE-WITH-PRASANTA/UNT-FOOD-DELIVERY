@@ -1,4 +1,5 @@
 import React from 'react'
+import { useNavigate } from 'react-router-dom'
 import {
   FiList,
   FiZap,
@@ -109,7 +110,18 @@ const DashboardThreeActions = [
 ]
 
 /* ---------------- COMPONENT ---------------- */
-const DashboardThree = () => {
+const DashboardThree = ({
+  recentOrders = [],
+  topProducts = [],
+  quickActions = [],
+  ordersPath = '/orders',
+  productsPath = '/restaurants',
+}) => {
+  const navigate = useNavigate()
+  const productIcons = [<FaHamburger />, <FaHotdog />, <FaPizzaSlice />, <FaIceCream />, <FaCookieBite />]
+  const themes = ['orange', 'amber', 'yellow', 'peach', 'apricot']
+  const actions = quickActions.length > 0 ? quickActions : DashboardThreeActions
+
   return (
     <section className="DashboardThree">
       <div className="DashboardThree__grid">
@@ -122,7 +134,7 @@ const DashboardThree = () => {
               </span>
               Recent Orders
             </h3>
-            <button type="button" className="DashboardThree__viewAll">
+            <button type="button" className="DashboardThree__viewAll" onClick={() => navigate(ordersPath)}>
               View All <FiArrowRight />
             </button>
           </header>
@@ -140,33 +152,45 @@ const DashboardThree = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {DashboardThreeOrders.map((order) => (
-                    <tr key={order.id}>
-                      <td
-                        data-label="Order ID"
-                        className="DashboardThree__orderId"
-                      >
-                        {order.id}
-                      </td>
-                      <td data-label="Customer">{order.customer}</td>
-                      <td
-                        data-label="Amount"
-                        className="DashboardThree__amount"
-                      >
-                        {order.amount}
-                      </td>
-                      <td data-label="Status">
-                        <span
-                          className={`DashboardThree__status DashboardThree__status--${order.status.toLowerCase()}`}
-                        >
-                          {order.status}
-                        </span>
-                      </td>
-                      <td data-label="Date" className="DashboardThree__date">
-                        {order.date}
+                  {recentOrders.length === 0 ? (
+                    <tr>
+                      <td colSpan={5} style={{ textAlign: 'center', padding: '24px', color: '#64748b' }}>
+                        No orders recorded yet.
                       </td>
                     </tr>
-                  ))}
+                  ) : (
+                    recentOrders.map((order) => (
+                      <tr
+                        key={order.id}
+                        style={order.to ? { cursor: 'pointer' } : undefined}
+                        onClick={() => order.to && navigate(order.to)}
+                      >
+                        <td
+                          data-label="Order ID"
+                          className="DashboardThree__orderId"
+                        >
+                          {order.orderNumber || order.id}
+                        </td>
+                        <td data-label="Customer">{order.customer}</td>
+                        <td
+                          data-label="Amount"
+                          className="DashboardThree__amount"
+                        >
+                          {order.amount}
+                        </td>
+                        <td data-label="Status">
+                          <span
+                            className={`DashboardThree__status DashboardThree__status--${String(order.status || 'pending').toLowerCase()}`}
+                          >
+                            {order.status}
+                          </span>
+                        </td>
+                        <td data-label="Date" className="DashboardThree__date">
+                          {order.date}
+                        </td>
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>
@@ -180,37 +204,43 @@ const DashboardThree = () => {
               <span className="DashboardThree__titleIconBox">
                 <FiAward className="DashboardThree__titleIcon" />
               </span>
-              Top Selling Products
+              Top Selling Foods
             </h3>
-            <button type="button" className="DashboardThree__viewAll">
+            <button type="button" className="DashboardThree__viewAll" onClick={() => navigate(productsPath)}>
               View All <FiArrowRight />
             </button>
           </header>
 
           <div className="DashboardThree__body">
-            <ul className="DashboardThree__list">
-              {DashboardThreeProducts.map((product) => (
-                <li key={product.id} className="DashboardThree__product">
-                  <span
-                    className={`DashboardThree__productImg DashboardThree__productImg--${product.theme}`}
-                  >
-                    {product.icon}
-                  </span>
+            {topProducts.length === 0 ? (
+              <p style={{ textAlign: 'center', padding: '24px', color: '#64748b', margin: 0 }}>
+                No food sales recorded yet.
+              </p>
+            ) : (
+              <ul className="DashboardThree__list">
+                {topProducts.map((product, idx) => (
+                  <li key={product.id || product.name} className="DashboardThree__product">
+                    <span
+                      className={`DashboardThree__productImg DashboardThree__productImg--${product.theme || themes[idx % themes.length]}`}
+                    >
+                      {product.icon || productIcons[idx % productIcons.length]}
+                    </span>
 
-                  <span className="DashboardThree__productName">
-                    {product.name}
-                  </span>
+                    <span className="DashboardThree__productName">
+                      {product.name}
+                    </span>
 
-                  <span className="DashboardThree__productSold">
-                    {product.sold}
-                  </span>
+                    <span className="DashboardThree__productSold">
+                      {product.sold}
+                    </span>
 
-                  <span className="DashboardThree__growth">
-                    <FiArrowUp /> {product.growth}
-                  </span>
-                </li>
-              ))}
-            </ul>
+                    <span className="DashboardThree__growth">
+                      {product.revenue || product.growth}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </article>
 
@@ -227,11 +257,12 @@ const DashboardThree = () => {
 
           <div className="DashboardThree__body">
             <div className="DashboardThree__actionGrid">
-              {DashboardThreeActions.map((action) => (
+              {actions.map((action) => (
                 <button
                   type="button"
                   key={action.id}
                   className={`DashboardThree__action DashboardThree__action--${action.theme}`}
+                  onClick={() => action.path && navigate(action.path)}
                 >
                   <span className="DashboardThree__actionIcon">
                     {action.icon}

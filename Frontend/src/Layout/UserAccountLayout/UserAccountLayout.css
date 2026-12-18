@@ -1,15 +1,18 @@
+@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap");
+
 .UserAccLayout {
   width: 100%;
-  min-height: 75vh;
+  min-height: 78vh;
   padding: 28px 20px 64px;
-  background: #f8fafc;
+  font-family: "Outfit", system-ui, -apple-system, sans-serif;
+  background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
 }
 
 .UserAccLayout__container {
-  max-width: 1260px;
+  max-width: 1280px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: 270px minmax(0, 1fr);
+  grid-template-columns: 260px minmax(0, 1fr);
   gap: 24px;
   align-items: start;
 }
@@ -17,34 +20,40 @@
 .UserAccLayout__sidebar {
   background: #ffffff;
   border: 1px solid #e2e8f0;
-  border-radius: 20px;
-  padding: 18px;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+  border-radius: 18px;
+  padding: 16px;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.04);
   position: sticky;
-  top: 96px;
+  top: 94px;
 }
 
 .UserAccLayout__userCard {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 12px;
-  padding-bottom: 16px;
+  text-align: center;
+  gap: 10px;
+  padding: 18px 12px 16px;
   margin-bottom: 14px;
-  border-bottom: 1px solid #f1f5f9;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #fffaf3 0%, #ffffff 100%);
+  border: 1px solid #f1f5f9;
 }
 
 .UserAccLayout__avatar {
-  width: 44px;
-  height: 44px;
+  width: 68px;
+  height: 68px;
   border-radius: 50%;
   display: grid;
   place-items: center;
   background: linear-gradient(135deg, #ff7a00, #ea580c);
   color: #ffffff;
-  font-size: 18px;
+  font-size: 24px;
   font-weight: 800;
   flex-shrink: 0;
   overflow: hidden;
+  border: 3px solid #ffffff;
+  box-shadow: 0 8px 20px rgba(234, 88, 12, 0.22);
 }
 
 .UserAccLayout__avatar img {
@@ -55,13 +64,17 @@
 }
 
 .UserAccLayout__userInfo {
+  width: 100%;
   min-width: 0;
   display: flex;
   flex-direction: column;
+  align-items: center;
+  gap: 2px;
 }
 
 .UserAccLayout__userInfo strong {
-  font-size: 15px;
+  max-width: 100%;
+  font-size: 16px;
   font-weight: 700;
   color: #0f172a;
   overflow: hidden;
@@ -70,7 +83,9 @@
 }
 
 .UserAccLayout__userInfo span {
+  max-width: 100%;
   font-size: 12.5px;
+  font-weight: 500;
   color: #64748b;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -92,6 +107,7 @@
   padding: 11px 14px;
   border-radius: 12px;
   border: 0;
+  outline: none;
   background: transparent;
   color: #334155;
   font-family: inherit;
@@ -100,6 +116,11 @@
   text-decoration: none;
   cursor: pointer;
   transition: background 0.18s ease, color 0.18s ease;
+}
+
+.UserAccLayout__link:focus-visible,
+.UserAccLayout__logout:focus-visible {
+  box-shadow: 0 0 0 2px #fed7aa;
 }
 
 .UserAccLayout__link:hover {
@@ -114,7 +135,10 @@
 }
 
 .UserAccLayout__logout {
-  margin-top: 6px;
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid #f1f5f9;
+  border-radius: 0 0 12px 12px;
   color: #dc2626;
 }
 

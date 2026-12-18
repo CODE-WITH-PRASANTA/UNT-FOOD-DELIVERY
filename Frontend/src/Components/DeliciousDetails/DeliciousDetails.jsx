@@ -34,6 +34,22 @@ const DeliciousDetails = () => {
   const [message, setMessage] = useState('')
   const [addedCount, setAddedCount] = useState(0)
 
+  const [reviews, setReviews] = useState([])
+  const [reviewsLoading, setReviewsLoading] = useState(false)
+  const [revName, setRevName] = useState(() => {
+    try {
+      const raw = localStorage.getItem('account_session') || sessionStorage.getItem('account_session')
+      return raw ? JSON.parse(raw)?.name || '' : ''
+    } catch {
+      return ''
+    }
+  })
+  const [revRating, setRevRating] = useState(5)
+  const [revHover, setRevHover] = useState(0)
+  const [revComment, setRevComment] = useState('')
+  const [revSubmitting, setRevSubmitting] = useState(false)
+  const [revFeedback, setRevFeedback] = useState({ type: '', text: '' })
+
   useEffect(() => {
     let active = true
     setLoading(true)
@@ -89,6 +105,72 @@ const DeliciousDetails = () => {
   }, [allFoods, categorySlug, foodSlug, idParam])
 
   const wishlisted = Boolean(food?._id && wishlistIds.includes(food._id))
+
+  useEffect(() => {
+    if (!food?._id) {
+      setReviews([])
+      return undefined
+    }
+    let active = true
+    setReviewsLoading(true)
+    fetch(`${import.meta.env.VITE_API_URL}/food-reviews?food=${encodeURIComponent(food._id)}&publishedOnly=true`)
+      .then((res) => res.json())
+      .then((json) => {
+        if (!active) return
+        setReviews(Array.isArray(json.data) ? json.data : [])
+      })
+      .catch(() => {
+        if (active) setReviews([])
+      })
+      .finally(() => {
+        if (active) setReviewsLoading(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [food?._id])
+
+  const submitReview = async (e) => {
+    e.preventDefault()
+    if (!food?._id || revSubmitting) return
+    if (!revName.trim()) {
+      setRevFeedback({ type: 'error', text: 'Please enter your name.' })
+      return
+    }
+    if (revComment.trim().length < 3) {
+      setRevFeedback({ type: 'error', text: 'Please write at least 3 characters.' })
+      return
+    }
+    try {
+      setRevSubmitting(true)
+      setRevFeedback({ type: '', text: '' })
+      const res = await fetch(`${import.meta.env.VITE_API_URL}/food-reviews`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          foodId: food._id,
+          rating: revRating,
+          customerName: revName.trim(),
+          comment: revComment.trim(),
+        }),
+      })
+      const json = await res.json().catch(() => ({}))
+      if (!res.ok || !json.success) {
+        throw new Error(json.message || 'Could not submit review')
+      }
+      setRevComment('')
+      setRevRating(5)
+      setRevFeedback({
+        type: 'success',
+        text: json.message || 'Thank you for your review! We truly appreciate your feedback.',
+      })
+    } catch (err) {
+      setRevFeedback({ type: 'error', text: err.message || 'Failed to submit review' })
+    } finally {
+      setRevSubmitting(false)
+    }
+  }
 
   const toggleWishlistItem = (targetFood) => {
     const id = targetFood?._id || targetFood?.id
@@ -188,6 +270,9 @@ const DeliciousDetails = () => {
   const savings = Math.max(0, basePrice - finalPrice)
   const restName = food.restaurant?.restaurantName || 'Partner Kitchen'
   const restCity = food.restaurant?.city || ''
+  const restAddress = food.restaurant?.address || ''
+  const restCategory = food.restaurant?.category || ''
+  const restPin = food.restaurant?.pinCode || ''
   const restSlug = toSlug(restName)
   const catName = food.category || 'Food'
   const mainImg = images[activeImageIdx] || images[0] || ''
@@ -195,28 +280,34 @@ const DeliciousDetails = () => {
   const tabs = [
     {
       label: 'Description',
-      text:
-        food.description?.trim() ||
-        `${food.name} is freshly prepared to order by ${restName}${restCity ? ` in ${restCity}` : ''}, crafted with authentic spices and quality ingredients for maximum flavour.`,
+      text: food.description?.trim() || 'No description provided for this dish.',
     },
     {
       label: 'Restaurant & Location',
-      text: `Prepared fresh at ${restName}${restCity ? ` (${restCity})` : ''}. Carefully packed to stay hot and fresh until doorstep delivery.`,
+      text: '',
     },
     {
       label: 'Offers & Savings',
       text:
         discountPct > 0
-          ? `Special ${discountPct}% OFF applied on ${food.name}! You save ${money(savings)} per serving (${money(savings * quantity)} on ${quantity} ${quantity === 1 ? 'item' : 'items'}).`
-          : `Freshly priced directly from ${restName} with zero hidden markups.`,
+          ? `${discountPct}% OFF applied on ${food.name}. You save ${money(savings)} per serving (${money(savings * quantity)} on ${quantity} ${quantity === 1 ? 'item' : 'items'}).`
+          : `Standard menu price: ${money(basePrice)} per serving.`,
     },
   ]
+
+  const liveRating =
+    reviews.length > 0
+      ? Math.round((reviews.reduce((s, r) => s + Number(r.rating || 0), 0) / reviews.length) * 10) / 10
+      : reviewsLoading
+        ? Number(food.rating || 0)
+        : 0
+  const ratingDisplay = liveRating > 0 ? liveRating.toFixed(1) : 'New'
 
   const highlights = [
     { title: 'Prepared By', text: restCity ? `${restName} • ${restCity}` : restName },
     { title: 'Category', text: catName },
     { title: 'Dietary Preference', text: food.isVeg !== false ? 'Pure Vegetarian' : 'Non-Vegetarian' },
-    { title: 'Rating & Availability', text: `★ ${food.rating || 4.5} • ${food.stock > 0 ? `${food.stock} servings ready` : 'Made fresh to order'}` },
+    { title: 'Rating & Availability', text: `★ ${ratingDisplay} • ${food.stock > 0 ? `${food.stock} servings ready` : 'Made fresh to order'}` },
   ]
 
   return (
@@ -293,7 +384,9 @@ const DeliciousDetails = () => {
               >
                 {catName}
               </Link>
-              <span className="DeliciousDetails-ratingPill">★ {food.rating || 4.5}</span>
+              <span className="DeliciousDetails-ratingPill">
+                ★ {ratingDisplay}{reviews.length > 0 ? ` (${reviews.length})` : ''}
+              </span>
             </div>
 
             <h1 className="DeliciousDetails-title">{food.name}</h1>
@@ -399,7 +492,9 @@ const DeliciousDetails = () => {
 
           <div className="DeliciousDetails-panel" role="tabpanel">
             <h2 className="DeliciousDetails-heading">{tabs[activeTab].label}</h2>
-            <p className="DeliciousDetails-text">{tabs[activeTab].text}</p>
+            {tabs[activeTab].text && (
+              <p className="DeliciousDetails-text">{tabs[activeTab].text}</p>
+            )}
             {activeTab === 0 && (
               <div className="DeliciousDetails-highlights">
                 {highlights.map((item) => (
@@ -410,8 +505,162 @@ const DeliciousDetails = () => {
                 ))}
               </div>
             )}
+            {activeTab === 1 && (
+              <div className="DeliciousDetails-restTabBody">
+                <div className="DeliciousDetails-highlights">
+                  <div className="DeliciousDetails-highlight">
+                    <h3 className="DeliciousDetails-highlightTitle">Restaurant</h3>
+                    <p className="DeliciousDetails-highlightText">{restName}</p>
+                  </div>
+                  <div className="DeliciousDetails-highlight">
+                    <h3 className="DeliciousDetails-highlightTitle">Hotel Type</h3>
+                    <p className="DeliciousDetails-highlightText">{restCategory || '—'}</p>
+                  </div>
+                  <div className="DeliciousDetails-highlight">
+                    <h3 className="DeliciousDetails-highlightTitle">Address</h3>
+                    <p className="DeliciousDetails-highlightText">{restAddress || '—'}</p>
+                  </div>
+                  <div className="DeliciousDetails-highlight">
+                    <h3 className="DeliciousDetails-highlightTitle">City &amp; Pin Code</h3>
+                    <p className="DeliciousDetails-highlightText">
+                      {[restCity, restPin].filter(Boolean).join(' • ') || '—'}
+                    </p>
+                  </div>
+                </div>
+                <Link to={`/${restSlug}`} className="DeliciousDetails-restVisitBtn">
+                  Visit {restName} Menu →
+                </Link>
+              </div>
+            )}
           </div>
         </div>
+
+        {/* Customer Reviews & Write Review */}
+        <section className="DeliciousDetails-reviewsSection" aria-label="Customer Reviews">
+          <div className="DeliciousDetails-reviewsGrid">
+            <form className="DeliciousDetails-reviewForm" onSubmit={submitReview}>
+              <div className="DeliciousDetails-reviewFormHead">
+                <span className="DeliciousDetails-reviewBadgeIcon" aria-hidden="true">★</span>
+                <div>
+                  <h2 className="DeliciousDetails-heading" style={{ marginBottom: 2 }}>Write a Review</h2>
+                  <p className="DeliciousDetails-reviewSub" style={{ marginBottom: 0 }}>
+                    Rate your experience with <strong>{food.name}</strong>
+                  </p>
+                </div>
+              </div>
+
+              <div className="DeliciousDetails-starBox">
+                <span className="DeliciousDetails-starBoxLabel">Your Rating</span>
+                <div className="DeliciousDetails-starPicker" role="radiogroup" aria-label="Rating">
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      role="radio"
+                      aria-checked={revRating === n}
+                      className={`DeliciousDetails-starBtn ${n <= (revHover || revRating) ? 'is-active' : ''}`}
+                      onMouseEnter={() => setRevHover(n)}
+                      onMouseLeave={() => setRevHover(0)}
+                      onClick={() => setRevRating(n)}
+                      aria-label={`${n} star${n > 1 ? 's' : ''}`}
+                    >
+                      ★
+                    </button>
+                  ))}
+                  <span className="DeliciousDetails-starText">
+                    {['', 'Poor', 'Fair', 'Good', 'Very Good', 'Excellent'][revHover || revRating]}
+                  </span>
+                </div>
+              </div>
+
+              <label className="DeliciousDetails-reviewLabel" htmlFor="dd-rev-name">
+                Your Name
+              </label>
+              <input
+                id="dd-rev-name"
+                type="text"
+                className="DeliciousDetails-reviewInput"
+                placeholder="Enter your name"
+                value={revName}
+                onChange={(e) => setRevName(e.target.value)}
+              />
+
+              <div className="DeliciousDetails-fieldHead">
+                <label className="DeliciousDetails-reviewLabel" htmlFor="dd-rev-comment" style={{ margin: 0 }}>
+                  Your Review
+                </label>
+                <span className="DeliciousDetails-charCount">{revComment.length} chars</span>
+              </div>
+              <textarea
+                id="dd-rev-comment"
+                rows={4}
+                className="DeliciousDetails-reviewTextarea"
+                placeholder="How was the taste, portion, and packaging?"
+                value={revComment}
+                onChange={(e) => setRevComment(e.target.value)}
+              />
+
+              {revFeedback.text && (
+                <p className={`DeliciousDetails-reviewMsg is-${revFeedback.type}`}>
+                  {revFeedback.text}
+                </p>
+              )}
+
+              <button
+                type="submit"
+                className="DeliciousDetails-reviewSubmit"
+                disabled={revSubmitting}
+              >
+                {revSubmitting ? 'Submitting...' : 'Post Your Review →'}
+              </button>
+            </form>
+
+            <div className="DeliciousDetails-reviewsListWrap">
+              <div className="DeliciousDetails-reviewsHead">
+                <h2 className="DeliciousDetails-heading">
+                  Customer Reviews ({reviews.length})
+                </h2>
+                <span className="DeliciousDetails-ratingSummary">
+                  ★ {ratingDisplay} {reviews.length > 0 ? `from ${reviews.length} review${reviews.length > 1 ? 's' : ''}` : '• No reviews yet'}
+                </span>
+              </div>
+
+              {reviewsLoading ? (
+                <p className="DeliciousDetails-text">Loading reviews...</p>
+              ) : reviews.length === 0 ? (
+                <div className="DeliciousDetails-noReviews">
+                  No published reviews yet for {food.name}. Be the first to share your feedback!
+                </div>
+              ) : (
+                <div className="DeliciousDetails-reviewsList">
+                  {reviews.map((rev) => (
+                    <article className="DeliciousDetails-reviewCard" key={rev._id}>
+                      <div className="DeliciousDetails-reviewCardHead">
+                        <div className="DeliciousDetails-reviewUser">
+                          <span className="DeliciousDetails-reviewAvatar">
+                            {(rev.customerName || 'U').charAt(0).toUpperCase()}
+                          </span>
+                          <div>
+                            <strong className="DeliciousDetails-reviewAuthor">{rev.customerName}</strong>
+                            <span className="DeliciousDetails-reviewDate">
+                              {new Date(rev.createdAt).toLocaleDateString('en-IN', {
+                                day: 'numeric',
+                                month: 'short',
+                                year: 'numeric',
+                              })}
+                            </span>
+                          </div>
+                        </div>
+                        <span className="DeliciousDetails-reviewStars">★ {Number(rev.rating).toFixed(1)}</span>
+                      </div>
+                      <p className="DeliciousDetails-reviewComment">{rev.comment}</p>
+                    </article>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
 
         {/* Related Dishes */}
         {related.length > 0 && (

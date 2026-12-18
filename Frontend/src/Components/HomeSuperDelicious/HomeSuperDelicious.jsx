@@ -95,22 +95,29 @@ const HomeSuperDelicious = () => {
         const mapped = list
           .filter((f) => {
             if (f.status !== 'Active') return false
+            if (f.sponsored !== true) return false
             if (!hasCity) return true
             const restCity = (f.restaurant?.city || '').trim().toLowerCase()
             return restCity.includes(cityLower)
           })
           .map((f) => {
+            const origPrice = Number(f.price || 0)
             const finalPrice =
               f.discount > 0
-                ? Math.round(f.price * (1 - f.discount / 100))
-                : Number(f.price || 0)
+                ? Math.round(origPrice * (1 - f.discount / 100))
+                : origPrice
             const catSlug = toSlug(f.category || 'food')
             const foodSlug = toSlug(f.name || f._id)
             return {
               id: f._id,
               name: f.name,
+              category: f.category || '',
               price: finalPrice,
+              originalPrice: origPrice,
               discount: Number(f.discount || 0),
+              rating: Number(f.rating || 0),
+              isVeg: f.isVeg !== false,
+              emoji: f.emoji || '🍽️',
               restaurantName: f.restaurant?.restaurantName || '',
               url: `/${catSlug}/${foodSlug}`,
               image: resolveImageUrl((Array.isArray(f.images) && f.images[0]) || f.image),
@@ -224,7 +231,10 @@ const HomeSuperDelicious = () => {
       <div className="HomeSuperDelicious-wrapper">
         {/* ---------- header ---------- */}
         <div className="HomeSuperDelicious-header">
-          <h2 className="HomeSuperDelicious-title">Super Delicious</h2>
+          <div>
+            <span className="HomeSuperDelicious-eyebrow">Sponsored Picks</span>
+            <h2 className="HomeSuperDelicious-title">Super Delicious</h2>
+          </div>
 
           {canLoop && (
             <div className="HomeSuperDelicious-controls">
@@ -252,8 +262,8 @@ const HomeSuperDelicious = () => {
         {!loading && foods.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '28px 16px', color: '#64748b', fontSize: '15px' }}>
             {selectedLocation && selectedLocation !== 'Select Location' && selectedLocation !== 'All Locations'
-              ? `No foods available in "${selectedLocation}" yet.`
-              : 'No active foods available.'}
+              ? `No sponsored foods available in "${selectedLocation}" yet.`
+              : 'No sponsored foods available right now.'}
           </div>
         ) : (
           <div
@@ -286,13 +296,8 @@ const HomeSuperDelicious = () => {
                       tabIndex={isClone ? -1 : 0}
                       draggable="false"
                     >
-                      {item.discount > 0 && (
-                        <span className="HomeSuperDelicious-offBadge">
-                          {item.discount}% OFF
-                        </span>
-                      )}
-                      {item.image && (
-                        <span className="HomeSuperDelicious-card-media">
+                      <div className="HomeSuperDelicious-card-media">
+                        {item.image ? (
                           <img
                             className="HomeSuperDelicious-card-img"
                             src={item.image}
@@ -300,12 +305,62 @@ const HomeSuperDelicious = () => {
                             decoding="async"
                             draggable="false"
                           />
+                        ) : (
+                          <div className="HomeSuperDelicious-card-fallback">
+                            <span>{item.emoji}</span>
+                          </div>
+                        )}
+                        <span className="HomeSuperDelicious-card-shade" aria-hidden="true" />
+                        <span className="HomeSuperDelicious-sponsoredPill">
+                          ★ Sponsored
                         </span>
-                      )}
-                      <h3 className="HomeSuperDelicious-card-title">{item.name}</h3>
-                      <span className="HomeSuperDelicious-card-badge">
-                        ₹{item.price.toLocaleString('en-IN')}
-                      </span>
+                        {item.discount > 0 && (
+                          <span className="HomeSuperDelicious-offBadge">
+                            {item.discount}% OFF
+                          </span>
+                        )}
+                        <span
+                          className={`HomeSuperDelicious-vegMark ${item.isVeg ? 'is-veg' : 'is-nonveg'}`}
+                          title={item.isVeg ? 'Veg' : 'Non-Veg'}
+                        >
+                          <span />
+                        </span>
+                      </div>
+
+                      <div className="HomeSuperDelicious-card-body">
+                        <div className="HomeSuperDelicious-card-meta">
+                          {item.category && (
+                            <span className="HomeSuperDelicious-card-cat">{item.category}</span>
+                          )}
+                          <span className="HomeSuperDelicious-card-rating">
+                            ★ {item.rating > 0 ? item.rating.toFixed(1) : 'New'}
+                          </span>
+                        </div>
+
+                        <h3 className="HomeSuperDelicious-card-title" title={item.name}>
+                          {item.name}
+                        </h3>
+
+                        {item.restaurantName && (
+                          <p className="HomeSuperDelicious-card-rest" title={item.restaurantName}>
+                            by {item.restaurantName}
+                          </p>
+                        )}
+
+                        <div className="HomeSuperDelicious-card-footer">
+                          <div className="HomeSuperDelicious-card-prices">
+                            <span className="HomeSuperDelicious-card-badge">
+                              ₹{item.price.toLocaleString('en-IN')}
+                            </span>
+                            {item.discount > 0 && item.originalPrice > item.price && (
+                              <span className="HomeSuperDelicious-card-mrp">
+                                ₹{item.originalPrice.toLocaleString('en-IN')}
+                              </span>
+                            )}
+                          </div>
+                          <span className="HomeSuperDelicious-card-cta">Order →</span>
+                        </div>
+                      </div>
                     </Link>
                   </li>
                 )

@@ -223,14 +223,25 @@ const DashboardTwoGrowthGraphic = () => (
 )
 
 /* ---------------- COMPONENT ---------------- */
-const DashboardTwo = () => {
+const DashboardTwo = ({
+  salesData,
+  orderBreakdown,
+  totalRevenue = 0,
+  avgOrderValue = 0,
+  totalOrdersCount = 0,
+  revenueBadgeText = 'Live from restaurant orders',
+}) => {
   const [range, setRange] = useState('6 Months')
   const [open, setOpen] = useState(false)
   const dropRef = useRef(null)
 
-  const data = DashboardTwoSalesData[range]
-  const last = data[data.length - 1]
-  const total = DashboardTwoOrderData.reduce((sum, i) => sum + i.value, 0)
+  const resolvedSales = salesData || { '3 Months': [], '6 Months': [], '12 Months': [] }
+  const data = resolvedSales[range] || []
+  const last = data.length > 0 ? data[data.length - 1] : null
+  const orderList = Array.isArray(orderBreakdown) ? orderBreakdown : []
+  const total = orderList.reduce((sum, i) => sum + Number(i.value || 0), 0)
+  const pieData =
+    total > 0 ? orderList : [{ name: 'No Orders', value: 1, color: '#e2e8f0', percent: '0%', rowBg: '#f8fafc' }]
 
   useEffect(() => {
     const handleOutside = (e) => {
@@ -335,13 +346,12 @@ const DashboardTwo = () => {
                     dy={8}
                   />
                   <YAxis
-                    domain={[0, 400000]}
-                    ticks={[0, 100000, 200000, 300000, 400000]}
+                    domain={[0, 'auto']}
                     tickFormatter={DashboardTwoFormatAxis}
                     axisLine={false}
                     tickLine={false}
                     tick={{ fill: '#334155', fontSize: 13, fontWeight: 600 }}
-                    width={46}
+                    width={52}
                   />
                   <Tooltip
                     content={<DashboardTwoTooltip />}
@@ -371,11 +381,13 @@ const DashboardTwo = () => {
                       strokeWidth: 3,
                     }}
                   />
-                  <ReferenceDot
-                    x={last.month}
-                    y={last.sales}
-                    shape={<DashboardTwoMarker value={last.sales} />}
-                  />
+                  {last && (
+                    <ReferenceDot
+                      x={last.month}
+                      y={last.sales}
+                      shape={<DashboardTwoMarker value={last.sales} />}
+                    />
+                  )}
                 </AreaChart>
               </ResponsiveContainer>
             </div>
@@ -398,7 +410,7 @@ const DashboardTwo = () => {
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
-                    data={DashboardTwoOrderData}
+                    data={pieData}
                     dataKey="value"
                     innerRadius="64%"
                     outerRadius="98%"
@@ -409,7 +421,7 @@ const DashboardTwo = () => {
                     strokeWidth={2}
                     animationDuration={1400}
                   >
-                    {DashboardTwoOrderData.map((item) => (
+                    {pieData.map((item) => (
                       <Cell key={item.name} fill={item.color} />
                     ))}
                   </Pie>
@@ -425,7 +437,7 @@ const DashboardTwo = () => {
             </div>
 
             <ul className="DashboardTwo__legend">
-              {DashboardTwoOrderData.map((item) => (
+              {orderList.map((item) => (
                 <li
                   key={item.name}
                   className="DashboardTwo__legendItem"
@@ -465,11 +477,11 @@ const DashboardTwo = () => {
             <div className="DashboardTwo__revenueHero">
               <div className="DashboardTwo__revenueMain">
                 <h2 className="DashboardTwo__revenueAmount">
-                  <DashboardTwoCounter end={648250} prefix="₹" />
+                  <DashboardTwoCounter end={totalRevenue} prefix="₹" />
                 </h2>
                 <span className="DashboardTwo__revenueBadge">
                   <FiArrowUp />
-                  +20% from last month
+                  {revenueBadgeText}
                 </span>
               </div>
 
@@ -483,7 +495,7 @@ const DashboardTwo = () => {
                 </span>
                 <div className="DashboardTwo__miniInfo">
                   <span className="DashboardTwo__miniLabel">Avg Order Value</span>
-                  <strong className="DashboardTwo__miniValue">₹520</strong>
+                  <strong className="DashboardTwo__miniValue">₹{Math.round(avgOrderValue).toLocaleString('en-IN')}</strong>
                 </div>
               </div>
 
@@ -494,8 +506,8 @@ const DashboardTwo = () => {
                   <FiShoppingCart />
                 </span>
                 <div className="DashboardTwo__miniInfo">
-                  <span className="DashboardTwo__miniLabel">Total Sales</span>
-                  <strong className="DashboardTwo__miniValue">1,245</strong>
+                  <span className="DashboardTwo__miniLabel">Total Orders</span>
+                  <strong className="DashboardTwo__miniValue">{Number(totalOrdersCount).toLocaleString('en-IN')}</strong>
                 </div>
               </div>
             </div>

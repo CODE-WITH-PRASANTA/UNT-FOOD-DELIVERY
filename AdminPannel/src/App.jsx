@@ -25,6 +25,7 @@ import BlogCategory from "./Components/BlogCategory/BlogCategory";
 import SupportSystem from "./Components/SupportSystem/SupportSystem";
 import HireResturant from "./Components/HireResturant/HireResturant";
 import ResturantManage from "./Components/ResturantManage/ResturantManage";
+import ResturantDetails from "./Components/ResturantDetails/ResturantDetails";
 import Seeting from "./Components/Seeting/Seeting";
 import Profile from "./Components/Profile/Profile";
 import WalletManagement from "./Pages/WalletManagement/WalletManagement";
@@ -78,6 +79,7 @@ const App = () => {
             <Route path="/restaurants" element={<ResturantManage/>} />
             <Route path="/restaurants/payment-requests" element={<PaymentRequest/>} />
             <Route path="/restaurants/food-request-support" element={<FoodRequestSupport/>} />
+            <Route path="/restaurants/:id" element={<ResturantDetails/>} />
 
             <Route path="/settings" element={<Seeting/>} />
             <Route path="/profile" element={<Profile/>} />

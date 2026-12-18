@@ -605,3 +605,39 @@
 @media (prefers-reduced-motion: reduce) {
   .CartMain *, .CartMain *::before, .CartMain *::after { animation: none !important; transition: none !important; }
 }
+
+.CartMain-promo-chips {
+  margin-top: 10px;
+}
+
+.CartMain-promo-chipsLabel {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #64748b;
+  margin-bottom: 6px;
+}
+
+.CartMain-promo-chipsList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.CartMain-promo-chip {
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px dashed #f97316;
+  background: #fff7ed;
+  color: #ea580c;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.CartMain-promo-chip:hover {
+  background: #ea580c;
+  color: #ffffff;
+}

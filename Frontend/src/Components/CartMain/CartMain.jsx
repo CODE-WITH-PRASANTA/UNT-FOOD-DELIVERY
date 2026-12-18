@@ -52,10 +52,13 @@ const resolveImageUrl = (img) => {
   return `${API_ORIGIN}${img.startsWith('/') ? '' : '/'}${img}`
 }
 
-const PROMOS = {
-  FRESH10: { label: '10% off on items', calc: (sub) => Math.round(sub * 0.1) },
-  SAVE50: { label: '₹50 off on orders above ₹500', min: 500, calc: () => 50 },
-  FREEDEL: { label: 'Free delivery', freeDelivery: true, calc: () => 0 },
+const computePromoDiscount = (promo, subtotal) => {
+  if (!promo || promo.discountType === 'free_delivery') return 0
+  if (promo.discountType === 'percentage') {
+    const raw = Math.round((subtotal * Number(promo.discountValue || 0)) / 100)
+    return promo.maxDiscount > 0 ? Math.min(raw, Number(promo.maxDiscount)) : raw
+  }
+  return Math.min(Number(promo.discountValue || 0), subtotal)
 }
 
 const DELIVERY_FEE = 49
@@ -106,11 +109,14 @@ const CartMain = ({ onCheckout }) => {
   const [deliveryAddress, setDeliveryAddress] = useState('')
   const [editingAddress, setEditingAddress] = useState(false)
   const [addressSavedMsg, setAddressSavedMsg] = useState('')
+  const [addressRoleError, setAddressRoleError] = useState('')
   const [savedAddresses, setSavedAddresses] = useState([])
   const [selectedAddressId, setSelectedAddressId] = useState('')
   const [couponInput, setCouponInput] = useState('')
   const [coupon, setCoupon] = useState(null) // { code, ...promo }
   const [couponMsg, setCouponMsg] = useState({ type: '', text: '' })
+  const [couponBusy, setCouponBusy] = useState(false)
+  const [activePromos, setActivePromos] = useState([])
   const [step, setStep] = useState(null) // null | 'processing' | 'success'
   const [checkoutLoading, setCheckoutLoading] = useState(false)
   const [checkoutError, setCheckoutError] = useState('')
@@ -252,10 +258,12 @@ const CartMain = ({ onCheckout }) => {
         const finalPrice = disc > 0 ? Math.round(basePrice * (1 - disc / 100)) : basePrice
         const rawImg = (Array.isArray(f.images) && f.images[0]) || f.image || ''
         const restName = f.restaurant?.restaurantName || ''
+        const restaurantId = typeof f.restaurant === 'object' ? f.restaurant?._id || '' : f.restaurant || ''
         return {
           id: f._id,
+          restaurantId,
           name: f.name,
-          rating: Number(f.rating || 4.5),
+          rating: Number(f.rating || 0),
           reviews: f.reviews || '100+',
           desc: f.description?.trim() || `${f.category || 'Dish'}${restName ? ` • ${restName}` : ''}`,
           price: finalPrice,
@@ -269,11 +277,39 @@ const CartMain = ({ onCheckout }) => {
       .filter(Boolean)
   }, [cartMap, allFoods])
 
+  const cartRestaurantIds = useMemo(
+    () => Array.from(new Set(items.map((i) => i.restaurantId).filter(Boolean))),
+    [items]
+  )
+
+  useEffect(() => {
+    if (cartRestaurantIds.length === 0) {
+      setActivePromos([])
+      return undefined
+    }
+    let active = true
+    fetch(
+      `${import.meta.env.VITE_API_URL}/promo-codes/active?restaurantIds=${encodeURIComponent(
+        cartRestaurantIds.join(',')
+      )}`
+    )
+      .then((res) => res.json())
+      .then((json) => {
+        if (active) setActivePromos(Array.isArray(json.data) ? json.data : [])
+      })
+      .catch(() => {
+        if (active) setActivePromos([])
+      })
+    return () => {
+      active = false
+    }
+  }, [cartRestaurantIds])
+
   /* ----- totals ----- */
   const totals = useMemo(() => {
     const count = items.reduce((s, i) => s + i.qty, 0)
     const subtotal = items.reduce((s, i) => s + i.price * i.qty, 0)
-    const discount = coupon ? Math.min(coupon.calc(subtotal), subtotal) : 0
+    const discount = coupon ? Math.min(computePromoDiscount(coupon, subtotal), subtotal) : 0
     const delivery = items.length === 0 || coupon?.freeDelivery ? 0 : DELIVERY_FEE
     const taxes = Math.round((subtotal - discount) * TAX_RATE)
     const total = subtotal - discount + delivery + taxes
@@ -282,9 +318,12 @@ const CartMain = ({ onCheckout }) => {
 
   /* ----- keep coupon valid when cart changes ----- */
   useEffect(() => {
-    if (coupon?.min && totals.subtotal < coupon.min) {
+    if (coupon?.minOrderAmount && totals.subtotal < coupon.minOrderAmount) {
       setCoupon(null)
-      setCouponMsg({ type: 'error', text: `Coupon removed: minimum order is ${money(coupon.min)}.` })
+      setCouponMsg({
+        type: 'error',
+        text: `Coupon removed: minimum order is ${money(coupon.minOrderAmount)}.`,
+      })
     }
   }, [totals.subtotal, coupon])
 
@@ -321,16 +360,61 @@ const CartMain = ({ onCheckout }) => {
     setCouponMsg({ type: '', text: '' })
   }
 
-  const applyCoupon = () => {
-    const code = couponInput.trim().toUpperCase()
-    if (!code) return setCouponMsg({ type: 'error', text: 'Please enter a coupon code.' })
-    const promo = PROMOS[code]
-    if (!promo) return setCouponMsg({ type: 'error', text: 'Invalid coupon code.' })
-    if (promo.min && totals.subtotal < promo.min)
-      return setCouponMsg({ type: 'error', text: `Add items worth ${money(promo.min)} to use ${code}.` })
-    setCoupon({ code, ...promo })
-    setCouponInput('')
-    setCouponMsg({ type: 'success', text: `${code} applied: ${promo.label}.` })
+  const applyCoupon = async (overrideCode) => {
+    const code = (typeof overrideCode === 'string' ? overrideCode : couponInput).trim().toUpperCase()
+    if (!code) return setCouponMsg({ type: 'error', text: 'Please enter a promo code.' })
+    if (couponBusy) return
+    try {
+      setCouponBusy(true)
+      const res = await fetch(`${import.meta.env.VITE_API_URL}/promo-codes/validate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          code,
+          subtotal: totals.subtotal,
+          restaurantIds: cartRestaurantIds,
+        }),
+      })
+      const json = await res.json().catch(() => ({}))
+      if (!res.ok || !json.success || !json.data) {
+        setCouponMsg({ type: 'error', text: json.message || 'Invalid promo code.' })
+        return
+      }
+      setCoupon(json.data)
+      setCouponInput('')
+      setCouponMsg({ type: 'success', text: `${json.data.code} applied: ${json.data.label}.` })
+    } catch {
+      setCouponMsg({ type: 'error', text: 'Could not verify promo code.' })
+    } finally {
+      setCouponBusy(false)
+    }
+  }
+
+  const handleManageAddresses = () => {
+    setAddressRoleError('')
+    let currentUser = null
+    try {
+      const rawUser =
+        localStorage.getItem('account_session') || sessionStorage.getItem('account_session')
+      currentUser = rawUser ? JSON.parse(rawUser) : null
+    } catch {
+      currentUser = null
+    }
+    const token =
+      localStorage.getItem('unt_user_token') || sessionStorage.getItem('unt_user_token')
+
+    if (!currentUser && !token) {
+      navigate('/login')
+      return
+    }
+    const role = String(currentUser?.role || '').toLowerCase()
+    if (role === 'restaurant' || role === 'partner' || role === 'admin') {
+      setAddressRoleError(
+        'Restaurant accounts cannot add delivery addresses or place food orders. Please login with a customer account.'
+      )
+      return
+    }
+    navigate('/saved-address?from=cart', { state: { from: '/cart' } })
   }
 
   const removeCoupon = () => { setCoupon(null); setCouponMsg({ type: '', text: '' }) }
@@ -352,6 +436,12 @@ const CartMain = ({ onCheckout }) => {
 
     if (!currentUser && !token) {
       navigate('/login')
+      return
+    }
+
+    const role = String(currentUser?.role || '').toLowerCase()
+    if (role === 'restaurant' || role === 'partner' || role === 'admin') {
+      setCheckoutError('Restaurant accounts cannot place food orders. Please login with a customer account to checkout.')
       return
     }
 
@@ -540,9 +630,9 @@ const CartMain = ({ onCheckout }) => {
               </div>
               <div className="CartMain-addressHeadActions">
                 {editingAddress && (
-                  <Link to="/saved-address" className="CartMain-addrManageLink">
+                  <button type="button" onClick={handleManageAddresses} className="CartMain-addrManageLink" style={{ background: 'transparent', border: 0, cursor: 'pointer', font: 'inherit' }}>
                     + Add or Manage Saved Addresses
-                  </Link>
+                  </button>
                 )}
                 {editingAddress && deliveryAddress && (
                   <button
@@ -566,12 +656,18 @@ const CartMain = ({ onCheckout }) => {
                   </button>
                 )}
                 {!editingAddress && savedAddresses.length === 0 && (
-                  <Link to="/saved-address" className="CartMain-addrManageLink">
+                  <button type="button" onClick={handleManageAddresses} className="CartMain-addrManageLink" style={{ background: 'transparent', border: 0, cursor: 'pointer', font: 'inherit' }}>
                     + Add Saved Address
-                  </Link>
+                  </button>
                 )}
               </div>
             </div>
+
+            {addressRoleError && (
+              <p className="CartMain-promo-msg CartMain-promo-msg-error" role="alert" style={{ marginBottom: '10px' }}>
+                {addressRoleError}
+              </p>
+            )}
 
             {editingAddress ? (
               <div className="CartMain-addressPicker">
@@ -666,7 +762,7 @@ const CartMain = ({ onCheckout }) => {
                     <h3 className="CartMain-item-name">{item.name}</h3>
                     <div className="CartMain-rating">
                       <Stars rating={item.rating} />
-                      <strong>{item.rating}</strong>
+                      <strong>{item.rating > 0 ? item.rating.toFixed(1) : 'New'}</strong>
                       <span className="CartMain-reviews">({item.reviews} Reviews)</span>
                     </div>
                     <p className="CartMain-item-desc">{item.desc}</p>
@@ -766,11 +862,29 @@ const CartMain = ({ onCheckout }) => {
                   onChange={(e) => setCouponInput(e.target.value)}
                   aria-label="Coupon code"
                 />
-                <button type="submit" className="CartMain-promo-btn">Apply</button>
+                <button type="submit" className="CartMain-promo-btn" disabled={couponBusy}>
+                  {couponBusy ? 'Checking...' : 'Apply'}
+                </button>
               </form>
             )}
             {couponMsg.text && <p className={`CartMain-promo-msg CartMain-promo-msg-${couponMsg.type}`}>{couponMsg.text}</p>}
-            {!coupon && <p className="CartMain-promo-hint">Try: FRESH10, SAVE50, FREEDEL</p>}
+            {!coupon && activePromos.length > 0 && (
+              <div className="CartMain-promo-chips">
+                <span className="CartMain-promo-chipsLabel">Available Offers:</span>
+                <div className="CartMain-promo-chipsList">
+                  {activePromos.map((p) => (
+                    <button
+                      key={p._id}
+                      type="button"
+                      className="CartMain-promo-chip"
+                      onClick={() => applyCoupon(p.code)}
+                    >
+                      {p.code}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </aside>
       </div>

@@ -94,53 +94,28 @@ const SparklineChart = ({ id, points, endDot }) => {
   )
 }
 
-const DashboardOne = () => {
-  const stats = [
-    {
-      id: 1,
-      title: 'Total Orders',
-      value: 1245,
-      growth: 12,
-      icon: <FiShoppingBag />,
-      theme: 'orange',
-      sparkPoints:
-        '4,44 C14,42 18,35 26,27 C34,19 42,21 50,24 C58,27 64,29 72,22 C80,15 88,6 96,7 C103,8 108,13 112,17',
-    },
-    {
-      id: 2,
-      title: 'Total Customers',
-      value: 8640,
-      growth: 18,
-      icon: <FiUsers />,
-      theme: 'blue',
-      sparkPoints:
-        '4,44 C12,43 18,41 24,35 C30,29 36,27 42,31 C48,35 54,36 60,29 C66,22 72,18 78,22 C84,26 90,26 96,19 C102,13 107,9 111,6',
-      endDot: { cx: 111, cy: 6 },
-    },
-    {
-      id: 3,
-      title: 'Total Revenue',
-      value: 648250,
-      prefix: '₹',
-      growth: 20,
-      icon: <FaRupeeSign />,
-      theme: 'green',
-      sparkPoints:
-        '4,44 C14,43 20,39 26,33 C32,27 38,27 44,31 C50,35 56,34 62,27 C68,20 74,21 80,24 C86,27 92,16 98,10 C104,5 108,9 112,13',
-      endDot: { cx: 112, cy: 13 },
-    },
-    {
-      id: 4,
-      title: 'Total Products',
-      value: 248,
-      growth: 5,
-      icon: <FiBox />,
-      theme: 'purple',
-      sparkPoints:
-        '4,44 C14,43 20,40 26,34 C32,28 38,28 44,32 C50,36 56,34 62,24 C68,14 74,13 80,18 C86,23 92,31 98,25 C104,19 108,11 111,7',
-      endDot: { cx: 111, cy: 7 },
-    },
-  ]
+const DEFAULT_SPARK_POINTS = [
+  '4,44 C14,42 18,35 26,27 C34,19 42,21 50,24 C58,27 64,29 72,22 C80,15 88,6 96,7 C103,8 108,13 112,17',
+  '4,44 C12,43 18,41 24,35 C30,29 36,27 42,31 C48,35 54,36 60,29 C66,22 72,18 78,22 C84,26 90,26 96,19 C102,13 107,9 111,6',
+  '4,44 C14,43 20,39 26,33 C32,27 38,27 44,31 C50,35 56,34 62,27 C68,20 74,21 80,24 C86,27 92,16 98,10 C104,5 108,9 112,13',
+  '4,44 C14,43 20,40 26,34 C32,28 38,28 44,32 C50,36 56,34 62,24 C68,14 74,13 80,18 C86,23 92,31 98,25 C104,19 108,11 111,7',
+]
+
+const DashboardOne = ({ stats: propStats }) => {
+  const fallbackIcons = [<FiShoppingBag />, <FiUsers />, <FaRupeeSign />, <FiBox />]
+  const fallbackThemes = ['orange', 'blue', 'green', 'purple']
+
+  const stats = (propStats && propStats.length > 0 ? propStats : []).map((s, idx) => ({
+    id: s.id ?? idx + 1,
+    title: s.title,
+    value: Number(s.value || 0),
+    prefix: s.prefix || '',
+    growth: s.growth ?? 0,
+    icon: s.icon || fallbackIcons[idx % fallbackIcons.length],
+    theme: s.theme || fallbackThemes[idx % fallbackThemes.length],
+    sparkPoints: s.sparkPoints || DEFAULT_SPARK_POINTS[idx % DEFAULT_SPARK_POINTS.length],
+    endDot: { cx: 111, cy: 10 },
+  }))
 
   return (
     <section className="DashboardOne">

@@ -1,8 +1,10 @@
+@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap");
+
 .RestPage {
   max-width: 1320px;
   margin: 0 auto;
   padding: 24px 20px 88px;
-  font-family: "Inter", system-ui, -apple-system, sans-serif;
+  font-family: "Outfit", system-ui, -apple-system, sans-serif;
 }
 
 .RestPage__breadcrumb {
@@ -236,18 +238,20 @@
 
 .RestPage__dishCard {
   background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 18px;
+  border: 1px solid #f1f5f9;
+  border-radius: 22px;
+  padding: 10px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.05);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
 }
 
 .RestPage__dishCard:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 14px 28px rgba(15, 23, 42, 0.09);
+  transform: translateY(-5px);
+  border-color: #fed7aa;
+  box-shadow: 0 20px 36px rgba(234, 88, 12, 0.12);
 }
 
 .RestPage__dishMediaWrap {
@@ -256,11 +260,20 @@
 
 .RestPage__dishMedia {
   position: relative;
-  height: 185px;
-  background: #f8fafc;
+  height: 195px;
+  border-radius: 16px;
+  background: #fff7ed;
   display: block;
   overflow: hidden;
   text-decoration: none;
+}
+
+.RestPage__dishMedia::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.02) 50%, rgba(15, 23, 42, 0.35) 100%);
+  pointer-events: none;
 }
 
 .RestPage__wishBtn {
@@ -298,6 +311,11 @@
   height: 100%;
   object-fit: cover;
   display: block;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.RestPage__dishCard:hover .RestPage__dishMedia img {
+  transform: scale(1.06);
 }
 
 .RestPage__dishFallback {
@@ -325,7 +343,7 @@
 }
 
 .RestPage__dishBody {
-  padding: 16px;
+  padding: 14px 8px 6px;
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -386,9 +404,12 @@
 
 .RestPage__dishName {
   margin: 0 0 6px;
-  font-size: 17px;
+  font-size: 1.08rem;
   font-weight: 700;
   color: #0f172a;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .RestPage__dishDesc {
@@ -396,6 +417,10 @@
   font-size: 13px;
   color: #64748b;
   line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
   flex: 1;
 }
 
@@ -539,4 +564,20 @@
   .RestPage__grid {
     grid-template-columns: 1fr;
   }
+}
+
+.RestPage__dishCard.is-featured {
+  border-color: #fed7aa;
+  box-shadow: 0 10px 26px rgba(234, 88, 12, 0.1);
+}
+
+.RestPage__dishRating {
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #15803d;
 }

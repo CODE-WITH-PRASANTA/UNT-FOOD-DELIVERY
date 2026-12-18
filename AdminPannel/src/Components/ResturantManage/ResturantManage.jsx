@@ -1428,6 +1428,13 @@ const ResturantManage = () => {
     });
   };
 
+  const openDetailsPage = (restaurant) => {
+    setModal(null);
+    navigate(`/restaurants/${restaurant._id || restaurant.id}`, {
+      state: { restaurant },
+    });
+  };
+
   const handleDelete = async (id) => {
     const target = items.find((i) => i.id === id);
     try {
@@ -1646,7 +1653,12 @@ const ResturantManage = () => {
                       {start + i + 1}
                     </td>
                     <td className="ResturantManage-td ResturantManage-td--name" data-label="Restaurant">
-                      <div className="ResturantManage-restaurant">
+                      <button
+                        type="button"
+                        className="ResturantManage-restaurant ResturantManage-restaurantLink"
+                        onClick={() => openDetailsPage(r)}
+                        title={`View ${r.restaurantName} & foods`}
+                      >
                         <span className="ResturantManage-avatar" style={{ background: toneOf(r.id) }}>
                           {initials(r.restaurantName)}
                         </span>
@@ -1654,7 +1666,7 @@ const ResturantManage = () => {
                           <span className="ResturantManage-restaurantName">{r.restaurantName}</span>
                           <span className="ResturantManage-restaurantId">{r.id}</span>
                         </span>
-                      </div>
+                      </button>
                     </td>
                     <td className="ResturantManage-td" data-label="Owner">
                       {r.ownerName}
@@ -1702,7 +1714,7 @@ const ResturantManage = () => {
                     </td>
                     <td className="ResturantManage-td ResturantManage-td--action" data-label="Action">
                       <div className="ResturantManage-actions">
-                        <button type="button" className="ResturantManage-actionBtn ResturantManage-actionBtn--view" onClick={() => setModal({ type: "view", id: r.id })} aria-label={`View ${r.restaurantName}`} title="View">
+                        <button type="button" className="ResturantManage-actionBtn ResturantManage-actionBtn--view" onClick={() => openDetailsPage(r)} aria-label={`View ${r.restaurantName}`} title="View Restaurant & Foods">
                           <Icon name="eye" size={16} />
                         </button>
                         <button type="button" className="ResturantManage-actionBtn ResturantManage-actionBtn--edit" onClick={() => openEditPage(r)} aria-label={`Edit ${r.restaurantName}`} title="Edit">

@@ -91,15 +91,17 @@ const RestaurantDetails = () => {
 
   const filteredFoods = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return foods.filter((f) => {
-      if (selectedCategory !== "All" && f.category !== selectedCategory) return false;
-      if (vegFilter === "veg" && f.isVeg === false) return false;
-      if (vegFilter === "nonveg" && f.isVeg !== false) return false;
-      if (q && !(f.name || "").toLowerCase().includes(q) && !(f.description || "").toLowerCase().includes(q)) {
-        return false;
-      }
-      return true;
-    });
+    return foods
+      .filter((f) => {
+        if (selectedCategory !== "All" && f.category !== selectedCategory) return false;
+        if (vegFilter === "veg" && f.isVeg === false) return false;
+        if (vegFilter === "nonveg" && f.isVeg !== false) return false;
+        if (q && !(f.name || "").toLowerCase().includes(q) && !(f.description || "").toLowerCase().includes(q)) {
+          return false;
+        }
+        return true;
+      })
+      .sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
   }, [foods, selectedCategory, vegFilter, search]);
 
   useEffect(() => {
@@ -273,7 +275,10 @@ const RestaurantDetails = () => {
               const isWishlisted = wishlistIds.includes(food._id);
 
               return (
-                <article className="RestPage__dishCard" key={food._id}>
+                <article
+                  className={`RestPage__dishCard ${food.featured ? "is-featured" : ""}`}
+                  key={food._id}
+                >
                   <div className="RestPage__dishMediaWrap">
                     <Link to={dishUrl} className="RestPage__dishMedia">
                       {img ? (
@@ -322,7 +327,10 @@ const RestaurantDetails = () => {
                         title={food.isVeg !== false ? "Veg" : "Non-Veg"}
                       />
                       <span className="RestPage__dishCat">{food.category}</span>
-                      {food.featured && <span className="RestPage__featBadge">Featured</span>}
+                      {food.featured && <span className="RestPage__featBadge">★ Featured</span>}
+                      <span className="RestPage__dishRating">
+                        ★ {Number(food.rating || 0) > 0 ? Number(food.rating).toFixed(1) : "New"}
+                      </span>
                     </div>
 
                     <Link to={dishUrl} className="RestPage__dishTitleLink">

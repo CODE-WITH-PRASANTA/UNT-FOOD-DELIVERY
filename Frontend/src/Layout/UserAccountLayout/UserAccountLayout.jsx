@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
-import { FiUser, FiMapPin, FiShoppingBag, FiLock, FiLogOut } from "react-icons/fi";
+import { FiGrid, FiUser, FiMapPin, FiShoppingBag, FiLock, FiLogOut } from "react-icons/fi";
 import "./UserAccountLayout.css";
 
 const API_ORIGIN = (
@@ -59,6 +59,7 @@ const UserAccountLayout = () => {
   };
 
   const navItems = [
+    { to: "/my-dashboard", label: "Dashboard", icon: <FiGrid size={17} /> },
     { to: "/my-profile", label: "My Profile", icon: <FiUser size={17} /> },
     { to: "/saved-address", label: "Saved Address", icon: <FiMapPin size={17} /> },
     { to: "/my-orders", label: "My Orders", icon: <FiShoppingBag size={17} /> },

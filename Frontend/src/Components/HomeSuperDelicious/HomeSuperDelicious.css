@@ -1,13 +1,15 @@
-@import url('https://fonts.googleapis.com/css2?family=Kurale&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap');
 
-/* ============ Theme (same as your reference page) ============ */
+/* ============ Theme ============ */
 .HomeSuperDelicious {
-  --HomeSuperDelicious-cream: #f5ebdc;
+  --HomeSuperDelicious-cream: #fffaf3;
   --HomeSuperDelicious-yellow: #ffc800;
   --HomeSuperDelicious-yellow-dark: #f0b000;
-  --HomeSuperDelicious-green: #2f6b05;
-  --HomeSuperDelicious-green-light: #43870e;
-  --HomeSuperDelicious-dark: #2a1a0a;
+  --HomeSuperDelicious-green: #16a34a;
+  --HomeSuperDelicious-green-light: #22c55e;
+  --HomeSuperDelicious-orange: #f97316;
+  --HomeSuperDelicious-orange-dark: #ea580c;
+  --HomeSuperDelicious-dark: #0f172a;
   --HomeSuperDelicious-white: #ffffff;
 
   /* slider settings */
@@ -17,7 +19,7 @@
   position: relative;
   width: 100%;
   padding: 50px 54px;
-  font-family: 'Kurale', serif;
+  font-family: 'Outfit', system-ui, -apple-system, sans-serif;
   color: var(--HomeSuperDelicious-dark);
   box-sizing: border-box;
   margin-top: -133px;
@@ -53,13 +55,27 @@
   margin-bottom: 26px;
 }
 
+.HomeSuperDelicious-eyebrow {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  color: #ea580c;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
 .HomeSuperDelicious-title {
   position: relative;
   margin: 0;
   padding-bottom: 12px;
-  font-size: clamp(1.7rem, 3.2vw, 2.6rem);
-  font-weight: 400;
-  font-style: italic;
+  font-size: clamp(1.7rem, 3vw, 2.35rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
   line-height: 1.1;
   color: var(--HomeSuperDelicious-dark);
 }
@@ -164,97 +180,219 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  align-items: center;
   height: 100%;
-  padding: 14px 14px 20px;
-  border: 3px solid transparent;
-  border-radius: 24px;
-  text-align: center;
+  padding: 10px;
+  border: 1px solid #f1f5f9;
+  border-radius: 22px;
+  text-align: left;
   text-decoration: none;
   color: inherit;
   background: var(--HomeSuperDelicious-white);
-  box-shadow: 0 8px 22px rgba(42, 26, 10, 0.08);
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.06);
   user-select: none;
   -webkit-user-drag: none;
   -webkit-tap-highlight-color: transparent;
   transition:
-    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.4s ease,
-    border-color 0.4s ease;
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s ease,
+    border-color 0.35s ease;
 }
 
 .HomeSuperDelicious-card:hover {
-  transform: translateY(-8px);
-  border-color: var(--HomeSuperDelicious-green);
-  box-shadow:
-    0 22px 40px rgba(47, 107, 5, 0.22),
-    0 0 0 6px rgba(47, 107, 5, 0.08);
+  transform: translateY(-6px);
+  border-color: #fed7aa;
+  box-shadow: 0 22px 40px rgba(234, 88, 12, 0.14);
 }
 
-/* image area: same size for every card */
+/* image area: full-bleed rounded frame */
 .HomeSuperDelicious-card-media {
   position: relative;
-  display: grid;
-  place-items: center;
+  overflow: hidden;
   width: 100%;
-  aspect-ratio: 1 / 0.82;
-  margin-bottom: 14px;
-  border-radius: 18px;
-}
-
-/* soft glow circle behind the food */
-.HomeSuperDelicious-card-media::before {
-  content: '';
-  position: absolute;
-  width: 72%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 200, 0, 0.28), rgba(255, 200, 0, 0) 70%);
-  transform: scale(0.7);
-  opacity: 0;
-  transition: transform 0.5s ease, opacity 0.5s ease;
-}
-
-.HomeSuperDelicious-card:hover .HomeSuperDelicious-card-media::before {
-  transform: scale(1.15);
-  opacity: 1;
+  height: 190px;
+  border-radius: 16px;
+  background: #fff7ed;
 }
 
 .HomeSuperDelicious-card-img {
-  position: relative;
+  display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
   pointer-events: none;
-  filter: drop-shadow(0 10px 12px rgba(42, 26, 10, 0.18));
-  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .HomeSuperDelicious-card:hover .HomeSuperDelicious-card-img {
-  transform: scale(1.1) rotate(-3deg);
+  transform: scale(1.07);
+}
+
+.HomeSuperDelicious-card-fallback {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  font-size: 2.8rem;
+  background: linear-gradient(135deg, #fff7ed, #ffedd5);
+}
+
+.HomeSuperDelicious-card-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.04) 45%, rgba(15, 23, 42, 0.45) 100%);
+  pointer-events: none;
+}
+
+.HomeSuperDelicious-sponsoredPill {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 3;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f59e0b, #ea580c);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  box-shadow: 0 4px 12px rgba(234, 88, 12, 0.35);
+}
+
+.HomeSuperDelicious-vegMark {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  z-index: 3;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.95);
+  display: grid;
+  place-items: center;
+  border: 1.5px solid #16a34a;
+}
+
+.HomeSuperDelicious-vegMark span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #16a34a;
+}
+
+.HomeSuperDelicious-vegMark.is-nonveg {
+  border-color: #dc2626;
+}
+
+.HomeSuperDelicious-vegMark.is-nonveg span {
+  background: #dc2626;
+}
+
+.HomeSuperDelicious-card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 14px 6px 6px;
+}
+
+.HomeSuperDelicious-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.HomeSuperDelicious-card-cat {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #fff7ed;
+  color: #ea580c;
+  font-size: 11.5px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.HomeSuperDelicious-card-rating {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: #16a34a;
 }
 
 .HomeSuperDelicious-card-title {
-  margin: 0 0 14px;
-  font-size: clamp(1.05rem, 1.5vw, 1.3rem);
-  font-weight: 400;
-  line-height: 1.2;
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 700;
+  line-height: 1.25;
   color: var(--HomeSuperDelicious-dark);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.HomeSuperDelicious-card-rest {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #64748b;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.HomeSuperDelicious-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid #f1f5f9;
+}
+
+.HomeSuperDelicious-card-prices {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
 }
 
 /* badge */
 .HomeSuperDelicious-card-badge {
   position: relative;
   overflow: hidden;
-  margin-top: auto;
-  padding: 7px 18px;
-  border-radius: 8px;
-  font-size: clamp(0.9rem, 1.3vw, 1.1rem);
+  padding: 5px 12px;
+  border-radius: 10px;
+  font-size: 0.96rem;
+  font-weight: 800;
   line-height: 1.2;
   color: var(--HomeSuperDelicious-white);
   background: linear-gradient(135deg, var(--HomeSuperDelicious-green-light), var(--HomeSuperDelicious-green));
-  box-shadow: 0 6px 14px rgba(47, 107, 5, 0.35);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  box-shadow: 0 5px 12px rgba(22, 163, 74, 0.28);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.HomeSuperDelicious-card-mrp {
+  font-size: 12px;
+  color: #94a3b8;
+  text-decoration: line-through;
+  font-weight: 600;
+}
+
+.HomeSuperDelicious-card-cta {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #ea580c;
+  background: #fff7ed;
+  padding: 5px 10px;
+  border-radius: 999px;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+
+.HomeSuperDelicious-card:hover .HomeSuperDelicious-card-cta {
+  background: #ea580c;
+  color: #ffffff;
 }
 
 .HomeSuperDelicious-card-badge::after {
